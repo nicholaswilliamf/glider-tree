@@ -1,0 +1,4761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>GliderTree v6 — Peta Silsilah Global, Genetika Presisi &amp; Simulasi Breeding Bebas</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-tree: #eef2f6;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --male: #0284c7;
+      --male-bg: #e0f2fe;
+      --male-border: #7dd3fc;
+      --female: #db2777;
+      --female-bg: #fce7f3;
+      --female-border: #f9a8d4;
+      --unknown: #64748b;
+      --unknown-bg: #f1f5f9;
+      --deceased: #475569;
+      --deceased-bg: #e2e8f0;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --purple: #7c3aed;
+      --purple-bg: #f3e8ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-success-soft {
+      background: var(--success-bg);
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .btn-success-soft:hover {
+      background: #a7f3d0;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Reminder Banner Section */
+    .reminder-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reminder-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reminder-header h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+    }
+
+    .reminder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+    }
+
+    .reminder-item {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.82rem;
+    }
+
+    .reminder-item.type-birthday {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .reminder-item.type-birthday.is-today {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .reminder-item.type-memorial {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .reminder-item.type-memorial.is-today {
+      background: #f1f5f9;
+      border-color: #64748b;
+      box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.2);
+    }
+
+    .reminder-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reminder-title {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .reminder-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-bday-today {
+      background: #d97706;
+      color: #fff;
+    }
+
+    .badge-bday-soon {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-rip-today {
+      background: #475569;
+      color: #fff;
+    }
+
+    .badge-rip-soon {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .reminder-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Stats Summary */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-input, .select-input {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-input:focus, .select-input:focus, .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Glider Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .glider-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border-top: 4px solid var(--unknown);
+    }
+
+    .glider-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .glider-card.sex-Jantan {
+      border-top-color: var(--male);
+    }
+
+    .glider-card.sex-Betina {
+      border-top-color: var(--female);
+    }
+
+    .glider-card.is-deceased {
+      opacity: 0.85;
+      background: #f8fafc;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .glider-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-male {
+      background: var(--male-bg);
+      color: var(--male);
+    }
+
+    .badge-female {
+      background: var(--female-bg);
+      color: var(--female);
+    }
+
+    .badge-unknown {
+      background: var(--unknown-bg);
+      color: var(--unknown);
+    }
+
+    .badge-alive {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-deceased {
+      background: var(--deceased-bg);
+      color: var(--deceased);
+    }
+
+    .badge-adopt {
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
+
+    .badge-age-warn {
+      background: var(--warning-bg);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .genetics-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.83rem;
+    }
+
+    .gen-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .gen-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .gen-val {
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .het-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .het-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .meta-list {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .rel-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      font-size: 0.81rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rel-link {
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: inherit;
+      text-align: left;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+    }
+
+    /* GLOBAL PEDIGREE CHART + BREEDING COMPATIBILITY */
+    .global-tree-toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .global-canvas-wrap {
+      position: relative;
+      background-color: #f1f5f9;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      max-height: 76vh;
+      min-height: 440px;
+      padding: 24px;
+    }
+
+    .global-board {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 72px;
+      min-width: 100%;
+      padding-bottom: 20px;
+    }
+
+    .global-svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .gen-lane {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gen-lane-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gen-lane-nodes {
+      display: flex;
+      align-items: stretch;
+      gap: 24px;
+      flex-wrap: nowrap;
+      padding-left: 4px;
+    }
+
+    .pair-cluster {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      padding: 8px;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sibling-cluster {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      background: rgba(248, 250, 252, 0.85);
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 8px;
+      position: relative;
+    }
+
+    .sibling-cluster-badge {
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .pair-heart {
+      width: 24px;
+      height: 24px;
+      align-self: center;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #e11d48;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .g-node {
+      width: 205px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .g-node:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .g-node.male {
+      border-color: var(--male);
+      background: linear-gradient(to bottom, #f0f9ff, #ffffff 36%);
+    }
+
+    .g-node.female {
+      border-color: var(--female);
+      background: linear-gradient(to bottom, #fdf2f8, #ffffff 36%);
+    }
+
+    .g-node.is-rip {
+      opacity: 0.68;
+      filter: grayscale(0.45);
+    }
+
+    /* Highlight states for Breeding Planner */
+    .g-node.is-selected {
+      box-shadow: 0 0 0 3px #2563eb, var(--shadow-lg);
+      transform: scale(1.03);
+      z-index: 5;
+    }
+
+    .g-node.is-ancestor {
+      box-shadow: 0 0 0 2px #f59e0b;
+      background: #fffbeb;
+    }
+
+    .g-node.is-descendant {
+      box-shadow: 0 0 0 2px #0ea5e9;
+    }
+
+    .g-node.mate-safe {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.34);
+    }
+
+    .g-node.mate-age-gap {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32);
+    }
+
+    .g-node.mate-warn {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+    }
+
+    .g-node.is-dimmed {
+      opacity: 0.38;
+    }
+
+    .g-node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .g-node-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .g-node-age {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .g-node-morph {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .g-node-het {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .g-node-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .g-node-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .tag-safe {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .tag-age-gap {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tag-rel {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-rip {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    /* Breeding Planner Panel below Global Chart */
+    .breeding-advisor {
+      margin-top: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .advisor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .advisor-header h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .advisor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .mate-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    .mate-card.safe {
+      border-left: 4px solid #10b981;
+      background: #f0fdf4;
+    }
+
+    .mate-card.age-gap {
+      border-left: 4px solid #f59e0b;
+      background: #fffbeb;
+    }
+
+    .mate-card.warn {
+      border-left: 4px solid #ef4444;
+      background: #fef2f2;
+    }
+
+    .mate-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* Offspring Simulator Panel */
+    .simulator-box {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #bfdbfe;
+    }
+
+    .sim-header h4 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .sim-pair-banner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .sim-parent-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sim-parent-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .sim-parent-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .sim-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 10px;
+    }
+
+    .sim-outcome-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-pct-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-pct-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .sim-morph-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .sim-het-desc {
+      font-size: 0.76rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .sim-gen-note {
+      font-size: 0.71rem;
+      color: #7c3aed;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-top: 2px;
+    }
+
+    .sim-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .sim-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9);
+      border-radius: 999px;
+    }
+
+    .sim-pedigree-note {
+      font-size: 0.75rem;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    /* SANDBOX FREE BREEDING CALCULATOR TAB */
+    .sandbox-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sandbox-top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sandbox-top-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .sandbox-top-header p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sandbox-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .preset-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .sandbox-parents-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .sandbox-parent-card {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sandbox-parent-card.parent-sire {
+      background: linear-gradient(to bottom, #f0f9ff, #ffffff 42%);
+      border-color: var(--male-border);
+    }
+
+    .sandbox-parent-card.parent-dam {
+      background: linear-gradient(to bottom, #fdf2f8, #ffffff 42%);
+      border-color: var(--female-border);
+    }
+
+    .sandbox-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sandbox-card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sandbox-cross-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sandbox-cross-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #e11d48;
+      border: 1.5px solid #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    /* Table View */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 880px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Multi-Het Builder Box */
+    .het-builder-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .het-picker-row {
+      display: grid;
+      grid-template-columns: 115px 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .het-selected-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+      align-items: center;
+    }
+
+    .het-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .het-tag-remove {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .het-tag-remove:hover {
+      color: var(--danger);
+    }
+
+    .het-empty-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Floating Add Button for Mobile */
+    .fab-add {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fab-add:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    .inbreeding-alert {
+      background: var(--warning-bg);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 820px) {
+      .sandbox-parents-grid {
+        grid-template-columns: 1fr;
+      }
+      .sandbox-cross-center {
+        flex-direction: row;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .het-picker-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .het-picker-row .btn {
+        grid-column: 1 / -1;
+      }
+      .sim-pair-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    @media print {
+      .app-header .header-actions,
+      .nav-tabs,
+      .filter-bar,
+      .card-actions,
+      .fab-add,
+      .global-tree-toolbar {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 24px;
+      }
+      .glider-card, .global-canvas-wrap, .table-wrap, .sandbox-wrapper {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+
+    /* ================= AUTH GATE & CLOUD SYNC ================= */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-gate.hidden {
+      display: none !important;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 410px;
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+    }
+    .auth-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 auto 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-title {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .auth-subtitle {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 20px;
+    }
+    .auth-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .auth-error.show {
+      display: block;
+    }
+    .auth-footer-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .sync-badge.synced {
+      background: var(--success-bg);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .sync-badge.synced .sync-dot {
+      background: #10b981;
+    }
+    .sync-badge.syncing {
+      background: var(--warning-bg);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .sync-badge.syncing .sync-dot {
+      background: #f59e0b;
+    }
+    .sync-badge.error {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .sync-badge.error .sync-dot {
+      background: #ef4444;
+    }
+    .app-locked {
+      display: none;
+    }
+    @media print {
+      .auth-gate, .sync-badge, #btnLogout {
+        display: none !important;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+  <!-- LOGIN GATE OVERLAY -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-logo">SG</div>
+      <h1 class="auth-title">GliderTree Cloud</h1>
+      <p class="auth-subtitle" id="authSubtitleText">Masuk menggunakan akun breeder Anda untuk mengakses data silsilah.</p>
+
+      <div class="auth-error" id="authErrorBox"></div>
+
+      <form id="authLoginForm">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="authUsername">Username atau Email</label>
+          <input type="text" id="authUsername" class="form-control" required autocomplete="username" placeholder="Contoh: nicholas" value="nicholas">
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" class="form-control" required autocomplete="current-password" placeholder="Masukkan password akun Anda">
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnAuthSubmit" style="width:100%; padding:11px; font-size:0.92rem;">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <div class="auth-footer-note">
+        🔒 Mode Akses Terbatas: Pendaftaran publik saat ini dikunci.<br>
+        Data koloni tersinkronisasi otomatis ke cloud per akun.
+      </div>
+    </div>
+  </div>
+
+
+  <header class="app-header app-locked" id="appHeader">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">SG</div>
+        <div class="brand-title">
+          <h1>GliderTree Pedigree</h1>
+          <p>Peta Silsilah Global, Genetika Exact Punnett &amp; Simulasi Kawin Bebas</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="sync-badge" id="cloudSyncBadge" title="Status Sinkronisasi Cloud">
+          <span class="sync-dot"></span>
+          <span id="cloudSyncText">Offline</span>
+        </span>
+        <span style="font-size:0.78rem; font-weight:700; color:var(--text-main);" id="activeUserLabel"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Export JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnImportTrigger">Import JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnPrint">Cetak / PDF</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnLogout">Keluar</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none">
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-locked" id="appMain">
+    <!-- Birthday & Memorial Reminder Panel -->
+    <section class="reminder-panel" id="reminderPanel" style="display:none;">
+      <div class="reminder-header">
+        <h2>Pengingat Ulang Tahun &amp; Hari Peringatan (30 Hari ke Depan)</h2>
+        <span style="font-size:0.75rem; color:var(--text-muted);">*Jika ada Tanggal Adopsi, ulang tahun dihitung dari Tanggal Adopsi</span>
+      </div>
+      <div class="reminder-grid" id="reminderGrid"></div>
+    </section>
+
+    <!-- Summary Stats -->
+    <section class="stats-grid" id="statsContainer"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" id="mainTabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="cards">Daftar Glider</button>
+      <button type="button" class="tab-btn" data-tab="tree">Peta Silsilah Global</button>
+      <button type="button" class="tab-btn" data-tab="simulator">🧬 Simulasi Breeding Bebas</button>
+      <button type="button" class="tab-btn" data-tab="table">Tabel Lengkap</button>
+    </nav>
+
+    <!-- TAB 1: CARDS LIST -->
+    <section id="tab-cards" class="tab-panel active">
+      <div class="filter-bar">
+        <input type="search" id="searchInput" class="search-input" placeholder="Cari nama, morph, atau het (mis. Leucistic, Het Platinum)...">
+        <select id="filterSex" class="select-input">
+          <option value="ALL">Semua Kelamin</option>
+          <option value="Jantan">Jantan (♂)</option>
+          <option value="Betina">Betina (♀)</option>
+          <option value="Belum Diketahui">Belum Diketahui</option>
+        </select>
+        <select id="filterStatus" class="select-input">
+          <option value="ALL">Semua Status</option>
+          <option value="Hidup">Masih Hidup</option>
+          <option value="Mati">Mati / Rip</option>
+        </select>
+      </div>
+      <div id="cardsContainer" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 2: GLOBAL PEDIGREE & BREEDING PLANNER -->
+    <section id="tab-tree" class="tab-panel">
+      <div class="global-tree-toolbar">
+        <div class="toolbar-row">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label for="plannerSelect" style="font-size:0.85rem; font-weight:700;">Cek Kecocokan &amp; Simulasi Kawin:</label>
+            <select id="plannerSelect" class="select-input" style="min-width:230px;"></select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnClearSelection">Reset Pilihan</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="chkHideRipGlobal"> Sembunyikan RIP di peta
+            </label>
+          </div>
+        </div>
+        <div class="legend-bar">
+          <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Jantan (♂)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span> Betina (♀)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Ideal (Outcross &amp; Umur Cocok)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span> Outcross (Selisih Umur Jauh / Belum Matang)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span> Sedarah / Inbreeding (Hindari)</span>
+        </div>
+      </div>
+
+      <div class="global-canvas-wrap" id="globalCanvasWrap">
+        <div class="global-board" id="globalBoard">
+          <svg class="global-svg-layer" id="globalSvgLayer"></svg>
+          <div id="globalLanesContainer" style="display:flex; flex-direction:column; gap:72px;"></div>
+        </div>
+      </div>
+
+      <div class="breeding-advisor" id="breedingAdvisor"></div>
+    </section>
+
+    <!-- TAB 3: SANDBOX FREE BREEDING CALCULATOR -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="sandbox-wrapper">
+        <div class="sandbox-top-header">
+          <div>
+            <h2>🧬 Simulasi Breeding Bebas (Morph &amp; Het Apapun)</h2>
+            <p>Uji coba persilangan bebas tanpa harus memasukkan data ke daftar koloni. Mendukung semua morph standar maupun kustom, multi-het (100% / 66% / 50%), alelik Leu–Plat, serta gen masked.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnSandboxReset">Kosongkan Form</button>
+        </div>
+
+        <div class="sandbox-presets">
+          <span class="preset-label">Contoh Cepat:</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-preset="mos_plat">Mosaic het Plat × Platinum</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-preset="crem_mos_plat">Cremino × Mosaic het Plat</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-preset="crem_leu">Cremino × Leucistic</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-preset="platleu_x_platleu">Plat-Leu × Plat-Leu</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-preset="double_het">Double Het (Leu+Crem) × Double Het</button>
+        </div>
+
+        <div class="sandbox-parents-grid">
+          <!-- Induk 1 -->
+          <div class="sandbox-parent-card parent-sire">
+            <div class="sandbox-card-head">
+              <span class="sandbox-card-title" style="color:var(--male);">♂ Induk 1 (Pejantan / Sire)</span>
+              <span class="badge badge-male">Parent A</span>
+            </div>
+
+            <div class="form-group">
+              <label for="sbMorphA">Morph Induk 1</label>
+              <select id="sbMorphA" class="form-control">
+                <option value="">-- Pilih Morph Induk 1 --</option>
+                <option value="Classic Grey">Classic Grey</option>
+                <option value="Leucistic">Leucistic</option>
+                <option value="Platinum">Platinum</option>
+                <option value="Plat-Leu">Plat-Leu (Platinum het Leucistic)</option>
+                <option value="Mosaic">Mosaic</option>
+                <option value="Leu Mosaic">Leu Mosaic (Leucistic Mosaic)</option>
+                <option value="Platinum Mosaic">Platinum Mosaic</option>
+                <option value="White Face">White Face (WF)</option>
+                <option value="White Face Blonde">White Face Blonde</option>
+                <option value="Cremino">Cremino</option>
+                <option value="Cremino Mosaic">Cremino Mosaic</option>
+                <option value="Albino">Albino</option>
+                <option value="Black Beauty">Black Beauty</option>
+                <option value="Caramel">Caramel</option>
+                <option value="Caramel Albino">Caramel Albino</option>
+                <option value="Ringtail">Ringtail</option>
+                <option value="CUSTOM">+ Ketik Morph Kustom...</option>
+              </select>
+              <input type="text" id="sbMorphCustomA" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik kombinasi morph bebas (mis. White Face Mosaic Cremino)...">
+            </div>
+
+            <div class="form-group">
+              <label>Gen Het Induk 1 (Bisa tambah lebih dari 1)</label>
+              <div class="het-builder-box">
+                <div class="het-picker-row">
+                  <select id="sbHetPctA" class="form-control" aria-label="Persentase Het Induk 1">
+                    <option value="100% Het">100% Het</option>
+                    <option value="66% Het">66% Het</option>
+                    <option value="50% Het">50% Het</option>
+                    <option value="Het">Het (100%)</option>
+                  </select>
+                  <select id="sbHetGeneA" class="form-control" aria-label="Gen Het Induk 1">
+                    <option value="">-- Pilih Gen Het --</option>
+                    <option value="Leucistic">Leucistic (Leu)</option>
+                    <option value="Platinum">Platinum (Plat)</option>
+                    <option value="Cremino">Cremino</option>
+                    <option value="Albino">Albino</option>
+                    <option value="Caramel">Caramel</option>
+                    <option value="Black Beauty">Black Beauty</option>
+                    <option value="Mosaic">Mosaic</option>
+                    <option value="White Face">White Face</option>
+                    <option value="Ringtail">Ringtail</option>
+                    <option value="CUSTOM">+ Ketik Gen Het Lainnya...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnSbAddHetA">+ Tambah</button>
+                </div>
+                <input type="text" id="sbHetCustomA" class="form-control" style="display:none;" placeholder="Ketik gen het bebas lalu klik + Tambah">
+                <div class="het-selected-tags" id="sbHetTagsA"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Cross & Swap -->
+          <div class="sandbox-cross-center">
+            <div class="sandbox-cross-badge">&times;</div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSbSwap" title="Tukar posisi Induk 1 dan Induk 2">⇄ Tukar</button>
+          </div>
+
+          <!-- Induk 2 -->
+          <div class="sandbox-parent-card parent-dam">
+            <div class="sandbox-card-head">
+              <span class="sandbox-card-title" style="color:var(--female);">♀ Induk 2 (Betina / Dam)</span>
+              <span class="badge badge-female">Parent B</span>
+            </div>
+
+            <div class="form-group">
+              <label for="sbMorphB">Morph Induk 2</label>
+              <select id="sbMorphB" class="form-control">
+                <option value="">-- Pilih Morph Induk 2 --</option>
+                <option value="Classic Grey">Classic Grey</option>
+                <option value="Leucistic">Leucistic</option>
+                <option value="Platinum">Platinum</option>
+                <option value="Plat-Leu">Plat-Leu (Platinum het Leucistic)</option>
+                <option value="Mosaic">Mosaic</option>
+                <option value="Leu Mosaic">Leu Mosaic (Leucistic Mosaic)</option>
+                <option value="Platinum Mosaic">Platinum Mosaic</option>
+                <option value="White Face">White Face (WF)</option>
+                <option value="White Face Blonde">White Face Blonde</option>
+                <option value="Cremino">Cremino</option>
+                <option value="Cremino Mosaic">Cremino Mosaic</option>
+                <option value="Albino">Albino</option>
+                <option value="Black Beauty">Black Beauty</option>
+                <option value="Caramel">Caramel</option>
+                <option value="Caramel Albino">Caramel Albino</option>
+                <option value="Ringtail">Ringtail</option>
+                <option value="CUSTOM">+ Ketik Morph Kustom...</option>
+              </select>
+              <input type="text" id="sbMorphCustomB" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik kombinasi morph bebas (mis. White Face Mosaic Cremino)...">
+            </div>
+
+            <div class="form-group">
+              <label>Gen Het Induk 2 (Bisa tambah lebih dari 1)</label>
+              <div class="het-builder-box">
+                <div class="het-picker-row">
+                  <select id="sbHetPctB" class="form-control" aria-label="Persentase Het Induk 2">
+                    <option value="100% Het">100% Het</option>
+                    <option value="66% Het">66% Het</option>
+                    <option value="50% Het">50% Het</option>
+                    <option value="Het">Het (100%)</option>
+                  </select>
+                  <select id="sbHetGeneB" class="form-control" aria-label="Gen Het Induk 2">
+                    <option value="">-- Pilih Gen Het --</option>
+                    <option value="Leucistic">Leucistic (Leu)</option>
+                    <option value="Platinum">Platinum (Plat)</option>
+                    <option value="Cremino">Cremino</option>
+                    <option value="Albino">Albino</option>
+                    <option value="Caramel">Caramel</option>
+                    <option value="Black Beauty">Black Beauty</option>
+                    <option value="Mosaic">Mosaic</option>
+                    <option value="White Face">White Face</option>
+                    <option value="Ringtail">Ringtail</option>
+                    <option value="CUSTOM">+ Ketik Gen Het Lainnya...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnSbAddHetB">+ Tambah</button>
+                </div>
+                <input type="text" id="sbHetCustomB" class="form-control" style="display:none;" placeholder="Ketik gen het bebas lalu klik + Tambah">
+                <div class="het-selected-tags" id="sbHetTagsB"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sandbox Results Container -->
+        <div id="sandboxResultsContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TABLE VIEW -->
+    <section id="tab-table" class="tab-panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Kelamin</th>
+              <th>Morph</th>
+              <th>Het</th>
+              <th>Tgl Lahir (OOP)</th>
+              <th>Tgl Adopsi</th>
+              <th>Patokan Ultah</th>
+              <th>Tgl Mati</th>
+              <th>Bapak (Sire)</th>
+              <th>Ibu (Dam)</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Add Button for Mobile -->
+  <button type="button" class="fab-add app-locked" id="btnAddGlider">+ Tambah Glider</button>
+
+  <!-- Modal Form Add / Edit -->
+  <div class="modal-backdrop" id="gliderModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Data Sugar Glider</h2>
+        <button type="button" class="close-btn" id="btnCloseModal">&times;</button>
+      </div>
+      <form id="gliderForm">
+        <input type="hidden" id="fieldId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fieldName">Nama Sugar Glider *</label>
+            <input type="text" id="fieldName" class="form-control" required placeholder="Contoh: Snowy / Kuro">
+          </div>
+          <div class="form-group">
+            <label for="fieldSex">Jenis Kelamin *</label>
+            <select id="fieldSex" class="form-control" required>
+              <option value="Jantan">Jantan (♂)</option>
+              <option value="Betina">Betina (♀)</option>
+              <option value="Belum Diketahui">Belum Diketahui (?)</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="fieldMorphSelect">Jenis Morph *</label>
+            <select id="fieldMorphSelect" class="form-control" required>
+              <option value="Classic Grey">Classic Grey</option>
+              <option value="Leucistic">Leucistic</option>
+              <option value="Platinum">Platinum</option>
+              <option value="Plat-Leu">Plat-Leu (Platinum het Leucistic)</option>
+              <option value="Mosaic">Mosaic</option>
+              <option value="Leu Mosaic">Leu Mosaic (Leucistic Mosaic)</option>
+              <option value="Platinum Mosaic">Platinum Mosaic</option>
+              <option value="White Face">White Face (WF)</option>
+              <option value="White Face Blonde">White Face Blonde</option>
+              <option value="Cremino">Cremino</option>
+              <option value="Cremino Mosaic">Cremino Mosaic</option>
+              <option value="Albino">Albino</option>
+              <option value="Black Beauty">Black Beauty</option>
+              <option value="Caramel">Caramel</option>
+              <option value="Caramel Albino">Caramel Albino</option>
+              <option value="Ringtail">Ringtail</option>
+              <option value="CUSTOM">+ Ketik Morph Lainnya...</option>
+            </select>
+            <input type="text" id="fieldMorphCustom" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik nama morph khusus di sini (bisa kombinasi, mis. White Face Mosaic)...">
+          </div>
+
+          <div class="form-group full">
+            <label>Jenis Het (Bisa pilih lebih dari 1 — Single / Double / Triple Het)</label>
+            <div class="het-builder-box">
+              <div class="het-picker-row">
+                <select id="hetPctSelect" class="form-control" aria-label="Persentase Het">
+                  <option value="100% Het">100% Het</option>
+                  <option value="66% Het">66% Het</option>
+                  <option value="50% Het">50% Het</option>
+                  <option value="Het">Het (100%)</option>
+                </select>
+                <select id="hetGeneSelect" class="form-control" aria-label="Gen Pembawa Het">
+                  <option value="">-- Pilih Gen Het --</option>
+                  <option value="Leucistic">Leucistic (Leu)</option>
+                  <option value="Platinum">Platinum (Plat)</option>
+                  <option value="Cremino">Cremino</option>
+                  <option value="Albino">Albino</option>
+                  <option value="Caramel">Caramel</option>
+                  <option value="Black Beauty">Black Beauty</option>
+                  <option value="Mosaic">Mosaic</option>
+                  <option value="White Face">White Face</option>
+                  <option value="Ringtail">Ringtail</option>
+                  <option value="CUSTOM">+ Gen Lainnya...</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnAddHet">+ Tambah</button>
+              </div>
+              <input type="text" id="hetGeneCustom" class="form-control" style="display:none;" placeholder="Ketik nama gen het lainnya lalu klik + Tambah">
+              <div class="het-selected-tags" id="hetSelectedTags">
+                <span class="het-empty-hint">Non-Het (Belum ada gen het dipilih)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fieldDob">Tanggal Lahir (OOP)</label>
+            <input type="date" id="fieldDob" class="form-control">
+            <span class="form-hint">Opsional jika beli luar &amp; tidak tahu OOP pasti</span>
+          </div>
+          <div class="form-group">
+            <label for="fieldAdoptionDate">Tanggal Adopsi / Masuk Kandang</label>
+            <input type="date" id="fieldAdoptionDate" class="form-control">
+            <span class="form-hint">Jika diisi, pengingat ulang tahun memakai tanggal ini</span>
+          </div>
+          <div class="form-group full">
+            <label for="fieldDod">Tanggal Mati / RIP (Kosongkan jika masih hidup)</label>
+            <input type="date" id="fieldDod" class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="fieldSire">Bapak (Sire / Induk Jantan)</label>
+            <select id="fieldSire" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="fieldDam">Ibu (Dam / Induk Betina)</label>
+            <select id="fieldDam" class="form-control"></select>
+          </div>
+          <div class="form-group full" id="inbreedingWarningBox" style="display:none;"></div>
+          <div class="form-group full">
+            <label for="fieldNotes">Catatan Tambahan (Asal / Karakter / Riwayat)</label>
+            <input type="text" id="fieldNotes" class="form-control" placeholder="Contoh: Adopsi umur 3.5 bulan dari breeder Bandung, karakter jinak">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ================= KONFIGURASI SUPABASE CLOUD =================
+      const SUPABASE_URL = "https://notkujcnxhhdkbbwgicn.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_zYJ6j2epfWybyGxBPEGqvQ_pF1Ex6ge";
+      const USERNAME_ALIAS_MAP = {
+        "nicholas": "nicholas@glidertree.app"
+      };
+      const DEFAULT_USERNAME_DOMAIN = "glidertree.app";
+      const STORAGE_KEY = "glider_tree_colony_v1";
+
+      let sbClient = null;
+      let currentUser = null;
+      let cloudSaveTimer = null;
+
+      const STANDARD_MORPHS = [
+        "Classic Grey",
+        "Leucistic",
+        "Platinum",
+        "Plat-Leu",
+        "Mosaic",
+        "Leu Mosaic",
+        "Platinum Mosaic",
+        "White Face",
+        "White Face Blonde",
+        "Cremino",
+        "Cremino Mosaic",
+        "Albino",
+        "Black Beauty",
+        "Caramel",
+        "Caramel Albino",
+        "Ringtail"
+      ];
+
+      const DEFAULT_GLIDERS = [
+        {
+          id: "sg-1",
+          name: "Induk Jantan 1 (Edit Saya)",
+          sex: "Jantan",
+          morph: "Classic Grey",
+          het: "100% Het Leucistic",
+          dob: "2024-05-10",
+          adoptionDate: "2024-08-20",
+          dod: "",
+          sireId: "",
+          damId: "",
+          notes: "Adopsi umur ~3 bulan — klik Edit untuk sesuaikan nama"
+        },
+        {
+          id: "sg-2",
+          name: "Induk Betina 1 (Edit Saya)",
+          sex: "Betina",
+          morph: "Leucistic",
+          het: "-",
+          dob: "2024-06-15",
+          adoptionDate: "2024-09-25",
+          dod: "",
+          sireId: "",
+          damId: "",
+          notes: "Indukan Pair 1"
+        },
+        {
+          id: "sg-3",
+          name: "Induk Jantan 2 (Edit Saya)",
+          sex: "Jantan",
+          morph: "Platinum Mosaic",
+          het: "66% Het Leucistic",
+          dob: "2024-07-01",
+          adoptionDate: "2024-10-12",
+          dod: "",
+          sireId: "",
+          damId: "",
+          notes: "Indukan Pair 2"
+        },
+        {
+          id: "sg-4",
+          name: "Induk Betina 2 (Edit Saya)",
+          sex: "Betina",
+          morph: "Classic Grey",
+          het: "100% Het Platinum",
+          dob: "2024-08-12",
+          adoptionDate: "2024-12-01",
+          dod: "",
+          sireId: "",
+          damId: "",
+          notes: "Indukan Pair 2"
+        },
+        {
+          id: "sg-5",
+          name: "Joey 1A",
+          sex: "Betina",
+          morph: "Leucistic",
+          het: "-",
+          dob: "2025-09-02",
+          adoptionDate: "",
+          dod: "",
+          sireId: "sg-1",
+          damId: "sg-2",
+          notes: "Anakan Pair 1 (lahir di kandang)"
+        },
+        {
+          id: "sg-6",
+          name: "Joey 1B",
+          sex: "Jantan",
+          morph: "Classic Grey",
+          het: "100% Het Leucistic",
+          dob: "2025-09-02",
+          adoptionDate: "",
+          dod: "",
+          sireId: "sg-1",
+          damId: "sg-2",
+          notes: "Anakan kembar Pair 1"
+        },
+        {
+          id: "sg-7",
+          name: "Joey 2A",
+          sex: "Jantan",
+          morph: "Mosaic",
+          het: "100% Het Platinum, 50% Het Leucistic",
+          dob: "2026-01-18",
+          adoptionDate: "",
+          dod: "",
+          sireId: "sg-3",
+          damId: "sg-4",
+          notes: "Anakan Pair 2 (lahir di kandang)"
+        }
+      ];
+
+      const state = {
+        gliders: [],
+        activeTab: "cards",
+        searchQuery: "",
+        filterSex: "ALL",
+        filterStatus: "ALL",
+        selectedGlobalId: "",
+        simulatedMateId: "",
+        hideRipGlobal: false,
+        modalHets: [],
+        sandbox: {
+          morphA: "",
+          customMorphA: "",
+          hetsA: [],
+          morphB: "",
+          customMorphB: "",
+          hetsB: []
+        }
+      };
+
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toastBox");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function parseHetString(hetStr) {
+        if (!hetStr || hetStr.trim() === "-" || hetStr.trim() === "") return [];
+        return hetStr
+          .split(",")
+          .map(s => s.trim())
+          .filter(s => s && s !== "-");
+      }
+
+      function formatHetPillsHTML(hetStr) {
+        const items = parseHetString(hetStr);
+        if (items.length === 0) return "<span>-</span>";
+        return `<div class="het-pill-list">${items.map(h => `<span class="het-pill">${escapeHTML(h)}</span>`).join("")}</div>`;
+      }
+
+      function setSyncStatus(status, text) {
+        const badge = document.getElementById("cloudSyncBadge");
+        const label = document.getElementById("cloudSyncText");
+        if (!badge || !label) return;
+        badge.className = "sync-badge " + status;
+        label.textContent = text;
+      }
+
+      function getLocalCacheKey() {
+        return currentUser ? `${STORAGE_KEY}_${currentUser.id}` : STORAGE_KEY;
+      }
+
+      function loadLocalBackup() {
+        try {
+          const rawUser = localStorage.getItem(getLocalCacheKey());
+          const rawLegacy = localStorage.getItem(STORAGE_KEY);
+          const raw = rawUser || rawLegacy;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map(item => ({ adoptionDate: "", ...item }));
+            }
+          }
+        } catch (err) {
+          console.error("Gagal membaca cache lokal:", err);
+        }
+        return null;
+      }
+
+      async function loadStateFromCloud() {
+        if (!sbClient || !currentUser) {
+          const local = loadLocalBackup();
+          state.gliders = local || DEFAULT_GLIDERS.slice();
+          return;
+        }
+
+        setSyncStatus("syncing", "Memuat Cloud...");
+        try {
+          const { data, error } = await sbClient
+            .from("user_colonies")
+            .select("gliders")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+          if (error) throw error;
+
+          if (data && Array.isArray(data.gliders)) {
+            state.gliders = data.gliders.map(item => ({ adoptionDate: "", ...item }));
+            localStorage.setItem(getLocalCacheKey(), JSON.stringify(state.gliders));
+            setSyncStatus("synced", "Cloud Tersinkron");
+          } else {
+            const localExisting = loadLocalBackup();
+            state.gliders = localExisting || DEFAULT_GLIDERS.slice();
+            await pushStateToCloud();
+          }
+        } catch (err) {
+          console.error("Cloud load error:", err);
+          const fallback = loadLocalBackup();
+          state.gliders = fallback || DEFAULT_GLIDERS.slice();
+          setSyncStatus("error", "Gagal Sync (Lokal)");
+          showToast("Gagal memuat dari cloud, memakai cache lokal sementara.");
+        }
+      }
+
+      async function pushStateToCloud() {
+        if (!sbClient || !currentUser) return;
+        setSyncStatus("syncing", "Menyimpan...");
+        try {
+          const { error } = await sbClient
+            .from("user_colonies")
+            .upsert({
+              user_id: currentUser.id,
+              gliders: state.gliders,
+              updated_at: new Date().toISOString()
+            }, { onConflict: "user_id" });
+
+          if (error) throw error;
+          setSyncStatus("synced", "Cloud Tersinkron");
+        } catch (err) {
+          console.error("Cloud save error:", err);
+          setSyncStatus("error", "Gagal Simpan Cloud");
+          showToast("Gagal sinkron ke cloud! Cek koneksi internet.");
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(getLocalCacheKey(), JSON.stringify(state.gliders));
+        } catch (err) {
+          console.error("Local cache save error:", err);
+        }
+        if (sbClient && currentUser) {
+          clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = setTimeout(() => {
+            pushStateToCloud();
+          }, 300);
+        }
+      }
+
+      function resolveLoginEmail(rawInput) {
+        const clean = rawInput.trim().toLowerCase();
+        if (!clean) return "";
+        if (clean.includes("@")) return clean;
+        if (USERNAME_ALIAS_MAP[clean]) return USERNAME_ALIAS_MAP[clean];
+        return `${clean}@${DEFAULT_USERNAME_DOMAIN}`;
+      }
+
+      function extractDisplayUsername(email) {
+        if (!email) return "";
+        const lower = email.toLowerCase();
+        for (const [uname, mappedEmail] of Object.entries(USERNAME_ALIAS_MAP)) {
+          if (mappedEmail.toLowerCase() === lower) return uname;
+        }
+        return email.split("@")[0];
+      }
+
+      function unlockAppUI(user) {
+        currentUser = user;
+        document.getElementById("authGate").classList.add("hidden");
+        document.getElementById("appHeader").classList.remove("app-locked");
+        document.getElementById("appMain").classList.remove("app-locked");
+        document.getElementById("btnAddGlider").classList.remove("app-locked");
+
+        const uname = extractDisplayUsername(user.email);
+        document.getElementById("activeUserLabel").textContent = `👤 ${uname}`;
+      }
+
+      function lockAppUI() {
+        currentUser = null;
+        state.gliders = [];
+        state.selectedGlobalId = "";
+        state.simulatedMateId = "";
+        document.getElementById("authGate").classList.remove("hidden");
+        document.getElementById("appHeader").classList.add("app-locked");
+        document.getElementById("appMain").classList.add("app-locked");
+        document.getElementById("btnAddGlider").classList.add("app-locked");
+        document.getElementById("authPassword").value = "";
+      }
+
+      function formatDateID(dateStr) {
+        if (!dateStr) return "-";
+        const parts = dateStr.split("-");
+        if (parts.length !== 3) return dateStr;
+        const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        const mIdx = parseInt(parts[1], 10) - 1;
+        return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+      }
+
+      function getAgeInMonths(glider) {
+        if (!glider) return null;
+        const refStr = glider.dob || glider.adoptionDate;
+        if (!refStr) return null;
+        const start = new Date(refStr);
+        const end = glider.dod ? new Date(glider.dod) : new Date();
+        if (isNaN(start.getTime()) || isNaN(end.getTime())) return null;
+        let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+        if (end.getDate() < start.getDate()) months -= 0.5;
+        return Math.max(0, Math.round(months * 10) / 10);
+      }
+
+      function calculateDurationText(startStr, endStr) {
+        if (!startStr) return "";
+        const start = new Date(startStr);
+        const end = endStr ? new Date(endStr) : new Date();
+        if (isNaN(start.getTime()) || isNaN(end.getTime())) return "";
+        let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+        if (end.getDate() < start.getDate()) months--;
+        if (months < 0) return "0 bln";
+        const yrs = Math.floor(months / 12);
+        const remMonths = months % 12;
+        if (yrs > 0 && remMonths > 0) return `${yrs} thn ${remMonths} bln`;
+        if (yrs > 0) return `${yrs} thn`;
+        return `${remMonths} bln`;
+      }
+
+      function getDaysUntilNextAnniversary(dateStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split("-");
+        if (parts.length !== 3) return null;
+        const origYear = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let nextDate = new Date(today.getFullYear(), month, day);
+        if (nextDate < today) {
+          nextDate = new Date(today.getFullYear() + 1, month, day);
+        }
+        const diffMs = nextDate.getTime() - today.getTime();
+        const daysLeft = Math.round(diffMs / (1000 * 60 * 60 * 24));
+        const yearsCount = nextDate.getFullYear() - origYear;
+        return { daysLeft, yearsCount, nextDateStr: formatDateID(dateStr) };
+      }
+
+      function renderReminders() {
+        const panel = document.getElementById("reminderPanel");
+        const grid = document.getElementById("reminderGrid");
+        const events = [];
+
+        state.gliders.forEach(g => {
+          if (!g.dod) {
+            const hasAdopt = Boolean(g.adoptionDate && g.adoptionDate.trim() !== "");
+            const refDate = hasAdopt ? g.adoptionDate : g.dob;
+            if (refDate) {
+              const info = getDaysUntilNextAnniversary(refDate);
+              if (info && info.daysLeft <= 30 && info.yearsCount >= 0) {
+                events.push({
+                  type: "birthday",
+                  daysLeft: info.daysLeft,
+                  yearsCount: info.yearsCount,
+                  glider: g,
+                  isAdoptBased: hasAdopt,
+                  refDate: refDate
+                });
+              }
+            }
+          }
+
+          if (g.dod) {
+            const info = getDaysUntilNextAnniversary(g.dod);
+            if (info && info.daysLeft <= 30 && info.yearsCount >= 1) {
+              events.push({
+                type: "memorial",
+                daysLeft: info.daysLeft,
+                yearsCount: info.yearsCount,
+                glider: g,
+                refDate: g.dod
+              });
+            }
+          }
+        });
+
+        events.sort((a, b) => a.daysLeft - b.daysLeft);
+
+        if (events.length === 0) {
+          panel.style.display = "none";
+          return;
+        }
+
+        panel.style.display = "block";
+        grid.innerHTML = events.map(ev => {
+          const isToday = ev.daysLeft === 0;
+          if (ev.type === "birthday") {
+            const badgeText = isToday ? "HARI INI!" : `${ev.daysLeft} hari lagi`;
+            const badgeCls = isToday ? "badge-bday-today" : "badge-bday-soon";
+            const basisLabel = ev.isAdoptBased
+              ? `Anniversary Adopsi ke-${ev.yearsCount} (${formatDateID(ev.refDate)})`
+              : `Ulang Tahun (OOP) ke-${ev.yearsCount} (${formatDateID(ev.refDate)})`;
+            return `
+              <div class="reminder-item type-birthday ${isToday ? "is-today" : ""}">
+                <div class="reminder-top">
+                  <span class="reminder-title">🎂 ${escapeHTML(ev.glider.name)}</span>
+                  <span class="reminder-badge ${badgeCls}">${badgeText}</span>
+                </div>
+                <div class="reminder-sub">${basisLabel}</div>
+              </div>
+            `;
+          } else {
+            const badgeText = isToday ? "HARI INI" : `${ev.daysLeft} hari lagi`;
+            const badgeCls = isToday ? "badge-rip-today" : "badge-rip-soon";
+            return `
+              <div class="reminder-item type-memorial ${isToday ? "is-today" : ""}">
+                <div class="reminder-top">
+                  <span class="reminder-title">🕊️ Mengenang ${escapeHTML(ev.glider.name)}</span>
+                  <span class="reminder-badge ${badgeCls}">${badgeText}</span>
+                </div>
+                <div class="reminder-sub">Peringatan ke-${ev.yearsCount} tahun kepergian (${formatDateID(ev.refDate)})</div>
+              </div>
+            `;
+          }
+        }).join("");
+      }
+
+      function getGliderById(id) {
+        if (!id) return null;
+        return state.gliders.find(g => g.id === id) || null;
+      }
+
+      function getChildren(parentId) {
+        return state.gliders.filter(g => g.sireId === parentId || g.damId === parentId);
+      }
+
+      function getGenerationLevel(gliderId, visited = new Set()) {
+        if (!gliderId || visited.has(gliderId)) return 0;
+        visited.add(gliderId);
+        const g = getGliderById(gliderId);
+        if (!g) return 0;
+        const sireGen = g.sireId ? getGenerationLevel(g.sireId, new Set(visited)) + 1 : 0;
+        const damGen = g.damId ? getGenerationLevel(g.damId, new Set(visited)) + 1 : 0;
+        return Math.max(sireGen, damGen);
+      }
+
+      function getAncestorsMap(gliderId, dist = 1, map = new Map()) {
+        const g = getGliderById(gliderId);
+        if (!g) return map;
+        [g.sireId, g.damId].forEach(pid => {
+          if (pid && (!map.has(pid) || map.get(pid) > dist)) {
+            map.set(pid, dist);
+            getAncestorsMap(pid, dist + 1, map);
+          }
+        });
+        return map;
+      }
+
+      function getDescendantsSet(gliderId, set = new Set()) {
+        const kids = getChildren(gliderId);
+        kids.forEach(k => {
+          if (!set.has(k.id)) {
+            set.add(k.id);
+            getDescendantsSet(k.id, set);
+          }
+        });
+        return set;
+      }
+
+      function evaluateKinship(idA, idB) {
+        if (!idA || !idB || idA === idB) {
+          return { related: true, label: "Individu yang sama" };
+        }
+        const a = getGliderById(idA);
+        const b = getGliderById(idB);
+        if (!a || !b) return { related: false, label: "Tidak Sedarah (Outcross)" };
+
+        if (a.sireId === b.id || a.damId === b.id) {
+          return { related: true, label: "Anak dari kandidat ini (Inbreeding)" };
+        }
+        if (b.sireId === a.id || b.damId === a.id) {
+          return { related: true, label: "Induk dari kandidat ini (Inbreeding)" };
+        }
+
+        const ancA = getAncestorsMap(idA);
+        const ancB = getAncestorsMap(idB);
+
+        if (ancA.has(idB)) {
+          return { related: true, label: `Leluhur langsung (${ancA.get(idB)} generasi di atas)` };
+        }
+        if (ancB.has(idA)) {
+          return { related: true, label: `Keturunan langsung (${ancB.get(idA)} generasi di bawah)` };
+        }
+
+        const sharedAncestors = [];
+        ancA.forEach((distA, ancId) => {
+          if (ancB.has(ancId)) {
+            const ancObj = getGliderById(ancId);
+            sharedAncestors.push({
+              name: ancObj ? ancObj.name : ancId,
+              distA,
+              distB: ancB.get(ancId)
+            });
+          }
+        });
+
+        if (sharedAncestors.length > 0) {
+          sharedAncestors.sort((x, y) => (x.distA + x.distB) - (y.distA + y.distB));
+          const closest = sharedAncestors[0];
+          if (closest.distA === 1 && closest.distB === 1) {
+            const isFullSib = (a.sireId && a.sireId === b.sireId) && (a.damId && a.damId === b.damId);
+            return {
+              related: true,
+              label: isFullSib
+                ? "Saudara Kandung (Full Sibling)"
+                : `Saudara Tiri (1 induk sama: ${closest.name})`
+            };
+          }
+          return {
+            related: true,
+            label: `Satu garis darah via ${closest.name} (jarak ${closest.distA} & ${closest.distB} gen)`
+          };
+        }
+
+        return { related: false, label: "Aman / Tidak Sedarah (Outcross)" };
+      }
+
+      function evaluateAgeCompatibility(gliderA, gliderB) {
+        const ageA = getAgeInMonths(gliderA);
+        const ageB = getAgeInMonths(gliderB);
+
+        if (ageA === null || ageB === null) {
+          return {
+            status: "unknown",
+            diffMonths: null,
+            ageAText: ageA !== null ? `${Math.round(ageA)} bln` : "Tgl lahir kosong",
+            ageBText: ageB !== null ? `${Math.round(ageB)} bln` : "Tgl lahir kosong",
+            note: "Data tanggal lahir belum lengkap untuk hitung selisih umur"
+          };
+        }
+
+        const diff = Math.abs(ageA - ageB);
+        const minReady = 7;
+
+        if (ageA < minReady || ageB < minReady) {
+          const youngName = ageA < minReady ? gliderA.name : gliderB.name;
+          const youngAge = Math.round(Math.min(ageA, ageB));
+          return {
+            status: "immature",
+            diffMonths: Math.round(diff),
+            ageAText: `${Math.round(ageA)} bln`,
+            ageBText: `${Math.round(ageB)} bln`,
+            note: `${youngName} masih terlalu muda (${youngAge} bln, tunggu ≥ 7-8 bln) • Selisih ${Math.round(diff)} bln`
+          };
+        }
+
+        if (diff > 18) {
+          return {
+            status: "gap",
+            diffMonths: Math.round(diff),
+            ageAText: `${Math.round(ageA)} bln`,
+            ageBText: `${Math.round(ageB)} bln`,
+            note: `Selisih umur terlalu jauh (${Math.round(diff)} bln) — butuh penjodohan bertahap`
+          };
+        }
+
+        if (diff > 10) {
+          return {
+            status: "moderate",
+            diffMonths: Math.round(diff),
+            ageAText: `${Math.round(ageA)} bln`,
+            ageBText: `${Math.round(ageB)} bln`,
+            note: `Selisih umur sedang (${Math.round(diff)} bln) — masih cukup ideal`
+          };
+        }
+
+        return {
+          status: "ideal",
+          diffMonths: Math.round(diff),
+          ageAText: `${Math.round(ageA)} bln`,
+          ageBText: `${Math.round(ageB)} bln`,
+          note: `Umur sangat sepadan (selisih ${Math.round(diff)} bln) & keduanya sudah matang`
+        };
+      }
+
+      // =========================================================================
+      // EXACT SUGAR GLIDER GENETICS ENGINE (MENDELIAN + ALLELIC + PEDIGREE-AWARE)
+      // =========================================================================
+      const KNOWN_REC_GENES = [
+        { key: "crem", label: "Cremino", aliases: ["cremino", "crem"] },
+        { key: "alb", label: "Albino", aliases: ["albino", "alb"] },
+        { key: "car", label: "Caramel", aliases: ["caramel", "car"] },
+        { key: "bb", label: "Black Beauty", aliases: ["black beauty", "bb"] }
+      ];
+
+      const KNOWN_DOM_GENES = [
+        { key: "mos", label: "Mosaic", aliases: ["mosaic", "mos"] },
+        { key: "wf", label: "White Face", aliases: ["white face", "wf"] },
+        { key: "rt", label: "Ringtail", aliases: ["ringtail", "rt"] }
+      ];
+
+      function normalizeGeneName(rawName) {
+        const clean = rawName.trim().toLowerCase();
+        if (clean === "leu" || clean.includes("leucistic")) return { type: "leu_plat", allele: "L", label: "Leucistic" };
+        if (clean === "plat" || clean.includes("platinum")) return { type: "leu_plat", allele: "P", label: "Platinum" };
+        for (const g of KNOWN_REC_GENES) {
+          if (g.aliases.some(a => clean === a || clean.includes(a))) {
+            return { type: "rec", key: g.key, label: g.label };
+          }
+        }
+        for (const g of KNOWN_DOM_GENES) {
+          if (g.aliases.some(a => clean === a || clean.includes(a))) {
+            return { type: "dom", key: g.key, label: g.label };
+          }
+        }
+        const titleCased = rawName.trim().replace(/\b\w/g, ch => ch.toUpperCase());
+        return { type: "rec", key: "custom_" + clean.replace(/[^a-z0-9]/g, "_"), label: titleCased };
+      }
+
+      function getExactGenotypeProfile(glider, visited = new Set()) {
+        if (!glider || (glider.id && visited.has(glider.id))) {
+          return {
+            leuPlat: { NN: 1, NL: 0, NP: 0, LL: 0, PP: 0, PL: 0 },
+            rec: {},
+            dom: {},
+            inferredFromParents: false
+          };
+        }
+        if (glider.id) visited.add(glider.id);
+
+        const m = (glider.morph || "").toLowerCase();
+        const h = (glider.het || "").toLowerCase();
+
+        let hasExplicitLeuPlat = false;
+        let lp = { NN: 1, NL: 0, NP: 0, LL: 0, PP: 0, PL: 0 };
+
+        if (m.includes("plat-leu") || (m.includes("platinum") && m.includes("leucistic"))) {
+          lp = { NN: 0, NL: 0, NP: 0, LL: 0, PP: 0, PL: 1 };
+          hasExplicitLeuPlat = true;
+        } else if (m.includes("platinum")) {
+          if (h.includes("leucistic") || h.includes("leu")) {
+            lp = { NN: 0, NL: 0, NP: 0, LL: 0, PP: 0, PL: 1 };
+          } else {
+            lp = { NN: 0, NL: 0, NP: 0, LL: 0, PP: 1, PL: 0 };
+          }
+          hasExplicitLeuPlat = true;
+        } else if (m.includes("leucistic") || /\bleu\b/.test(m)) {
+          lp = { NN: 0, NL: 0, NP: 0, LL: 1, PP: 0, PL: 0 };
+          hasExplicitLeuPlat = true;
+        }
+
+        const hetParts = parseHetString(glider.het);
+        let leuHetProb = 0;
+        let platHetProb = 0;
+
+        const rec = {};
+        const dom = {};
+
+        KNOWN_REC_GENES.forEach(g => {
+          rec[g.key] = { label: g.label, NN: 1, Nn: 0, nn: 0, explicit: false };
+        });
+        KNOWN_DOM_GENES.forEach(g => {
+          dom[g.key] = { label: g.label, dd: 1, Dd: 0, DD: 0, explicit: false };
+        });
+
+        // Visual Recessive checks
+        if (m.includes("cremino")) {
+          rec.crem = { label: "Cremino", NN: 0, Nn: 0, nn: 1, explicit: true };
+        }
+        if (m.includes("caramel albino")) {
+          rec.car = { label: "Caramel", NN: 0, Nn: 0, nn: 1, explicit: true };
+          rec.alb = { label: "Albino", NN: 0, Nn: 0, nn: 1, explicit: true };
+        } else {
+          if (m.includes("albino")) rec.alb = { label: "Albino", NN: 0, Nn: 0, nn: 1, explicit: true };
+          if (m.includes("caramel")) rec.car = { label: "Caramel", NN: 0, Nn: 0, nn: 1, explicit: true };
+        }
+        if (m.includes("black beauty")) {
+          rec.bb = { label: "Black Beauty", NN: 0, Nn: 0, nn: 1, explicit: true };
+        }
+
+        // Visual Dominant checks
+        if (m.includes("mosaic")) dom.mos = { label: "Mosaic", dd: 0, Dd: 1, DD: 0, explicit: true };
+        if (m.includes("white face") || /\bwf\b/.test(m)) dom.wf = { label: "White Face", dd: 0, Dd: 1, DD: 0, explicit: true };
+        if (m.includes("ringtail")) dom.rt = { label: "Ringtail", dd: 0, Dd: 1, DD: 0, explicit: true };
+
+        // Support custom visual morphs not in known list
+        const knownWords = [
+          "classic", "grey", "leucistic", "leu", "platinum", "plat", "plat-leu",
+          "mosaic", "white", "face", "wf", "blonde", "cremino", "albino",
+          "black", "beauty", "caramel", "ringtail", "normal"
+        ];
+        const morphTokens = (glider.morph || "").trim().split(/[\s/+]+/).filter(Boolean);
+        const residualWords = morphTokens.filter(w => !knownWords.includes(w.toLowerCase()));
+        if (residualWords.length > 0) {
+          const customLabel = residualWords.join(" ").replace(/\b\w/g, ch => ch.toUpperCase());
+          const customKey = "custom_vis_" + customLabel.toLowerCase().replace(/[^a-z0-9]/g, "_");
+          dom[customKey] = { label: customLabel, dd: 0, Dd: 1, DD: 0, explicit: true };
+        }
+
+        // Parse semua tag Het
+        hetParts.forEach(rawTag => {
+          const lower = rawTag.toLowerCase();
+          let carrierProb = 1.0;
+          if (lower.includes("66%")) carrierProb = 2 / 3;
+          else if (lower.includes("50%")) carrierProb = 0.5;
+          else if (lower.includes("33%")) carrierProb = 1 / 3;
+          else if (lower.includes("25%")) carrierProb = 0.25;
+
+          const geneRaw = rawTag.replace(/^.*?\bhet\b\s*/i, "").trim();
+          if (!geneRaw) return;
+          const norm = normalizeGeneName(geneRaw);
+
+          if (norm.type === "leu_plat") {
+            hasExplicitLeuPlat = true;
+            if (norm.allele === "L") leuHetProb = Math.max(leuHetProb, carrierProb);
+            if (norm.allele === "P") platHetProb = Math.max(platHetProb, carrierProb);
+          } else if (norm.type === "rec") {
+            if (!rec[norm.key]) {
+              rec[norm.key] = { label: norm.label, NN: 1, Nn: 0, nn: 0, explicit: true };
+            }
+            if (rec[norm.key].nn < 1) {
+              rec[norm.key] = {
+                label: norm.label,
+                NN: Math.max(0, 1 - carrierProb),
+                Nn: carrierProb,
+                nn: 0,
+                explicit: true
+              };
+            }
+          } else if (norm.type === "dom") {
+            if (!dom[norm.key]) {
+              dom[norm.key] = { label: norm.label, dd: 1, Dd: 0, DD: 0, explicit: true };
+            }
+            if (dom[norm.key].Dd === 0 && dom[norm.key].DD === 0) {
+              dom[norm.key] = {
+                label: norm.label,
+                dd: Math.max(0, 1 - carrierProb),
+                Dd: carrierProb,
+                DD: 0,
+                explicit: true
+              };
+            }
+          }
+        });
+
+        // Susun distribusi lokus Leu-Plat bila non-visual tapi punya het Leu dan/atau het Plat
+        if (lp.LL === 0 && lp.PP === 0 && lp.PL === 0 && (leuHetProb > 0 || platHetProb > 0)) {
+          if (leuHetProb === 1 && platHetProb === 1) {
+            lp = { NN: 0, NL: 0, NP: 0, LL: 0, PP: 0, PL: 1 };
+          } else {
+            const sumP = leuHetProb + platHetProb;
+            if (sumP <= 1.0001) {
+              lp = {
+                NN: Math.max(0, 1 - sumP),
+                NL: leuHetProb,
+                NP: platHetProb,
+                LL: 0,
+                PP: 0,
+                PL: 0
+              };
+            } else {
+              lp = {
+                NN: 0,
+                NL: leuHetProb / sumP,
+                NP: platHetProb / sumP,
+                LL: 0,
+                PP: 0,
+                PL: 0
+              };
+            }
+          }
+        }
+
+        // Pedigree-aware inference jika punya induk di database & kolom Het kosong
+        let inferredFromParents = false;
+        const sire = getGliderById(glider.sireId);
+        const dam = getGliderById(glider.damId);
+
+        if ((sire || dam) && hetParts.length === 0) {
+          const pSire = sire ? getExactGenotypeProfile(sire, new Set(visited)) : null;
+          const pDam = dam ? getExactGenotypeProfile(dam, new Set(visited)) : null;
+
+          if (!hasExplicitLeuPlat && pSire && pDam) {
+            const gamS = getLeuPlatGametes(pSire.leuPlat);
+            const gamD = getLeuPlatGametes(pDam.leuPlat);
+            const rawDist = combineLeuPlatGametes(gamS, gamD);
+            const nonVisSum = rawDist.NN + rawDist.NL + rawDist.NP;
+            if (nonVisSum > 0 && (rawDist.NL > 0 || rawDist.NP > 0)) {
+              lp = {
+                NN: rawDist.NN / nonVisSum,
+                NL: rawDist.NL / nonVisSum,
+                NP: rawDist.NP / nonVisSum,
+                LL: 0,
+                PP: 0,
+                PL: 0
+              };
+              inferredFromParents = true;
+            }
+          }
+
+          if (pSire && pDam) {
+            const allRecKeys = new Set([...Object.keys(pSire.rec), ...Object.keys(pDam.rec)]);
+            allRecKeys.forEach(k => {
+              if (rec[k] && rec[k].explicit) return;
+              const rS = pSire.rec[k] || { label: (pDam.rec[k] && pDam.rec[k].label) || k, NN: 1, Nn: 0, nn: 0 };
+              const rD = pDam.rec[k] || { label: rS.label, NN: 1, Nn: 0, nn: 0 };
+              const rawRec = combineRecGenotypes(rS, rD);
+              const nonVis = rawRec.NN + rawRec.Nn;
+              if (nonVis > 0 && rawRec.Nn > 0) {
+                rec[k] = {
+                  label: rS.label,
+                  NN: rawRec.NN / nonVis,
+                  Nn: rawRec.Nn / nonVis,
+                  nn: 0,
+                  explicit: false
+                };
+                inferredFromParents = true;
+              }
+            });
+          }
+        }
+
+        return { leuPlat: lp, rec, dom, inferredFromParents };
+      }
+
+      function getLeuPlatGametes(lp) {
+        return {
+          N: lp.NN + 0.5 * lp.NL + 0.5 * lp.NP,
+          L: lp.LL + 0.5 * lp.NL + 0.5 * lp.PL,
+          P: lp.PP + 0.5 * lp.NP + 0.5 * lp.PL
+        };
+      }
+
+      function combineLeuPlatGametes(gA, gB) {
+        return {
+          NN: gA.N * gB.N,
+          NL: gA.N * gB.L + gA.L * gB.N,
+          NP: gA.N * gB.P + gA.P * gB.N,
+          LL: gA.L * gB.L,
+          PP: gA.P * gB.P,
+          PL: gA.P * gB.L + gA.L * gB.P
+        };
+      }
+
+      function combineRecGenotypes(rA, rB) {
+        const gA_N = rA.NN + 0.5 * rA.Nn;
+        const gA_n = rA.nn + 0.5 * rA.Nn;
+        const gB_N = rB.NN + 0.5 * rB.Nn;
+        const gB_n = rB.nn + 0.5 * rB.Nn;
+        return {
+          label: rA.label || rB.label,
+          NN: gA_N * gB_N,
+          Nn: gA_N * gB_n + gA_n * gB_N,
+          nn: gA_n * gB_n
+        };
+      }
+
+      function combineDomGenotypes(dA, dB) {
+        const gA_d = dA.dd + 0.5 * dA.Dd;
+        const gA_D = dA.DD + 0.5 * dA.Dd;
+        const gB_d = dB.dd + 0.5 * dB.Dd;
+        const gB_D = dB.DD + 0.5 * dB.Dd;
+        return {
+          label: dA.label || dB.label,
+          dd: gA_d * gB_d,
+          Dd: gA_d * gB_D + gA_D * gB_d,
+          DD: gA_D * gB_D
+        };
+      }
+
+      function formatExactHetLabel(carrierConditionalProb, geneLabel) {
+        if (carrierConditionalProb <= 0.005) return "";
+        const pct = Math.round(carrierConditionalProb * 100);
+        if (pct >= 99) return `100% Het ${geneLabel}`;
+        if (pct >= 65 && pct <= 68) return `66% Het ${geneLabel}`;
+        if (pct >= 49 && pct <= 51) return `50% Het ${geneLabel}`;
+        if (pct >= 32 && pct <= 35) return `33% Het ${geneLabel}`;
+        if (pct >= 24 && pct <= 26) return `25% Het ${geneLabel}`;
+        return `${pct}% Het ${geneLabel}`;
+      }
+
+      function simulateOffspringGenetics(gliderA, gliderB) {
+        const profA = getExactGenotypeProfile(gliderA);
+        const profB = getExactGenotypeProfile(gliderB);
+
+        const childLP = combineLeuPlatGametes(
+          getLeuPlatGametes(profA.leuPlat),
+          getLeuPlatGametes(profB.leuPlat)
+        );
+
+        const lpBuckets = [];
+        if (childLP.LL > 0.0001) {
+          lpBuckets.push({ prob: childLP.LL, morphs: ["Leucistic"], hets: [], isFullWhite: true, note: "" });
+        }
+        if (childLP.PP > 0.0001) {
+          lpBuckets.push({ prob: childLP.PP, morphs: ["Platinum"], hets: [], isFullWhite: true, note: "" });
+        }
+        if (childLP.PL > 0.0001) {
+          lpBuckets.push({
+            prob: childLP.PL,
+            morphs: ["Plat-Leu"],
+            hets: ["100% Het Leucistic"],
+            isFullWhite: true,
+            note: "Visual Platinum yang membawa 1 alel Leucistic (alelik)"
+          });
+        }
+
+        const nonVisLP = childLP.NN + childLP.NL + childLP.NP;
+        if (nonVisLP > 0.0001) {
+          const condNL = childLP.NL / nonVisLP;
+          const condNP = childLP.NP / nonVisLP;
+          const hets = [];
+          const hLeu = formatExactHetLabel(condNL, "Leucistic");
+          const hPlat = formatExactHetLabel(condNP, "Platinum");
+          if (hLeu) hets.push(hLeu);
+          if (hPlat) hets.push(hPlat);
+          lpBuckets.push({
+            prob: nonVisLP,
+            morphs: [],
+            hets,
+            isFullWhite: false,
+            note: ""
+          });
+        }
+
+        const allRecKeys = Array.from(new Set([...Object.keys(profA.rec), ...Object.keys(profB.rec)]));
+        let states = lpBuckets;
+
+        allRecKeys.forEach(k => {
+          const rA = profA.rec[k] || { label: profB.rec[k].label, NN: 1, Nn: 0, nn: 0 };
+          const rB = profB.rec[k] || { label: rA.label, NN: 1, Nn: 0, nn: 0 };
+          const cRec = combineRecGenotypes(rA, rB);
+
+          if (cRec.nn <= 0.0001 && cRec.Nn <= 0.0001) return;
+
+          const buckets = [];
+          if (cRec.nn > 0.0001) {
+            buckets.push({
+              prob: cRec.nn,
+              addMorph: cRec.label,
+              addHet: "",
+              isAlbinoLike: (k === "alb" || k === "crem")
+            });
+          }
+
+          const nonVis = cRec.NN + cRec.Nn;
+          if (nonVis > 0.0001) {
+            const condCarrier = cRec.Nn / nonVis;
+            const hetText = formatExactHetLabel(condCarrier, cRec.label);
+            buckets.push({
+              prob: nonVis,
+              addMorph: "",
+              addHet: hetText,
+              isAlbinoLike: false
+            });
+          }
+
+          const nextStates = [];
+          states.forEach(st => {
+            buckets.forEach(b => {
+              const morphs = st.morphs.slice();
+              const hets = st.hets.slice();
+              if (b.addMorph) morphs.push(b.addMorph);
+              if (b.addHet) hets.push(b.addHet);
+              nextStates.push({
+                prob: st.prob * b.prob,
+                morphs,
+                hets,
+                isFullWhite: st.isFullWhite || b.isAlbinoLike,
+                note: st.note
+              });
+            });
+          });
+          states = nextStates;
+        });
+
+        const allDomKeys = Array.from(new Set([...Object.keys(profA.dom), ...Object.keys(profB.dom)]));
+
+        allDomKeys.forEach(k => {
+          const dA = profA.dom[k] || { label: profB.dom[k].label, dd: 1, Dd: 0, DD: 0 };
+          const dB = profB.dom[k] || { label: dA.label, dd: 1, Dd: 0, DD: 0 };
+          const cDom = combineDomGenotypes(dA, dB);
+
+          const pVisDom = cDom.Dd + cDom.DD;
+          if (pVisDom <= 0.0001) return;
+
+          const buckets = [
+            { prob: pVisDom, hasDom: true, label: cDom.label },
+            { prob: cDom.dd, hasDom: false, label: cDom.label }
+          ].filter(b => b.prob > 0.0001);
+
+          const nextStates = [];
+          states.forEach(st => {
+            buckets.forEach(b => {
+              const morphs = st.morphs.slice();
+              const hets = st.hets.slice();
+              let note = st.note;
+
+              if (b.hasDom) {
+                if (st.isFullWhite && (k === "mos" || k === "wf")) {
+                  const maskNote = `Potensi Masked ${b.label} (tertutup warna dasar terang)`;
+                  note = note ? `${note} • ${maskNote}` : maskNote;
+                } else {
+                  morphs.push(b.label);
+                }
+              }
+
+              nextStates.push({
+                prob: st.prob * b.prob,
+                morphs,
+                hets,
+                isFullWhite: st.isFullWhite,
+                note
+              });
+            });
+          });
+          states = nextStates;
+        });
+
+        const grouped = new Map();
+
+        states.forEach(st => {
+          let morphName = st.morphs.length > 0 ? st.morphs.join(" ") : "Classic Grey";
+
+          morphName = morphName
+            .replace(/\bLeucistic Mosaic\b/g, "Leu Mosaic")
+            .replace(/\bPlatinum Mosaic\b/g, "Platinum Mosaic")
+            .replace(/\bPlat-Leu Mosaic\b/g, "Plat-Leu Mosaic")
+            .replace(/\bWhite Face Mosaic\b/g, "White Face Mosaic")
+            .replace(/\bCaramel Albino\b/g, "Caramel Albino");
+
+          const hetStr = st.hets.length > 0 ? st.hets.join(", ") : "Non-Het";
+          const key = `${morphName}|||${hetStr}|||${st.note}`;
+
+          if (!grouped.has(key)) {
+            grouped.set(key, {
+              morph: morphName,
+              het: hetStr,
+              note: st.note,
+              prob: 0
+            });
+          }
+          grouped.get(key).prob += st.prob;
+        });
+
+        const results = Array.from(grouped.values())
+          .map(item => ({
+            morph: item.morph,
+            het: item.het,
+            note: item.note,
+            pct: Math.round(item.prob * 10000) / 100
+          }))
+          .filter(item => item.pct >= 0.05)
+          .sort((a, b) => b.pct - a.pct);
+
+        return {
+          outcomes: results,
+          usedPedigreeInference: profA.inferredFromParents || profB.inferredFromParents
+        };
+      }
+
+      function checkLinebreedingWarning(sireId, damId) {
+        if (!sireId || !damId) return "";
+        const res = evaluateKinship(sireId, damId);
+        if (res.related) {
+          return `Peringatan Inbreeding: ${res.label}.`;
+        }
+        return "";
+      }
+
+      function renderStats() {
+        const total = state.gliders.length;
+        const alive = state.gliders.filter(g => !g.dod).length;
+        const males = state.gliders.filter(g => g.sex === "Jantan" && !g.dod).length;
+        const females = state.gliders.filter(g => g.sex === "Betina" && !g.dod).length;
+        const unknownSex = state.gliders.filter(g => g.sex === "Belum Diketahui" && !g.dod).length;
+        const joeys = state.gliders.filter(g => g.sireId || g.damId).length;
+
+        const container = document.getElementById("statsContainer");
+        container.innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">Total Koloni</div>
+            <div class="stat-value">${total}</div>
+            <div class="stat-sub">${alive} hidup • ${total - alive} RIP</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Jantan Aktif (♂)</div>
+            <div class="stat-value" style="color:var(--male)">${males}</div>
+            <div class="stat-sub">Pejantan / Joey ♂</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Betina Aktif (♀)</div>
+            <div class="stat-value" style="color:var(--female)">${females}</div>
+            <div class="stat-sub">Indukan / Joey ♀${unknownSex > 0 ? ` (+${unknownSex} ?)` : ""}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Hasil Breeding</div>
+            <div class="stat-value" style="color:var(--success)">${joeys}</div>
+            <div class="stat-sub">Punya data induk</div>
+          </div>
+        `;
+      }
+
+      function getFilteredGliders() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.gliders.filter(g => {
+          if (state.filterSex !== "ALL" && g.sex !== state.filterSex) return false;
+          if (state.filterStatus === "Hidup" && g.dod) return false;
+          if (state.filterStatus === "Mati" && !g.dod) return false;
+          if (q) {
+            const hay = `${g.name} ${g.morph} ${g.het} ${g.notes}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderCards() {
+        const container = document.getElementById("cardsContainer");
+        const list = getFilteredGliders();
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+              <p style="font-weight:700; margin-bottom:6px;">Belum ada data sugar glider yang cocok.</p>
+              <p style="font-size:0.84rem;">Klik tombol <strong>+ Tambah Glider</strong> di kanan bawah untuk mencatat data baru.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(g => {
+          const sire = getGliderById(g.sireId);
+          const dam = getGliderById(g.damId);
+          const children = getChildren(g.id);
+          const age = calculateDurationText(g.dob, g.dod);
+          const adoptDur = calculateDurationText(g.adoptionDate, g.dod);
+          const gen = getGenerationLevel(g.id);
+
+          const sexBadgeClass = g.sex === "Jantan" ? "badge-male" : (g.sex === "Betina" ? "badge-female" : "badge-unknown");
+          const sexSymbol = g.sex === "Jantan" ? "♂ Jantan" : (g.sex === "Betina" ? "♀ Betina" : "? Belum Jelas");
+
+          const childrenHTML = children.length > 0
+            ? children.map(c => `<button type="button" class="rel-link" data-action="focus-global" data-id="${escapeHTML(c.id)}">${escapeHTML(c.name)}</button>`).join(", ")
+            : "<span style='color:var(--text-muted)'>Belum ada</span>";
+
+          const sireHTML = sire
+            ? `<button type="button" class="rel-link" data-action="focus-global" data-id="${escapeHTML(sire.id)}">${escapeHTML(sire.name)}</button>`
+            : "<span style='color:var(--text-muted)'>Tidak tercatat / Luar</span>";
+
+          const damHTML = dam
+            ? `<button type="button" class="rel-link" data-action="focus-global" data-id="${escapeHTML(dam.id)}">${escapeHTML(dam.name)}</button>`
+            : "<span style='color:var(--text-muted)'>Tidak tercatat / Luar</span>";
+
+          const bdayRefInfo = g.adoptionDate
+            ? `Patokan Ultah: <strong>${formatDateID(g.adoptionDate)}</strong> (Tgl Adopsi)`
+            : (g.dob ? `Patokan Ultah: <strong>${formatDateID(g.dob)}</strong> (Tgl Lahir)` : "");
+
+          return `
+            <article class="glider-card sex-${escapeHTML(g.sex)} ${g.dod ? "is-deceased" : ""}">
+              <div class="card-top">
+                <div>
+                  <div class="glider-name">
+                    ${escapeHTML(g.name)}
+                    <span class="badge ${sexBadgeClass}">${sexSymbol}</span>
+                  </div>
+                  <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">
+                    Generasi F${gen} ${g.adoptionDate ? `• <span class="badge badge-adopt">Adopsi</span>` : ""}
+                  </div>
+                </div>
+                <span class="badge ${g.dod ? "badge-deceased" : "badge-alive"}">
+                  ${g.dod ? "RIP" : "Hidup"}
+                </span>
+              </div>
+
+              <div class="genetics-box">
+                <div class="gen-row">
+                  <span class="gen-label">Morph:</span>
+                  <span class="gen-val">${escapeHTML(g.morph || "-")}</span>
+                </div>
+                <div class="gen-row">
+                  <span class="gen-label">Het:</span>
+                  <div class="gen-val">${formatHetPillsHTML(g.het)}</div>
+                </div>
+              </div>
+
+              <div class="meta-list">
+                <div class="meta-item">Lahir (OOP): <strong>${formatDateID(g.dob)}</strong> ${age ? `(${age})` : ""}</div>
+                ${g.adoptionDate ? `<div class="meta-item">Tgl Adopsi: <strong>${formatDateID(g.adoptionDate)}</strong> ${adoptDur ? `(dipelihara ${adoptDur})` : ""}</div>` : ""}
+                ${bdayRefInfo && !g.dod ? `<div class="meta-item" style="color:var(--primary);">${bdayRefInfo}</div>` : ""}
+                ${g.dod ? `<div class="meta-item">Mati / RIP: <strong>${formatDateID(g.dod)}</strong></div>` : ""}
+                ${g.notes ? `<div class="meta-item">Catatan: ${escapeHTML(g.notes)}</div>` : ""}
+              </div>
+
+              <div class="rel-box">
+                <div><strong>Bapak:</strong> ${sireHTML}</div>
+                <div><strong>Ibu:</strong> ${damHTML}</div>
+                <div><strong>Anak (${children.length}):</strong> ${childrenHTML}</div>
+              </div>
+
+              <div class="card-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="focus-global" data-id="${escapeHTML(g.id)}">Cek Jodoh &amp; Simulasi</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHTML(g.id)}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHTML(g.id)}">Hapus</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // GLOBAL PEDIGREE CHART RENDERING
+      function renderGlobalPedigree() {
+        const select = document.getElementById("plannerSelect");
+        const lanesContainer = document.getElementById("globalLanesContainer");
+        const advisorBox = document.getElementById("breedingAdvisor");
+
+        const visibleGliders = state.hideRipGlobal
+          ? state.gliders.filter(g => !g.dod)
+          : state.gliders.slice();
+
+        select.innerHTML = `<option value="">-- Klik kotak di peta atau pilih individu --</option>` +
+          state.gliders.map(g => {
+            const ageTxt = calculateDurationText(g.dob || g.adoptionDate, g.dod);
+            return `
+              <option value="${escapeHTML(g.id)}" ${g.id === state.selectedGlobalId ? "selected" : ""}>
+                ${g.sex === "Jantan" ? "♂" : (g.sex === "Betina" ? "♀" : "?")} ${escapeHTML(g.name)} (${escapeHTML(g.morph)}${ageTxt ? `, ${ageTxt}` : ""})${g.dod ? " [RIP]" : ""}
+              </option>
+            `;
+          }).join("");
+
+        if (visibleGliders.length === 0) {
+          lanesContainer.innerHTML = `<div class="empty-state">Tidak ada data sugar glider untuk ditampilkan di peta global.</div>`;
+          document.getElementById("globalSvgLayer").innerHTML = "";
+          advisorBox.innerHTML = "";
+          return;
+        }
+
+        const selected = getGliderById(state.selectedGlobalId);
+        const ancestorsMap = selected ? getAncestorsMap(selected.id) : new Map();
+        const descendantsSet = selected ? getDescendantsSet(selected.id) : new Set();
+
+        const genMap = {};
+        visibleGliders.forEach(g => {
+          const lvl = getGenerationLevel(g.id);
+          if (!genMap[lvl]) genMap[lvl] = [];
+          genMap[lvl].push(g);
+        });
+
+        const levels = Object.keys(genMap).map(Number).sort((a, b) => a - b);
+        const parentSlotOrder = new Map();
+        let slotCounter = 0;
+
+        lanesContainer.innerHTML = levels.map(lvl => {
+          const members = genMap[lvl];
+
+          members.sort((a, b) => {
+            const keyA = `${a.sireId || ""}_${a.damId || ""}`;
+            const keyB = `${b.sireId || ""}_${b.damId || ""}`;
+            const orderA = parentSlotOrder.has(keyA)
+              ? parentSlotOrder.get(keyA)
+              : Math.min(
+                  parentSlotOrder.has(a.sireId) ? parentSlotOrder.get(a.sireId) : 9999,
+                  parentSlotOrder.has(a.damId) ? parentSlotOrder.get(a.damId) : 9999
+                );
+            const orderB = parentSlotOrder.has(keyB)
+              ? parentSlotOrder.get(keyB)
+              : Math.min(
+                  parentSlotOrder.has(b.sireId) ? parentSlotOrder.get(b.sireId) : 9999,
+                  parentSlotOrder.has(b.damId) ? parentSlotOrder.get(b.damId) : 9999
+                );
+            if (orderA !== orderB) return orderA - orderB;
+            return (a.dob || "").localeCompare(b.dob || "");
+          });
+
+          const used = new Set();
+          const blocks = [];
+
+          members.forEach(m => {
+            if (used.has(m.id)) return;
+            const kids = getChildren(m.id);
+            let partner = null;
+            for (let i = 0; i < kids.length; i++) {
+              const k = kids[i];
+              const otherId = k.sireId === m.id ? k.damId : k.sireId;
+              if (otherId && !used.has(otherId)) {
+                const candidate = members.find(x => x.id === otherId);
+                if (candidate) {
+                  partner = candidate;
+                  break;
+                }
+              }
+            }
+
+            if (partner) {
+              used.add(m.id);
+              used.add(partner.id);
+              const sire = m.sex === "Jantan" ? m : partner;
+              const dam = m.sex === "Jantan" ? partner : m;
+              const currentSlot = slotCounter++;
+              parentSlotOrder.set(sire.id, currentSlot);
+              parentSlotOrder.set(dam.id, currentSlot);
+              parentSlotOrder.set(`${sire.id}_${dam.id}`, currentSlot);
+              parentSlotOrder.set(`${dam.id}_${sire.id}`, currentSlot);
+              blocks.push({ type: "pair", items: [sire, dam] });
+            }
+          });
+
+          const remaining = members.filter(m => !used.has(m.id));
+          const sibGroups = new Map();
+          remaining.forEach(m => {
+            if (m.sireId || m.damId) {
+              const pKey = `${m.sireId || "none"}__${m.damId || "none"}`;
+              if (!sibGroups.has(pKey)) sibGroups.set(pKey, []);
+              sibGroups.get(pKey).push(m);
+            } else {
+              const currentSlot = slotCounter++;
+              parentSlotOrder.set(m.id, currentSlot);
+              blocks.push({ type: "single", items: [m] });
+            }
+          });
+
+          sibGroups.forEach((sibs) => {
+            const currentSlot = slotCounter++;
+            sibs.forEach(s => parentSlotOrder.set(s.id, currentSlot));
+            if (sibs.length > 1) {
+              const sireObj = getGliderById(sibs[0].sireId);
+              const damObj = getGliderById(sibs[0].damId);
+              const label = (sireObj || damObj)
+                ? `Anakan ${sireObj ? sireObj.name : "?"} × ${damObj ? damObj.name : "?"}`
+                : "Saudara Sekandung";
+              blocks.push({ type: "siblings", label, items: sibs });
+            } else {
+              blocks.push({ type: "single", items: sibs });
+            }
+          });
+
+          const buildNodeHTML = (g) => {
+            const sexCls = g.sex === "Jantan" ? "male" : (g.sex === "Betina" ? "female" : "");
+            const sym = g.sex === "Jantan" ? "♂" : (g.sex === "Betina" ? "♀" : "?");
+            const ageShort = calculateDurationText(g.dob || g.adoptionDate, g.dod);
+            let stateCls = "";
+            const tags = [];
+
+            if (g.dod) {
+              stateCls += " is-rip";
+              tags.push(`<span class="g-node-tag tag-rip">RIP</span>`);
+            }
+
+            if (selected) {
+              if (g.id === selected.id) {
+                stateCls += " is-selected";
+                tags.push(`<span class="g-node-tag" style="background:#dbeafe;color:#1e40af;">Dipilih</span>`);
+              } else if (ancestorsMap.has(g.id)) {
+                stateCls += " is-ancestor";
+                tags.push(`<span class="g-node-tag tag-rel">Leluhur (F-${ancestorsMap.get(g.id)})</span>`);
+              } else if (descendantsSet.has(g.id)) {
+                stateCls += " is-descendant";
+                tags.push(`<span class="g-node-tag tag-rel">Keturunan</span>`);
+              } else if (!g.dod && !selected.dod && selected.sex !== "Belum Diketahui" && g.sex !== "Belum Diketahui" && g.sex !== selected.sex) {
+                const kin = evaluateKinship(selected.id, g.id);
+                if (kin.related) {
+                  stateCls += " mate-warn";
+                  tags.push(`<span class="g-node-tag tag-warn">Sedarah</span>`);
+                } else {
+                  const ageEval = evaluateAgeCompatibility(selected, g);
+                  if (ageEval.status === "gap" || ageEval.status === "immature") {
+                    stateCls += " mate-age-gap";
+                    tags.push(`<span class="g-node-tag tag-safe">Outcross</span>`);
+                    tags.push(`<span class="g-node-tag tag-age-gap">${ageEval.status === "immature" ? "Belum Matang" : `Selisih ${ageEval.diffMonths} Bln`}</span>`);
+                  } else {
+                    stateCls += " mate-safe";
+                    tags.push(`<span class="g-node-tag tag-safe">Cocok &amp; Sepadan</span>`);
+                  }
+                }
+              } else {
+                stateCls += " is-dimmed";
+              }
+            }
+
+            return `
+              <div class="g-node ${sexCls} ${stateCls}" data-node-id="${escapeHTML(g.id)}" data-action="toggle-global-node" data-id="${escapeHTML(g.id)}">
+                <div>
+                  <div class="g-node-top">
+                    <div class="g-node-name" title="${escapeHTML(g.name)}">${sym} ${escapeHTML(g.name)}</div>
+                    ${ageShort ? `<span class="g-node-age">${escapeHTML(ageShort)}</span>` : ""}
+                  </div>
+                  <div class="g-node-morph">${escapeHTML(g.morph)}</div>
+                  <div class="g-node-het">Het: ${escapeHTML(g.het || "-")}</div>
+                </div>
+                ${tags.length > 0 ? `<div class="g-node-tags">${tags.join("")}</div>` : ""}
+              </div>
+            `;
+          };
+
+          const blocksHTML = blocks.map(b => {
+            if (b.type === "pair") {
+              const pairKey = `${b.items[0].id}__${b.items[1].id}`;
+              return `
+                <div class="pair-cluster" data-pair-key="${escapeHTML(pairKey)}">
+                  ${buildNodeHTML(b.items[0])}
+                  <div class="pair-heart" title="Pasangan Breeding">&hearts;</div>
+                  ${buildNodeHTML(b.items[1])}
+                </div>
+              `;
+            }
+            if (b.type === "siblings") {
+              return `
+                <div class="sibling-cluster">
+                  <span class="sibling-cluster-badge">${escapeHTML(b.label)}</span>
+                  ${b.items.map(item => buildNodeHTML(item)).join("")}
+                </div>
+              `;
+            }
+            return buildNodeHTML(b.items[0]);
+          }).join("");
+
+          const laneTitle = lvl === 0
+            ? `Generasi F0 — Indukan Awal / Beli Luar (${members.length} ekor)`
+            : `Generasi F${lvl} — Turunan ke-${lvl} (${members.length} ekor)`;
+
+          return `
+            <div class="gen-lane">
+              <div class="gen-lane-header">${laneTitle}</div>
+              <div class="gen-lane-nodes">${blocksHTML}</div>
+            </div>
+          `;
+        }).join("");
+
+        renderBreedingAdvisor(selected);
+        requestAnimationFrame(drawGlobalConnectors);
+      }
+
+      function drawGlobalConnectors() {
+        const board = document.getElementById("globalBoard");
+        const svg = document.getElementById("globalSvgLayer");
+        if (!board || !svg) return;
+
+        const width = board.scrollWidth;
+        const height = board.scrollHeight;
+        svg.setAttribute("width", width);
+        svg.setAttribute("height", height);
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+        const boardRect = board.getBoundingClientRect();
+        const nodePos = {};
+
+        board.querySelectorAll("[data-node-id]").forEach(el => {
+          const id = el.dataset.nodeId;
+          const r = el.getBoundingClientRect();
+          nodePos[id] = {
+            cx: (r.left - boardRect.left) + r.width / 2,
+            top: r.top - boardRect.top,
+            bottom: r.bottom - boardRect.top
+          };
+        });
+
+        const pairPos = {};
+        board.querySelectorAll("[data-pair-key]").forEach(el => {
+          const key = el.dataset.pairKey;
+          const r = el.getBoundingClientRect();
+          pairPos[key] = {
+            cx: (r.left - boardRect.left) + r.width / 2,
+            bottom: r.bottom - boardRect.top
+          };
+        });
+
+        const familyGroups = new Map();
+
+        state.gliders.forEach(child => {
+          const cPos = nodePos[child.id];
+          if (!cPos) return;
+
+          const hasSire = child.sireId && nodePos[child.sireId];
+          const hasDam = child.damId && nodePos[child.damId];
+          if (!hasSire && !hasDam) return;
+
+          const pKey1 = `${child.sireId}__${child.damId}`;
+          const pKey2 = `${child.damId}__${child.sireId}`;
+          const groupKey = pairPos[pKey1] ? pKey1 : (pairPos[pKey2] ? pKey2 : `${child.sireId || "none"}__${child.damId || "none"}`);
+
+          if (!familyGroups.has(groupKey)) {
+            let startX, startY;
+            if (pairPos[pKey1]) {
+              startX = pairPos[pKey1].cx;
+              startY = pairPos[pKey1].bottom;
+            } else if (pairPos[pKey2]) {
+              startX = pairPos[pKey2].cx;
+              startY = pairPos[pKey2].bottom;
+            } else if (hasSire && hasDam) {
+              startX = (nodePos[child.sireId].cx + nodePos[child.damId].cx) / 2;
+              startY = Math.max(nodePos[child.sireId].bottom, nodePos[child.damId].bottom);
+            } else if (hasSire) {
+              startX = nodePos[child.sireId].cx;
+              startY = nodePos[child.sireId].bottom;
+            } else {
+              startX = nodePos[child.damId].cx;
+              startY = nodePos[child.damId].bottom;
+            }
+
+            familyGroups.set(groupKey, {
+              startX,
+              startY,
+              childrenPos: []
+            });
+          }
+
+          familyGroups.get(groupKey).childrenPos.push(cPos);
+        });
+
+        let paths = "";
+        const colors = ["#2563eb", "#059669", "#d97706", "#7c3aed", "#0284c7", "#db2777"];
+        let colorIdx = 0;
+
+        familyGroups.forEach(fam => {
+          const stroke = colors[colorIdx % colors.length];
+          const laneOffset = (colorIdx % 4) * 5;
+          colorIdx++;
+
+          const { startX, startY, childrenPos } = fam;
+          const minChildTop = Math.min(...childrenPos.map(c => c.top));
+          const busY = startY + (minChildTop - startY) * 0.45 + laneOffset;
+
+          paths += `<path d="M ${startX} ${startY} L ${startX} ${busY}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" />`;
+          paths += `<circle cx="${startX}" cy="${startY}" r="3.5" fill="${stroke}" />`;
+
+          const allX = [startX, ...childrenPos.map(c => c.cx)];
+          const minX = Math.min(...allX);
+          const maxX = Math.max(...allX);
+          if (maxX > minX) {
+            paths += `<path d="M ${minX} ${busY} L ${maxX} ${busY}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" />`;
+          }
+
+          childrenPos.forEach(cp => {
+            paths += `<path d="M ${cp.cx} ${busY} L ${cp.cx} ${cp.top}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" />`;
+            paths += `<circle cx="${cp.cx}" cy="${cp.top}" r="3.5" fill="${stroke}" />`;
+          });
+        });
+
+        svg.innerHTML = paths;
+      }
+
+      function renderBreedingAdvisor(selected) {
+        const advisorBox = document.getElementById("breedingAdvisor");
+        if (!selected) {
+          advisorBox.innerHTML = `
+            <div class="advisor-header">
+              <h3>Asisten Rekomendasi Kawin &amp; Simulasi Morph Anakan</h3>
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted);">
+              Klik salah satu kotak Sugar Glider pada <strong>Peta Silsilah Global</strong> di atas (atau pilih lewat dropdown) untuk melihat rekomendasi pasangan berdasarkan <strong>garis darah (anti-inbreeding)</strong>, <strong>kecocokan umur</strong>, serta <strong>simulasi persentase morph &amp; het anaknya</strong>.
+            </p>
+          `;
+          return;
+        }
+
+        if (selected.dod) {
+          advisorBox.innerHTML = `
+            <div class="advisor-header">
+              <h3>Rekomendasi Pasangan untuk ${escapeHTML(selected.name)}</h3>
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Individu ini berstatus <strong>RIP</strong> sehingga tidak tersedia untuk breeding baru.</p>
+          `;
+          return;
+        }
+
+        if (selected.sex === "Belum Diketahui") {
+          advisorBox.innerHTML = `
+            <div class="advisor-header">
+              <h3>Rekomendasi Pasangan untuk ${escapeHTML(selected.name)}</h3>
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Jenis kelamin belum diketahui. Edit data individu ini menjadi Jantan atau Betina untuk mengecek kecocokan pasangan.</p>
+          `;
+          return;
+        }
+
+        const targetSex = selected.sex === "Jantan" ? "Betina" : "Jantan";
+        const candidates = state.gliders.filter(g => !g.dod && g.id !== selected.id && g.sex === targetSex);
+
+        if (candidates.length === 0) {
+          advisorBox.innerHTML = `
+            <div class="advisor-header">
+              <h3>Rekomendasi Pasangan untuk ${escapeHTML(selected.name)} (${selected.sex})</h3>
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Belum ada individu <strong>${targetSex}</strong> yang aktif di koloni.</p>
+          `;
+          return;
+        }
+
+        const evaluated = candidates.map(c => {
+          const kin = evaluateKinship(selected.id, c.id);
+          const ageEval = evaluateAgeCompatibility(selected, c);
+          let rank = 0;
+          if (kin.related) rank = 3;
+          else if (ageEval.status === "gap" || ageEval.status === "immature") rank = 2;
+          else if (ageEval.status === "unknown") rank = 1;
+          else rank = 0;
+
+          return { glider: c, kin, ageEval, rank };
+        }).sort((a, b) => {
+          if (a.rank !== b.rank) return a.rank - b.rank;
+          const dA = a.ageEval.diffMonths !== null ? a.ageEval.diffMonths : 999;
+          const dB = b.ageEval.diffMonths !== null ? b.ageEval.diffMonths : 999;
+          return dA - dB;
+        });
+
+        const validSimMate = evaluated.find(e => e.glider.id === state.simulatedMateId);
+        if (!validSimMate) {
+          const bestMate = evaluated.find(e => !e.kin.related) || evaluated[0];
+          state.simulatedMateId = bestMate ? bestMate.glider.id : "";
+        }
+
+        const selAgeText = calculateDurationText(selected.dob || selected.adoptionDate, selected.dod) || "Umur belum diisi";
+
+        let simHTML = "";
+        const activeMate = getGliderById(state.simulatedMateId);
+        if (activeMate) {
+          const sireObj = selected.sex === "Jantan" ? selected : activeMate;
+          const damObj = selected.sex === "Betina" ? selected : activeMate;
+          const simResult = simulateOffspringGenetics(sireObj, damObj);
+          const outcomes = simResult.outcomes;
+          const simKin = evaluateKinship(sireObj.id, damObj.id);
+          const simAge = evaluateAgeCompatibility(sireObj, damObj);
+
+          simHTML = `
+            <div class="simulator-box">
+              <div class="sim-header">
+                <h4>🧬 Simulasi Genetika Exact Punnett &amp; Prediksi Morph Anakan</h4>
+                <span style="font-size:0.75rem; color:#1e40af; font-weight:600;">Mendukung Single Het, Double Het, Triple Het, Alelik Leu/Plat &amp; Masked Gen</span>
+              </div>
+
+              <div class="sim-pair-banner">
+                <div class="sim-parent-box">
+                  <span style="font-size:0.7rem; font-weight:700; color:var(--male); text-transform:uppercase;">Pejantan (Sire ♂)</span>
+                  <span class="sim-parent-title">${escapeHTML(sireObj.name)}</span>
+                  <span class="sim-parent-sub">${escapeHTML(sireObj.morph)} • Het: ${escapeHTML(sireObj.het || "-")}</span>
+                </div>
+                <div style="font-size:1.2rem; font-weight:800; color:#e11d48; text-align:center;">&times;</div>
+                <div class="sim-parent-box">
+                  <span style="font-size:0.7rem; font-weight:700; color:var(--female); text-transform:uppercase;">Betina (Dam ♀)</span>
+                  <span class="sim-parent-title">${escapeHTML(damObj.name)}</span>
+                  <span class="sim-parent-sub">${escapeHTML(damObj.morph)} • Het: ${escapeHTML(damObj.het || "-")}</span>
+                </div>
+              </div>
+
+              ${simResult.usedPedigreeInference ? `<div class="sim-pedigree-note">✓ <strong>Pelacakan Silsilah Aktif:</strong> Salah satu induk tidak mencantumkan teks Het, sehingga kalkulator otomatis menghitung probabilitas Het bawaan dari data kakek/neneknya di pohon silsilah.</div>` : ""}
+              ${simKin.related ? `<div class="inbreeding-alert" style="margin-bottom:12px;">⚠️ Catatan: Pasangan ini terdeteksi sedarah (${escapeHTML(simKin.label)}). Simulasi tetap ditampilkan sebagai referensi genetika.</div>` : ""}
+              ${(simAge.status === "gap" || simAge.status === "immature") ? `<div class="inbreeding-alert" style="margin-bottom:12px;">⏳ Catatan Umur: ${escapeHTML(simAge.note)}.</div>` : ""}
+
+              <div class="sim-results-grid">
+                ${outcomes.map(o => `
+                  <div class="sim-outcome-card">
+                    <div class="sim-pct-row">
+                      <span class="sim-morph-title">${escapeHTML(o.morph)}</span>
+                      <span class="sim-pct-badge">${o.pct}%</span>
+                    </div>
+                    <div class="sim-het-desc">Gen Bawaan: ${escapeHTML(o.het)}</div>
+                    ${o.note ? `<div class="sim-gen-note">${escapeHTML(o.note)}</div>` : ""}
+                    <div class="sim-bar-bg">
+                      <div class="sim-bar-fill" style="width:${Math.min(100, o.pct)}%;"></div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        advisorBox.innerHTML = `
+          <div class="advisor-header">
+            <div>
+              <h3>Rekomendasi Pasangan (${targetSex}) untuk ${escapeHTML(selected.name)}</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
+                Morph: <strong>${escapeHTML(selected.morph)}</strong> • Het: <strong>${escapeHTML(selected.het || "-")}</strong> • Umur: <strong>${escapeHTML(selAgeText)}</strong>
+              </p>
+            </div>
+            <span style="font-size:0.78rem; color:var(--text-muted);">
+              ${evaluated.filter(x => !x.kin.related && (x.ageEval.status === "ideal" || x.ageEval.status === "moderate")).length} ideal •
+              ${evaluated.filter(x => !x.kin.related && (x.ageEval.status === "gap" || x.ageEval.status === "immature")).length} selisih umur •
+              ${evaluated.filter(x => x.kin.related).length} sedarah
+            </span>
+          </div>
+
+          <div class="advisor-grid">
+            ${evaluated.map(item => {
+              const isSelectedSim = item.glider.id === state.simulatedMateId;
+              let cardCls = "safe";
+              let badgeHTML = `<span class="badge badge-alive">Ideal &amp; Cocok</span>`;
+
+              if (item.kin.related) {
+                cardCls = "warn";
+                badgeHTML = `<span class="badge" style="background:#fee2e2;color:#991b1b;">Hindari (Sedarah)</span>`;
+              } else if (item.ageEval.status === "immature") {
+                cardCls = "age-gap";
+                badgeHTML = `<span class="badge badge-age-warn">Tunggu Dewasa</span>`;
+              } else if (item.ageEval.status === "gap") {
+                cardCls = "age-gap";
+                badgeHTML = `<span class="badge badge-age-warn">Umur Terpaut Jauh</span>`;
+              } else if (item.ageEval.status === "unknown") {
+                cardCls = "safe";
+                badgeHTML = `<span class="badge badge-alive">Outcross (Cek Umur)</span>`;
+              }
+
+              return `
+                <div class="mate-card ${cardCls}" style="${isSelectedSim ? "box-shadow: 0 0 0 2px #2563eb;" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <strong>${item.glider.sex === "Jantan" ? "♂" : "♀"} ${escapeHTML(item.glider.name)}</strong>
+                    ${badgeHTML}
+                  </div>
+                  <div style="color:var(--primary); font-weight:700; font-size:0.8rem;">
+                    ${escapeHTML(item.glider.morph)} <span style="font-weight:500; color:var(--text-muted);">(Het: ${escapeHTML(item.glider.het || "-")})</span>
+                  </div>
+                  <div class="mate-meta-row">
+                    <span>Umur: <strong>${escapeHTML(item.ageEval.ageBText)}</strong></span>
+                    <span>${item.ageEval.diffMonths !== null ? `Selisih: <strong>${item.ageEval.diffMonths} bln</strong>` : "Selisih: -"}</span>
+                  </div>
+                  <div style="font-size:0.76rem; color:var(--text-main);">
+                    • Darah: <strong>${escapeHTML(item.kin.label)}</strong><br>
+                    • Umur: ${escapeHTML(item.ageEval.note)}
+                  </div>
+                  <div style="margin-top:4px;">
+                    <button type="button" class="btn ${isSelectedSim ? "btn-primary" : "btn-success-soft"} btn-sm" style="width:100%;" data-action="simulate-mate" data-id="${escapeHTML(item.glider.id)}">
+                      ${isSelectedSim ? "✓ Sedang Disimulasikan" : "🧬 Simulasikan Hasil Anak"}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${simHTML}
+        `;
+      }
+
+      // =========================================================================
+      // SANDBOX FREE BREEDING CALCULATOR RENDERING & HANDLERS
+      // =========================================================================
+
+      function renderSandboxHetTags(side) {
+        const list = side === "A" ? state.sandbox.hetsA : state.sandbox.hetsB;
+        const container = document.getElementById(side === "A" ? "sbHetTagsA" : "sbHetTagsB");
+        if (!container) return;
+
+        if (list.length === 0) {
+          container.innerHTML = `<span class="het-empty-hint">Non-Het (Belum ada gen het dipilih)</span>`;
+          return;
+        }
+        container.innerHTML = list.map((item, idx) => `
+          <span class="het-tag">
+            ${escapeHTML(item)}
+            <button type="button" class="het-tag-remove" data-sb-remove-het="${side}:${idx}" title="Hapus Het">&times;</button>
+          </span>
+        `).join("");
+      }
+
+      function syncSandboxControlsFromState() {
+        const sb = state.sandbox;
+
+        const mSelA = document.getElementById("sbMorphA");
+        const mCusA = document.getElementById("sbMorphCustomA");
+        if (!sb.morphA) {
+          mSelA.value = "";
+          mCusA.style.display = "none";
+          mCusA.value = "";
+        } else if (STANDARD_MORPHS.includes(sb.morphA)) {
+          mSelA.value = sb.morphA;
+          mCusA.style.display = "none";
+          mCusA.value = "";
+        } else {
+          mSelA.value = "CUSTOM";
+          mCusA.style.display = "block";
+          mCusA.value = sb.customMorphA || sb.morphA;
+        }
+
+        const mSelB = document.getElementById("sbMorphB");
+        const mCusB = document.getElementById("sbMorphCustomB");
+        if (!sb.morphB) {
+          mSelB.value = "";
+          mCusB.style.display = "none";
+          mCusB.value = "";
+        } else if (STANDARD_MORPHS.includes(sb.morphB)) {
+          mSelB.value = sb.morphB;
+          mCusB.style.display = "none";
+          mCusB.value = "";
+        } else {
+          mSelB.value = "CUSTOM";
+          mCusB.style.display = "block";
+          mCusB.value = sb.customMorphB || sb.morphB;
+        }
+
+        renderSandboxHetTags("A");
+        renderSandboxHetTags("B");
+        renderSandboxResults();
+      }
+
+      function renderSandboxResults() {
+        const container = document.getElementById("sandboxResultsContainer");
+        if (!container) return;
+
+        const sb = state.sandbox;
+        const rawMorphA = sb.morphA === "CUSTOM" ? sb.customMorphA.trim() : sb.morphA;
+        const rawMorphB = sb.morphB === "CUSTOM" ? sb.customMorphB.trim() : sb.morphB;
+
+        if (!rawMorphA || !rawMorphB) {
+          container.innerHTML = `
+            <div class="empty-state" style="padding:28px 16px;">
+              <p style="font-weight:700; color:var(--text-main); margin-bottom:4px;">Pilih Morph Induk 1 dan Induk 2 Terlebih Dahulu</p>
+              <p style="font-size:0.83rem;">Tentukan morph (serta gen het jika ada) pada kedua induk di atas, atau klik salah satu tombol <strong>Contoh Cepat</strong> untuk melihat hasil prediksi anakan.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const effMorphA = rawMorphA;
+        const effMorphB = rawMorphB;
+        const effHetA = sb.hetsA.length > 0 ? sb.hetsA.join(", ") : "-";
+        const effHetB = sb.hetsB.length > 0 ? sb.hetsB.join(", ") : "-";
+
+        const virtualParentA = {
+          id: "",
+          name: "Induk 1",
+          morph: effMorphA,
+          het: effHetA,
+          sireId: "",
+          damId: ""
+        };
+        const virtualParentB = {
+          id: "",
+          name: "Induk 2",
+          morph: effMorphB,
+          het: effHetB,
+          sireId: "",
+          damId: ""
+        };
+
+        const simResult = simulateOffspringGenetics(virtualParentA, virtualParentB);
+        const outcomes = simResult.outcomes;
+
+        container.innerHTML = `
+          <div class="simulator-box" style="margin-top:0;">
+            <div class="sim-header">
+              <h4>📊 Hasil Prediksi Anakan (Joey) per Kelahiran</h4>
+              <span style="font-size:0.76rem; color:#1e40af; font-weight:700;">Total ${outcomes.length} kemungkinan kombinasi genetik</span>
+            </div>
+
+            <div class="sim-pair-banner">
+              <div class="sim-parent-box">
+                <span style="font-size:0.7rem; font-weight:700; color:var(--male); text-transform:uppercase;">Induk 1 (♂)</span>
+                <span class="sim-parent-title">${escapeHTML(effMorphA)}</span>
+                <span class="sim-parent-sub">Het: ${escapeHTML(effHetA)}</span>
+              </div>
+              <div style="font-size:1.2rem; font-weight:800; color:#e11d48; text-align:center;">&times;</div>
+              <div class="sim-parent-box">
+                <span style="font-size:0.7rem; font-weight:700; color:var(--female); text-transform:uppercase;">Induk 2 (♀)</span>
+                <span class="sim-parent-title">${escapeHTML(effMorphB)}</span>
+                <span class="sim-parent-sub">Het: ${escapeHTML(effHetB)}</span>
+              </div>
+            </div>
+
+            <div class="sim-results-grid">
+              ${outcomes.map(o => `
+                <div class="sim-outcome-card">
+                  <div class="sim-pct-row">
+                    <span class="sim-morph-title">${escapeHTML(o.morph)}</span>
+                    <span class="sim-pct-badge">${o.pct}%</span>
+                  </div>
+                  <div class="sim-het-desc">Gen Bawaan: ${escapeHTML(o.het)}</div>
+                  ${o.note ? `<div class="sim-gen-note">${escapeHTML(o.note)}</div>` : ""}
+                  <div class="sim-bar-bg">
+                    <div class="sim-bar-fill" style="width:${Math.min(100, o.pct)}%;"></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function addSandboxHet(side) {
+        const pct = document.getElementById(side === "A" ? "sbHetPctA" : "sbHetPctB").value;
+        const geneSel = document.getElementById(side === "A" ? "sbHetGeneA" : "sbHetGeneB");
+        const customInput = document.getElementById(side === "A" ? "sbHetCustomA" : "sbHetCustomB");
+
+        let geneName = geneSel.value;
+        if (geneName === "CUSTOM") {
+          geneName = customInput.value.trim();
+        }
+        if (!geneName) {
+          showToast("Pilih atau ketik gen het terlebih dahulu.");
+          return;
+        }
+
+        const label = `${pct} ${geneName}`;
+        const targetArr = side === "A" ? state.sandbox.hetsA : state.sandbox.hetsB;
+        if (targetArr.some(h => h.toLowerCase() === label.toLowerCase())) {
+          showToast("Gen het tersebut sudah ada.");
+          return;
+        }
+
+        targetArr.push(label);
+        geneSel.value = "";
+        customInput.value = "";
+        customInput.style.display = "none";
+
+        renderSandboxHetTags(side);
+        renderSandboxResults();
+      }
+
+      function applySandboxPreset(presetKey) {
+        const sb = state.sandbox;
+        if (presetKey === "mos_plat") {
+          sb.morphA = "Mosaic";
+          sb.customMorphA = "";
+          sb.hetsA = ["100% Het Platinum"];
+          sb.morphB = "Platinum";
+          sb.customMorphB = "";
+          sb.hetsB = [];
+        } else if (presetKey === "crem_mos_plat") {
+          sb.morphA = "Cremino";
+          sb.customMorphA = "";
+          sb.hetsA = [];
+          sb.morphB = "Mosaic";
+          sb.customMorphB = "";
+          sb.hetsB = ["100% Het Platinum"];
+        } else if (presetKey === "crem_leu") {
+          sb.morphA = "Cremino";
+          sb.customMorphA = "";
+          sb.hetsA = [];
+          sb.morphB = "Leucistic";
+          sb.customMorphB = "";
+          sb.hetsB = [];
+        } else if (presetKey === "platleu_x_platleu") {
+          sb.morphA = "Plat-Leu";
+          sb.customMorphA = "";
+          sb.hetsA = [];
+          sb.morphB = "Plat-Leu";
+          sb.customMorphB = "";
+          sb.hetsB = [];
+        } else if (presetKey === "double_het") {
+          sb.morphA = "Classic Grey";
+          sb.customMorphA = "";
+          sb.hetsA = ["100% Het Leucistic", "100% Het Cremino"];
+          sb.morphB = "Classic Grey";
+          sb.customMorphB = "";
+          sb.hetsB = ["100% Het Leucistic", "100% Het Cremino"];
+        }
+        syncSandboxControlsFromState();
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("tableBody");
+        if (state.gliders.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:24px; color:var(--text-muted);">Belum ada data tercatat.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = state.gliders.map(g => {
+          const sire = getGliderById(g.sireId);
+          const dam = getGliderById(g.damId);
+          const age = calculateDurationText(g.dob, g.dod);
+          const ultahBasis = g.adoptionDate
+            ? `${formatDateID(g.adoptionDate)} (Adopsi)`
+            : (g.dob ? `${formatDateID(g.dob)} (Lahir)` : "-");
+
+          return `
+            <tr>
+              <td><strong>${escapeHTML(g.name)}</strong></td>
+              <td>${escapeHTML(g.sex)}</td>
+              <td>${escapeHTML(g.morph)}</td>
+              <td>${escapeHTML(g.het || "-")}</td>
+              <td>${formatDateID(g.dob)} ${age ? `<br><small style="color:var(--text-muted)">(${age})</small>` : ""}</td>
+              <td>${formatDateID(g.adoptionDate)}</td>
+              <td>${ultahBasis}</td>
+              <td>${g.dod ? `<span class="badge badge-deceased">${formatDateID(g.dod)}</span>` : "-"}</td>
+              <td>${sire ? escapeHTML(sire.name) : "-"}</td>
+              <td>${dam ? escapeHTML(dam.name) : "-"}</td>
+              <td>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHTML(g.id)}">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHTML(g.id)}">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        renderReminders();
+        renderStats();
+        renderCards();
+        renderGlobalPedigree();
+        syncSandboxControlsFromState();
+        renderTable();
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+          panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+        });
+        if (tabName === "tree") {
+          requestAnimationFrame(drawGlobalConnectors);
+        }
+      }
+
+      function populateParentDropdowns(excludeId = "") {
+        const sireSelect = document.getElementById("fieldSire");
+        const damSelect = document.getElementById("fieldDam");
+
+        const males = state.gliders.filter(g => g.id !== excludeId && g.sex !== "Betina");
+        const females = state.gliders.filter(g => g.id !== excludeId && g.sex !== "Jantan");
+
+        sireSelect.innerHTML = `<option value="">-- Tidak Diketahui / Induk Luar --</option>` +
+          males.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} (${escapeHTML(m.morph)})</option>`).join("");
+
+        damSelect.innerHTML = `<option value="">-- Tidak Diketahui / Induk Luar --</option>` +
+          females.map(f => `<option value="${escapeHTML(f.id)}">${escapeHTML(f.name)} (${escapeHTML(f.morph)})</option>`).join("");
+      }
+
+      function renderModalHetTags() {
+        const container = document.getElementById("hetSelectedTags");
+        if (state.modalHets.length === 0) {
+          container.innerHTML = `<span class="het-empty-hint">Non-Het (Belum ada gen het dipilih)</span>`;
+          return;
+        }
+        container.innerHTML = state.modalHets.map((item, idx) => `
+          <span class="het-tag">
+            ${escapeHTML(item)}
+            <button type="button" class="het-tag-remove" data-remove-het="${idx}" title="Hapus Het">&times;</button>
+          </span>
+        `).join("");
+      }
+
+      function addHetTagFromPicker() {
+        const pct = document.getElementById("hetPctSelect").value;
+        const geneSel = document.getElementById("hetGeneSelect").value;
+        const customInput = document.getElementById("hetGeneCustom");
+
+        let geneName = geneSel;
+        if (geneSel === "CUSTOM") {
+          geneName = customInput.value.trim();
+        }
+
+        if (!geneName) {
+          showToast("Pilih atau ketik gen het terlebih dahulu.");
+          return;
+        }
+
+        const label = `${pct} ${geneName}`;
+        const exists = state.modalHets.some(h => h.toLowerCase() === label.toLowerCase());
+        if (exists) {
+          showToast("Het tersebut sudah ditambahkan.");
+          return;
+        }
+
+        state.modalHets.push(label);
+        renderModalHetTags();
+
+        document.getElementById("hetGeneSelect").value = "";
+        customInput.value = "";
+        customInput.style.display = "none";
+      }
+
+      function updateInbreedingNotice() {
+        const sireId = document.getElementById("fieldSire").value;
+        const damId = document.getElementById("fieldDam").value;
+        const box = document.getElementById("inbreedingWarningBox");
+        const warning = checkLinebreedingWarning(sireId, damId);
+        if (warning) {
+          box.style.display = "block";
+          box.innerHTML = `<div class="inbreeding-alert">${escapeHTML(warning)}</div>`;
+        } else {
+          box.style.display = "none";
+          box.innerHTML = "";
+        }
+      }
+
+      function openModal(glider = null) {
+        const modal = document.getElementById("gliderModal");
+        const title = document.getElementById("modalTitle");
+        const form = document.getElementById("gliderForm");
+        const morphSelect = document.getElementById("fieldMorphSelect");
+        const morphCustom = document.getElementById("fieldMorphCustom");
+        const hetGeneCustom = document.getElementById("hetGeneCustom");
+
+        form.reset();
+        morphCustom.style.display = "none";
+        hetGeneCustom.style.display = "none";
+
+        const excludeId = glider ? glider.id : "";
+        populateParentDropdowns(excludeId);
+
+        if (glider) {
+          title.textContent = `Edit Data: ${glider.name}`;
+          document.getElementById("fieldId").value = glider.id;
+          document.getElementById("fieldName").value = glider.name || "";
+          document.getElementById("fieldSex").value = glider.sex || "Belum Diketahui";
+
+          const mVal = glider.morph || "Classic Grey";
+          if (STANDARD_MORPHS.includes(mVal)) {
+            morphSelect.value = mVal;
+            morphCustom.style.display = "none";
+            morphCustom.value = "";
+          } else {
+            morphSelect.value = "CUSTOM";
+            morphCustom.style.display = "block";
+            morphCustom.value = mVal;
+          }
+
+          state.modalHets = parseHetString(glider.het);
+          renderModalHetTags();
+
+          document.getElementById("fieldDob").value = glider.dob || "";
+          document.getElementById("fieldAdoptionDate").value = glider.adoptionDate || "";
+          document.getElementById("fieldDod").value = glider.dod || "";
+          document.getElementById("fieldSire").value = glider.sireId || "";
+          document.getElementById("fieldDam").value = glider.damId || "";
+          document.getElementById("fieldNotes").value = glider.notes || "";
+        } else {
+          title.textContent = "Tambah Data Sugar Glider";
+          document.getElementById("fieldId").value = "";
+          morphSelect.value = "Classic Grey";
+          state.modalHets = [];
+          renderModalHetTags();
+        }
+
+        updateInbreedingNotice();
+        modal.classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("gliderModal").classList.remove("open");
+      }
+
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById("fieldId").value.trim();
+        const name = document.getElementById("fieldName").value.trim();
+        const sex = document.getElementById("fieldSex").value;
+        const morphSel = document.getElementById("fieldMorphSelect").value;
+        const morphCustom = document.getElementById("fieldMorphCustom").value.trim();
+        const morph = morphSel === "CUSTOM" ? morphCustom : morphSel;
+
+        const pendingGeneSel = document.getElementById("hetGeneSelect").value;
+        const pendingGeneCustom = document.getElementById("hetGeneCustom").value.trim();
+        const pendingGene = pendingGeneSel === "CUSTOM" ? pendingGeneCustom : pendingGeneSel;
+        if (pendingGene) {
+          const pct = document.getElementById("hetPctSelect").value;
+          const label = `${pct} ${pendingGene}`;
+          if (!state.modalHets.some(h => h.toLowerCase() === label.toLowerCase())) {
+            state.modalHets.push(label);
+          }
+        }
+
+        const het = state.modalHets.length > 0 ? state.modalHets.join(", ") : "-";
+        const dob = document.getElementById("fieldDob").value;
+        const adoptionDate = document.getElementById("fieldAdoptionDate").value;
+        const dod = document.getElementById("fieldDod").value;
+        const sireId = document.getElementById("fieldSire").value;
+        const damId = document.getElementById("fieldDam").value;
+        const notes = document.getElementById("fieldNotes").value.trim();
+
+        if (!name || !morph) {
+          showToast("Nama dan Morph wajib diisi!");
+          return;
+        }
+
+        if (sireId && damId && sireId === damId) {
+          showToast("Bapak dan Ibu tidak boleh sama!");
+          return;
+        }
+
+        if (id) {
+          const idx = state.gliders.findIndex(g => g.id === id);
+          if (idx !== -1) {
+            state.gliders[idx] = { id, name, sex, morph, het, dob, adoptionDate, dod, sireId, damId, notes };
+            showToast(`Data ${name} diperbarui.`);
+          }
+        } else {
+          const newId = "sg-" + Date.now();
+          state.gliders.push({ id: newId, name, sex, morph, het, dob, adoptionDate, dod, sireId, damId, notes });
+          showToast(`${name} berhasil ditambahkan.`);
+        }
+
+        saveState();
+        closeModal();
+        renderAll();
+      }
+
+      function deleteGlider(id) {
+        const target = getGliderById(id);
+        if (!target) return;
+        if (!confirm(`Hapus data "${target.name}"? Relasi anak yang terhubung akan dilepas dari induk ini.`)) {
+          return;
+        }
+        state.gliders = state.gliders
+          .filter(g => g.id !== id)
+          .map(g => ({
+            ...g,
+            sireId: g.sireId === id ? "" : g.sireId,
+            damId: g.damId === id ? "" : g.damId
+          }));
+
+        if (state.selectedGlobalId === id) {
+          state.selectedGlobalId = "";
+          state.simulatedMateId = "";
+        }
+        if (state.simulatedMateId === id) {
+          state.simulatedMateId = "";
+        }
+        saveState();
+        renderAll();
+        showToast(`Data ${target.name} dihapus.`);
+      }
+
+      function exportJSON() {
+        try {
+          const payload = {
+            app: "GliderTree Pedigree v6",
+            exportedAt: new Date().toISOString(),
+            total: state.gliders.length,
+            gliders: state.gliders
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const dateTag = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `silsilah-sugar-glider-${dateTag}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Backup JSON berhasil diunduh.");
+        } catch (err) {
+          showToast("Gagal mengekspor data JSON.");
+        }
+      }
+
+      function importJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            const list = Array.isArray(parsed) ? parsed : parsed.gliders;
+            if (!Array.isArray(list)) {
+              throw new Error("Format JSON tidak valid.");
+            }
+            state.gliders = list.map((item, idx) => ({
+              id: item.id || `sg-imp-${Date.now()}-${idx}`,
+              name: String(item.name || "Tanpa Nama"),
+              sex: ["Jantan", "Betina", "Belum Diketahui"].includes(item.sex) ? item.sex : "Belum Diketahui",
+              morph: String(item.morph || "Classic Grey"),
+              het: String(item.het || "-"),
+              dob: item.dob || "",
+              adoptionDate: item.adoptionDate || "",
+              dod: item.dod || "",
+              sireId: item.sireId || "",
+              damId: item.damId || "",
+              notes: item.notes || ""
+            }));
+            state.selectedGlobalId = "";
+            state.simulatedMateId = "";
+            saveState();
+            renderAll();
+            showToast(`Berhasil memulihkan ${state.gliders.length} data sugar glider.`);
+          } catch (err) {
+            alert("Gagal memuat file JSON: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      document.addEventListener("DOMContentLoaded", async function () {
+        const authErrorBox = document.getElementById("authErrorBox");
+        const btnAuthSubmit = document.getElementById("btnAuthSubmit");
+
+        if (typeof window.supabase === "undefined") {
+          authErrorBox.textContent = "Gagal memuat library Supabase. Pastikan perangkat terhubung ke internet lalu muat ulang halaman.";
+          authErrorBox.classList.add("show");
+          return;
+        }
+
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        try {
+          const { data: { session } } = await sbClient.auth.getSession();
+          if (session && session.user) {
+            unlockAppUI(session.user);
+            await loadStateFromCloud();
+            renderAll();
+          }
+        } catch (err) {
+          console.error("Session check error:", err);
+        }
+
+        document.getElementById("authLoginForm").addEventListener("submit", async function (e) {
+          e.preventDefault();
+          authErrorBox.classList.remove("show");
+          const rawUser = document.getElementById("authUsername").value;
+          const password = document.getElementById("authPassword").value;
+          const email = resolveLoginEmail(rawUser);
+
+          if (!email || !password) {
+            authErrorBox.textContent = "Username/Email dan Password wajib diisi.";
+            authErrorBox.classList.add("show");
+            return;
+          }
+
+          btnAuthSubmit.disabled = true;
+          btnAuthSubmit.textContent = "Memverifikasi akun...";
+
+          try {
+            const { data, error } = await sbClient.auth.signInWithPassword({
+              email: email,
+              password: password
+            });
+
+            if (error) {
+              throw error;
+            }
+
+            if (data && data.user) {
+              unlockAppUI(data.user);
+              await loadStateFromCloud();
+              renderAll();
+              showToast(`Selamat datang kembali, ${extractDisplayUsername(data.user.email)}!`);
+            }
+          } catch (err) {
+            const msg = (err && err.message) ? err.message : "Login gagal.";
+            if (msg.toLowerCase().includes("invalid login credentials")) {
+              authErrorBox.textContent = "Username atau Password salah. Pastikan akun sudah dibuat di Supabase Authentication.";
+            } else if (msg.toLowerCase().includes("email not confirmed")) {
+              authErrorBox.textContent = "Akun belum dikonfirmasi. Aktifkan 'Auto Confirm User' di menu Users Supabase.";
+            } else {
+              authErrorBox.textContent = "Gagal masuk: " + msg;
+            }
+            authErrorBox.classList.add("show");
+          } finally {
+            btnAuthSubmit.disabled = false;
+            btnAuthSubmit.textContent = "Masuk ke Dashboard";
+          }
+        });
+
+        document.getElementById("btnLogout").addEventListener("click", async function () {
+          if (!confirm("Keluar dari akun sekarang?")) return;
+          try {
+            if (sbClient) await sbClient.auth.signOut();
+          } catch (err) {
+            console.error("Sign out error:", err);
+          }
+          lockAppUI();
+          showToast("Berhasil keluar.");
+        });
+
+        document.getElementById("mainTabs").addEventListener("click", function (e) {
+          const btn = e.target.closest(".tab-btn");
+          if (btn && btn.dataset.tab) {
+            switchTab(btn.dataset.tab);
+          }
+        });
+
+        let searchTimer = null;
+        document.getElementById("searchInput").addEventListener("input", function (e) {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            state.searchQuery = e.target.value;
+            renderCards();
+          }, 200);
+        });
+
+        document.getElementById("filterSex").addEventListener("change", function (e) {
+          state.filterSex = e.target.value;
+          renderCards();
+        });
+
+        document.getElementById("filterStatus").addEventListener("change", function (e) {
+          state.filterStatus = e.target.value;
+          renderCards();
+        });
+
+        document.getElementById("plannerSelect").addEventListener("change", function (e) {
+          state.selectedGlobalId = e.target.value;
+          state.simulatedMateId = "";
+          renderGlobalPedigree();
+        });
+
+        document.getElementById("btnClearSelection").addEventListener("click", function () {
+          state.selectedGlobalId = "";
+          state.simulatedMateId = "";
+          renderGlobalPedigree();
+        });
+
+        document.getElementById("chkHideRipGlobal").addEventListener("change", function (e) {
+          state.hideRipGlobal = e.target.checked;
+          renderGlobalPedigree();
+        });
+
+        window.addEventListener("resize", function () {
+          if (state.activeTab === "tree") {
+            drawGlobalConnectors();
+          }
+        });
+
+        // Sandbox Event Listeners
+
+        document.getElementById("sbMorphA").addEventListener("change", function (e) {
+          state.sandbox.morphA = e.target.value;
+          const cus = document.getElementById("sbMorphCustomA");
+          if (e.target.value === "CUSTOM") {
+            cus.style.display = "block";
+            cus.focus();
+          } else {
+            cus.style.display = "none";
+            cus.value = "";
+            state.sandbox.customMorphA = "";
+          }
+          renderSandboxResults();
+        });
+
+        document.getElementById("sbMorphCustomA").addEventListener("input", function (e) {
+          state.sandbox.customMorphA = e.target.value;
+          renderSandboxResults();
+        });
+
+        document.getElementById("sbMorphB").addEventListener("change", function (e) {
+          state.sandbox.morphB = e.target.value;
+          const cus = document.getElementById("sbMorphCustomB");
+          if (e.target.value === "CUSTOM") {
+            cus.style.display = "block";
+            cus.focus();
+          } else {
+            cus.style.display = "none";
+            cus.value = "";
+            state.sandbox.customMorphB = "";
+          }
+          renderSandboxResults();
+        });
+
+        document.getElementById("sbMorphCustomB").addEventListener("input", function (e) {
+          state.sandbox.customMorphB = e.target.value;
+          renderSandboxResults();
+        });
+
+        document.getElementById("sbHetGeneA").addEventListener("change", function (e) {
+          const cus = document.getElementById("sbHetCustomA");
+          if (e.target.value === "CUSTOM") {
+            cus.style.display = "block";
+            cus.focus();
+          } else {
+            cus.style.display = "none";
+            cus.value = "";
+          }
+        });
+
+        document.getElementById("sbHetGeneB").addEventListener("change", function (e) {
+          const cus = document.getElementById("sbHetCustomB");
+          if (e.target.value === "CUSTOM") {
+            cus.style.display = "block";
+            cus.focus();
+          } else {
+            cus.style.display = "none";
+            cus.value = "";
+          }
+        });
+
+        document.getElementById("btnSbAddHetA").addEventListener("click", () => addSandboxHet("A"));
+        document.getElementById("btnSbAddHetB").addEventListener("click", () => addSandboxHet("B"));
+
+        document.getElementById("btnSbSwap").addEventListener("click", function () {
+          const sb = state.sandbox;
+          const tmpM = sb.morphA;
+          const tmpCM = sb.customMorphA;
+          const tmpH = sb.hetsA.slice();
+
+          sb.morphA = sb.morphB;
+          sb.customMorphA = sb.customMorphB;
+          sb.hetsA = sb.hetsB.slice();
+
+          sb.morphB = tmpM;
+          sb.customMorphB = tmpCM;
+          sb.hetsB = tmpH;
+          syncSandboxControlsFromState();
+        });
+
+        document.getElementById("btnSandboxReset").addEventListener("click", function () {
+          state.sandbox.morphA = "";
+          state.sandbox.customMorphA = "";
+          state.sandbox.hetsA = [];
+          state.sandbox.morphB = "";
+          state.sandbox.customMorphB = "";
+          state.sandbox.hetsB = [];
+          document.getElementById("sbHetGeneA").value = "";
+          document.getElementById("sbHetCustomA").value = "";
+          document.getElementById("sbHetCustomA").style.display = "none";
+          document.getElementById("sbHetGeneB").value = "";
+          document.getElementById("sbHetCustomB").value = "";
+          document.getElementById("sbHetCustomB").style.display = "none";
+          syncSandboxControlsFromState();
+          showToast("Form simulasi dikosongkan.");
+        });
+
+        // Delegated Clicks inside main.container
+        document.querySelector("main.container").addEventListener("click", function (e) {
+          const presetBtn = e.target.closest("[data-preset]");
+          if (presetBtn) {
+            applySandboxPreset(presetBtn.dataset.preset);
+            return;
+          }
+
+          const sbRemoveHetBtn = e.target.closest("[data-sb-remove-het]");
+          if (sbRemoveHetBtn) {
+            const [side, idxStr] = sbRemoveHetBtn.dataset.sbRemoveHet.split(":");
+            const idx = parseInt(idxStr, 10);
+            if (!isNaN(idx)) {
+              if (side === "A") {
+                state.sandbox.hetsA.splice(idx, 1);
+                renderSandboxHetTags("A");
+              } else {
+                state.sandbox.hetsB.splice(idx, 1);
+                renderSandboxHetTags("B");
+              }
+              renderSandboxResults();
+            }
+            return;
+          }
+
+          const target = e.target.closest("[data-action]");
+          if (!target) return;
+          const action = target.dataset.action;
+          const id = target.dataset.id;
+
+          if (action === "edit") {
+            const g = getGliderById(id);
+            if (g) openModal(g);
+          } else if (action === "delete") {
+            deleteGlider(id);
+          } else if (action === "focus-global") {
+            state.selectedGlobalId = id;
+            state.simulatedMateId = "";
+            switchTab("tree");
+            renderGlobalPedigree();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else if (action === "toggle-global-node") {
+            state.selectedGlobalId = state.selectedGlobalId === id ? "" : id;
+            state.simulatedMateId = "";
+            renderGlobalPedigree();
+          } else if (action === "simulate-mate") {
+            state.simulatedMateId = id;
+            const selected = getGliderById(state.selectedGlobalId);
+            renderBreedingAdvisor(selected);
+            const simEl = document.querySelector(".simulator-box");
+            if (simEl) simEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+
+        document.getElementById("fieldMorphSelect").addEventListener("change", function (e) {
+          const customInput = document.getElementById("fieldMorphCustom");
+          if (e.target.value === "CUSTOM") {
+            customInput.style.display = "block";
+            customInput.focus();
+          } else {
+            customInput.style.display = "none";
+            customInput.value = "";
+          }
+        });
+
+        document.getElementById("hetGeneSelect").addEventListener("change", function (e) {
+          const customInput = document.getElementById("hetGeneCustom");
+          if (e.target.value === "CUSTOM") {
+            customInput.style.display = "block";
+            customInput.focus();
+          } else {
+            customInput.style.display = "none";
+            customInput.value = "";
+          }
+        });
+
+        document.getElementById("btnAddHet").addEventListener("click", addHetTagFromPicker);
+
+        document.getElementById("hetSelectedTags").addEventListener("click", function (e) {
+          const removeBtn = e.target.closest("[data-remove-het]");
+          if (!removeBtn) return;
+          const idx = parseInt(removeBtn.dataset.removeHet, 10);
+          if (!isNaN(idx)) {
+            state.modalHets.splice(idx, 1);
+            renderModalHetTags();
+          }
+        });
+
+        document.getElementById("btnAddGlider").addEventListener("click", () => openModal(null));
+        document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+        document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+        document.getElementById("gliderModal").addEventListener("click", function (e) {
+          if (e.target === this) closeModal();
+        });
+
+        document.getElementById("fieldSire").addEventListener("change", updateInbreedingNotice);
+        document.getElementById("fieldDam").addEventListener("change", updateInbreedingNotice);
+        document.getElementById("gliderForm").addEventListener("submit", handleFormSubmit);
+
+        document.getElementById("btnExportJson").addEventListener("click", exportJSON);
+        document.getElementById("btnImportTrigger").addEventListener("click", () => {
+          document.getElementById("importFileInput").click();
+        });
+        document.getElementById("importFileInput").addEventListener("change", function (e) {
+          if (e.target.files && e.target.files[0]) {
+            importJSON(e.target.files[0]);
+            e.target.value = "";
+          }
+        });
+        document.getElementById("btnPrint").addEventListener("click", () => window.print());
+      });
+    })();
+  </script>
+</body>
+</html>
