@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>GliderTree v6 — Peta Silsilah Global, Genetika Presisi &amp; Simulasi Breeding Bebas</title>
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="GliderTree">
+  <link rel="manifest" href="manifest.json">
+  <title>GliderTree v7 — Platform Manajemen Koloni, Genetika, Sertifikat Pedigree &amp; Multi-Breeder</title>
   <style>
     :root {
       --bg-app: #f4f6f9;
@@ -35,6 +40,10 @@
       --warning-bg: #fef3c7;
       --purple: #7c3aed;
       --purple-bg: #f3e8ff;
+      --teal: #0d9488;
+      --teal-bg: #ccfbf1;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
@@ -66,12 +75,12 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      padding: 14px 16px;
+      padding: 12px 16px;
       box-shadow: var(--shadow-sm);
     }
 
     .header-inner {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -101,21 +110,35 @@
     }
 
     .brand-title h1 {
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 1.08rem;
+      font-weight: 800;
       color: var(--text-main);
       line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .brand-title p {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
+    }
+
+    .kennel-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -127,7 +150,7 @@
       gap: 6px;
       padding: 8px 14px;
       border-radius: var(--radius-sm);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       border: 1px solid transparent;
       cursor: pointer;
@@ -139,6 +162,11 @@
 
     .btn:active {
       transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -170,6 +198,16 @@
       background: #a7f3d0;
     }
 
+    .btn-purple-soft {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-color: #ddd6fe;
+    }
+
+    .btn-purple-soft:hover {
+      background: #ede9fe;
+    }
+
     .btn-danger {
       background: var(--danger-bg);
       color: var(--danger);
@@ -182,12 +220,17 @@
 
     .btn-sm {
       padding: 5px 10px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
+    }
+
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 0.72rem;
     }
 
     /* Main Container */
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -222,7 +265,7 @@
 
     .reminder-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
       gap: 10px;
     }
 
@@ -245,6 +288,22 @@
       background: #fef3c7;
       border-color: #f59e0b;
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .reminder-item.type-breeding {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .reminder-item.type-breeding.is-today {
+      background: #ccfbf1;
+      border-color: #0d9488;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+    }
+
+    .reminder-item.type-cage-warn {
+      background: #fef2f2;
+      border-color: #fecaca;
     }
 
     .reminder-item.type-memorial {
@@ -289,6 +348,22 @@
       border: 1px solid #fcd34d;
     }
 
+    .badge-breed-today {
+      background: #0d9488;
+      color: #fff;
+    }
+
+    .badge-breed-soon {
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #5eead4;
+    }
+
+    .badge-cage-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
     .badge-rip-today {
       background: #475569;
       color: #fff;
@@ -307,7 +382,7 @@
     /* Stats Summary */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -321,7 +396,7 @@
     }
 
     .stat-label {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       font-weight: 600;
       text-transform: uppercase;
@@ -329,14 +404,14 @@
     }
 
     .stat-value {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 800;
       margin-top: 2px;
       color: var(--text-main);
     }
 
     .stat-sub {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -355,12 +430,12 @@
 
     .tab-btn {
       flex: 1;
-      min-width: 140px;
-      padding: 9px 12px;
+      min-width: 132px;
+      padding: 9px 11px;
       border: none;
       background: transparent;
       border-radius: var(--radius-sm);
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
@@ -398,7 +473,7 @@
       padding: 9px 12px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       background: var(--bg-card);
       color: var(--text-main);
       font-family: inherit;
@@ -418,7 +493,7 @@
     /* Glider Cards Grid */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 14px;
     }
 
@@ -449,7 +524,7 @@
     }
 
     .glider-card.is-deceased {
-      opacity: 0.85;
+      opacity: 0.86;
       background: #f8fafc;
     }
 
@@ -457,11 +532,43 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .card-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .glider-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+
+    .glider-avatar-placeholder {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
     .glider-name {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--text-main);
       display: flex;
@@ -475,7 +582,7 @@
       align-items: center;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
     }
 
@@ -509,6 +616,18 @@
       color: var(--purple);
     }
 
+    .badge-cage {
+      background: var(--teal-bg);
+      color: var(--teal);
+      border: 1px solid #99f6e4;
+    }
+
+    .badge-public {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
     .badge-age-warn {
       background: var(--warning-bg);
       color: #92400e;
@@ -520,7 +639,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 8px 10px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
     }
 
     .gen-row {
@@ -556,12 +675,12 @@
       border: 1px solid #bfdbfe;
       padding: 1px 7px;
       border-radius: 999px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 700;
     }
 
     .meta-list {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--text-muted);
       display: flex;
       flex-direction: column;
@@ -576,7 +695,7 @@
     .rel-box {
       border-top: 1px dashed var(--border);
       padding-top: 8px;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -596,14 +715,11 @@
     }
 
     .card-actions {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
       margin-top: auto;
       padding-top: 8px;
-    }
-
-    .card-actions .btn {
-      flex: 1;
     }
 
     /* GLOBAL PEDIGREE CHART + BREEDING COMPATIBILITY */
@@ -764,7 +880,7 @@
     }
 
     .g-node {
-      width: 205px;
+      width: 210px;
       flex-shrink: 0;
       background: var(--bg-card);
       border: 2px solid var(--border-strong);
@@ -800,7 +916,6 @@
       filter: grayscale(0.45);
     }
 
-    /* Highlight states for Breeding Planner */
     .g-node.is-selected {
       box-shadow: 0 0 0 3px #2563eb, var(--shadow-lg);
       transform: scale(1.03);
@@ -844,7 +959,7 @@
     }
 
     .g-node-name {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 800;
       color: var(--text-main);
       white-space: nowrap;
@@ -853,7 +968,7 @@
     }
 
     .g-node-age {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       color: var(--text-muted);
       background: var(--bg-subtle);
@@ -864,13 +979,13 @@
     }
 
     .g-node-morph {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--primary);
     }
 
     .g-node-het {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
       margin-top: 2px;
       line-height: 1.3;
@@ -887,7 +1002,7 @@
       display: inline-block;
       padding: 2px 6px;
       border-radius: 5px;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 800;
       text-transform: uppercase;
     }
@@ -1123,6 +1238,141 @@
       margin-bottom: 12px;
     }
 
+    /* FASE 1: KANDANG & BREEDING LOG TAB */
+    .ops-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-card-header h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .cage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .cage-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cage-box.has-warning {
+      border-color: #f87171;
+      background: #fef2f2;
+    }
+
+    .cage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cage-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .cage-members {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cage-member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.81rem;
+    }
+
+    .breeding-log-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+      gap: 12px;
+    }
+
+    .breeding-card {
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    .breeding-card.completed {
+      border-left-color: #94a3b8;
+      opacity: 0.78;
+    }
+
+    .timeline-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .t-step {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .t-step-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .t-step-date {
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
     /* SANDBOX FREE BREEDING CALCULATOR TAB */
     .sandbox-wrapper {
       background: var(--bg-card);
@@ -1235,6 +1485,79 @@
       font-weight: 900;
     }
 
+    /* FASE 3: KATALOG PUBLIK & BREEDER DIRECTORY */
+    .catalog-banner {
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-banner h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .catalog-banner p {
+      font-size: 0.83rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .catalog-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .catalog-photo-box {
+      width: 100%;
+      height: 190px;
+      background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .catalog-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .catalog-status-ribbon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #059669;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .catalog-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
     /* Table View */
     .table-wrap {
       background: var(--bg-card);
@@ -1247,8 +1570,8 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
-      min-width: 880px;
+      font-size: 0.83rem;
+      min-width: 980px;
     }
 
     th, td {
@@ -1261,7 +1584,7 @@
       background: var(--bg-subtle);
       font-weight: 700;
       color: var(--text-muted);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
@@ -1274,7 +1597,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1291,11 +1614,15 @@
       background: var(--bg-card);
       border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
+      max-width: 620px;
+      max-height: 92vh;
       overflow-y: auto;
       box-shadow: var(--shadow-lg);
       padding: 20px;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 820px;
     }
 
     .modal-header {
@@ -1308,14 +1635,14 @@
     }
 
     .modal-header h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 1.08rem;
+      font-weight: 800;
     }
 
     .close-btn {
       background: none;
       border: none;
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       color: var(--text-muted);
       cursor: pointer;
       line-height: 1;
@@ -1347,7 +1674,7 @@
       padding: 9px 11px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-family: inherit;
       background: #fff;
       color: var(--text-main);
@@ -1357,6 +1684,24 @@
     .form-hint {
       font-size: 0.72rem;
       color: var(--text-muted);
+    }
+
+    .photo-upload-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .photo-upload-preview img {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
     }
 
     /* Multi-Het Builder Box */
@@ -1428,7 +1773,122 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Floating Add Button for Mobile */
+    /* Weight & Health Mini Chart + Logs */
+    .weight-chart-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .log-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    /* FASE 2: CERTIFICATE PEDIGREE PRINT LAYOUT */
+    .cert-paper {
+      background: #fffdf9;
+      border: 6px double #b45309;
+      border-radius: 10px;
+      padding: 24px;
+      color: #1e293b;
+      position: relative;
+    }
+
+    .cert-header {
+      text-align: center;
+      border-bottom: 2px solid #d97706;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .cert-kennel {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #b45309;
+    }
+
+    .cert-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 4px 0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .cert-sub {
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .cert-subject-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .cert-photo {
+      width: 110px;
+      height: 110px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid #d97706;
+      background: #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    .cert-tree-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cert-ancestor-box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+
+    .cert-ancestor-role {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 12px;
+      font-size: 0.75rem;
+      color: #475569;
+    }
+
+    /* Floating Add Button */
     .fab-add {
       position: fixed;
       bottom: 20px;
@@ -1438,7 +1898,7 @@
       border: none;
       border-radius: 999px;
       padding: 13px 20px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       box-shadow: var(--shadow-lg);
       cursor: pointer;
@@ -1465,7 +1925,7 @@
       font-size: 0.84rem;
       font-weight: 600;
       box-shadow: var(--shadow-lg);
-      z-index: 120;
+      z-index: 150;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -1477,7 +1937,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 40px 16px;
+      padding: 36px 16px;
       background: var(--bg-card);
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-md);
@@ -1495,57 +1955,6 @@
       margin-top: 4px;
     }
 
-    @media (max-width: 820px) {
-      .sandbox-parents-grid {
-        grid-template-columns: 1fr;
-      }
-      .sandbox-cross-center {
-        flex-direction: row;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-      .het-picker-row {
-        grid-template-columns: 1fr 1fr;
-      }
-      .het-picker-row .btn {
-        grid-column: 1 / -1;
-      }
-      .sim-pair-banner {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-    }
-
-    @media print {
-      .app-header .header-actions,
-      .nav-tabs,
-      .filter-bar,
-      .card-actions,
-      .fab-add,
-      .global-tree-toolbar {
-        display: none !important;
-      }
-      body {
-        background: #fff;
-        padding: 0;
-      }
-      .tab-panel {
-        display: block !important;
-        margin-bottom: 24px;
-      }
-      .glider-card, .global-canvas-wrap, .table-wrap, .sandbox-wrapper {
-        box-shadow: none;
-        break-inside: avoid;
-      }
-    }
-
     /* ================= AUTH GATE & CLOUD SYNC ================= */
     .auth-gate {
       position: fixed;
@@ -1556,6 +1965,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overflow-y: auto;
     }
     .auth-gate.hidden {
       display: none !important;
@@ -1563,9 +1973,9 @@
     .auth-card {
       background: var(--bg-card);
       width: 100%;
-      max-width: 410px;
+      max-width: 430px;
       border-radius: var(--radius-lg);
-      padding: 28px 24px;
+      padding: 26px 24px;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
       border: 1px solid var(--border);
     }
@@ -1580,7 +1990,7 @@
       justify-content: center;
       font-size: 20px;
       font-weight: 800;
-      margin: 0 auto 14px;
+      margin: 0 auto 12px;
       box-shadow: var(--shadow-md);
     }
     .auth-title {
@@ -1591,10 +2001,35 @@
     }
     .auth-subtitle {
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--text-muted);
       margin-top: 4px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+    }
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .auth-mode-btn {
+      padding: 7px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .auth-mode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
     }
     .auth-error {
       background: var(--danger-bg);
@@ -1610,8 +2045,22 @@
     .auth-error.show {
       display: block;
     }
+    .auth-success {
+      background: var(--success-bg);
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .auth-success.show {
+      display: block;
+    }
     .auth-footer-note {
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 12px;
       border-top: 1px dashed var(--border);
       font-size: 0.74rem;
@@ -1625,7 +2074,7 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -1664,9 +2113,80 @@
     .app-locked {
       display: none;
     }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .sandbox-parents-grid {
+        grid-template-columns: 1fr;
+      }
+      .sandbox-cross-center {
+        flex-direction: row;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid, .cert-tree-grid {
+        grid-template-columns: 1fr;
+      }
+      .het-picker-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .het-picker-row .btn {
+        grid-column: 1 / -1;
+      }
+      .sim-pair-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .cert-subject-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media print {
-      .auth-gate, .sync-badge, #btnLogout {
+      body.printing-certificate * {
+        visibility: hidden !important;
+      }
+      body.printing-certificate #certificateModal,
+      body.printing-certificate #certificateModal * {
+        visibility: visible !important;
+      }
+      body.printing-certificate #certificateModal {
+        position: absolute !important;
+        inset: 0 !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      body.printing-certificate #certificateModal .modal-card {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      body.printing-certificate .no-print-cert {
         display: none !important;
+      }
+
+      .app-header .header-actions,
+      .nav-tabs,
+      .filter-bar,
+      .card-actions,
+      .fab-add,
+      .global-tree-toolbar,
+      .auth-gate {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
       }
     }
   </style>
@@ -1674,19 +2194,26 @@
 </head>
 <body>
 
-  <!-- LOGIN GATE OVERLAY -->
+  <!-- LOGIN & MULTI-BREEDER GATE OVERLAY -->
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div class="auth-logo">SG</div>
       <h1 class="auth-title">GliderTree Cloud</h1>
-      <p class="auth-subtitle" id="authSubtitleText">Masuk menggunakan akun breeder Anda untuk mengakses data silsilah.</p>
+      <p class="auth-subtitle" id="authSubtitleText">Platform Manajemen Koloni, Genetika Presisi &amp; Pedigree Multi-Breeder</p>
+
+      <div class="auth-mode-tabs">
+        <button type="button" class="auth-mode-btn active" id="btnModeLogin">Masuk Akun</button>
+        <button type="button" class="auth-mode-btn" id="btnModeRegister">Daftar Breeder Baru</button>
+      </div>
 
       <div class="auth-error" id="authErrorBox"></div>
+      <div class="auth-success" id="authSuccessBox"></div>
 
+      <!-- FORM LOGIN -->
       <form id="authLoginForm">
         <div class="form-group" style="margin-bottom:12px;">
           <label for="authUsername">Username atau Email</label>
-          <input type="text" id="authUsername" class="form-control" required autocomplete="username" placeholder="Masukkan username atau email">
+          <input type="text" id="authUsername" class="form-control" required autocomplete="off" placeholder="Masukkan username atau email">
         </div>
         <div class="form-group" style="margin-bottom:16px;">
           <label for="authPassword">Password</label>
@@ -1697,21 +2224,53 @@
         </button>
       </form>
 
+      <!-- FORM REGISTER MULTI-BREEDER -->
+      <form id="authRegisterForm" style="display:none;">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="regKennelName">Nama Kennel / Breeder *</label>
+          <input type="text" id="regKennelName" class="form-control" required placeholder="Contoh: Tama Exotics Jakarta">
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="regEmail">Email Aktif *</label>
+          <input type="email" id="regEmail" class="form-control" required placeholder="nama@email.com">
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="regWhatsapp">Nomor WhatsApp (Opsional)</label>
+          <input type="text" id="regWhatsapp" class="form-control" placeholder="62812xxxxxxxx">
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="regPassword">Buat Password (Min. 6 karakter) *</label>
+          <input type="password" id="regPassword" class="form-control" required minlength="6" placeholder="Minimal 6 karakter">
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnRegSubmit" style="width:100%; padding:11px; font-size:0.92rem;">
+          Buat Akun Breeder
+        </button>
+      </form>
+
+      <div style="margin-top:12px; text-align:center;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenPublicGuest" style="width:100%;">
+          🌐 Lihat Katalog Joey Tersedia (Tanpa Login)
+        </button>
+      </div>
+
       <div class="auth-footer-note">
-        🔒 Mode Akses Terbatas: Pendaftaran publik saat ini dikunci.<br>
-        Data koloni tersinkronisasi otomatis ke cloud per akun.
+        🔒 Data koloni terisolasi per akun breeder di Supabase Cloud.<br>
+        Mendukung PWA Installable di HP &amp; Sertifikat Pedigree PDF.
       </div>
     </div>
   </div>
 
-
+  <!-- HEADER -->
   <header class="app-header app-locked" id="appHeader">
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon">SG</div>
         <div class="brand-title">
-          <h1>GliderTree Pedigree</h1>
-          <p>Peta Silsilah Global, Genetika Exact Punnett &amp; Simulasi Kawin Bebas</p>
+          <h1>
+            GliderTree Pedigree
+            <span class="kennel-pill" id="headerKennelBadge">Tama Exotics</span>
+          </h1>
+          <p>Manajemen Koloni, Kandang, Genetika Presisi, Sertifikat PDF &amp; Multi-Breeder</p>
         </div>
       </div>
       <div class="header-actions">
@@ -1719,22 +2278,24 @@
           <span class="sync-dot"></span>
           <span id="cloudSyncText">Offline</span>
         </span>
-        <span style="font-size:0.78rem; font-weight:700; color:var(--text-main);" id="activeUserLabel"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenProfileModal" title="Pengaturan Profil Kennel">
+          👤 <span id="activeUserLabel">Breeder</span>
+        </button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Export JSON</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnImportTrigger">Import JSON</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnPrint">Cetak / PDF</button>
         <button type="button" class="btn btn-danger btn-sm" id="btnLogout">Keluar</button>
         <input type="file" id="importFileInput" accept=".json" style="display:none">
       </div>
     </div>
   </header>
 
+  <!-- MAIN APP -->
   <main class="container app-locked" id="appMain">
-    <!-- Birthday & Memorial Reminder Panel -->
+    <!-- Smart Reminder Banner (Ultah + OOP Breeding + Peringatan Kandang) -->
     <section class="reminder-panel" id="reminderPanel" style="display:none;">
       <div class="reminder-header">
-        <h2>Pengingat Ulang Tahun &amp; Hari Peringatan (30 Hari ke Depan)</h2>
-        <span style="font-size:0.75rem; color:var(--text-muted);">*Jika ada Tanggal Adopsi, ulang tahun dihitung dari Tanggal Adopsi</span>
+        <h2>🔔 Pengingat Penting Koloni (Ulang Tahun, Prediksi OOP &amp; Peringatan Kandang)</h2>
+        <span style="font-size:0.74rem; color:var(--text-muted);">Otomatis menghitung jadwal OOP (~81 hari dari kawin) &amp; risiko kawin sedarah</span>
       </div>
       <div class="reminder-grid" id="reminderGrid"></div>
     </section>
@@ -1744,16 +2305,21 @@
 
     <!-- Navigation Tabs -->
     <nav class="nav-tabs" id="mainTabs" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="cards">Daftar Glider</button>
-      <button type="button" class="tab-btn" data-tab="tree">Peta Silsilah Global</button>
-      <button type="button" class="tab-btn" data-tab="simulator">🧬 Simulasi Breeding Bebas</button>
-      <button type="button" class="tab-btn" data-tab="table">Tabel Lengkap</button>
+      <button type="button" class="tab-btn active" data-tab="cards">🐾 Daftar Glider</button>
+      <button type="button" class="tab-btn" data-tab="ops">🏠 Kandang &amp; Breeding Log</button>
+      <button type="button" class="tab-btn" data-tab="tree">🌳 Peta Silsilah Global</button>
+      <button type="button" class="tab-btn" data-tab="simulator">🧬 Simulasi Bebas</button>
+      <button type="button" class="tab-btn" data-tab="catalog">🌐 Katalog &amp; Komunitas</button>
+      <button type="button" class="tab-btn" data-tab="table">📋 Tabel Lengkap</button>
     </nav>
 
     <!-- TAB 1: CARDS LIST -->
     <section id="tab-cards" class="tab-panel active">
       <div class="filter-bar">
-        <input type="search" id="searchInput" class="search-input" placeholder="Cari nama, morph, atau het (mis. Leucistic, Het Platinum)...">
+        <input type="search" id="searchInput" class="search-input" placeholder="Cari nama, kandang, morph, atau het (mis. Leucistic, Pair 1)...">
+        <select id="filterCage" class="select-input">
+          <option value="ALL">Semua Kandang</option>
+        </select>
         <select id="filterSex" class="select-input">
           <option value="ALL">Semua Kelamin</option>
           <option value="Jantan">Jantan (♂)</option>
@@ -1763,13 +2329,42 @@
         <select id="filterStatus" class="select-input">
           <option value="ALL">Semua Status</option>
           <option value="Hidup">Masih Hidup</option>
-          <option value="Mati">Mati / Rip</option>
+          <option value="Mati">Mati / RIP</option>
         </select>
       </div>
       <div id="cardsContainer" class="cards-grid"></div>
     </section>
 
-    <!-- TAB 2: GLOBAL PEDIGREE & BREEDING PLANNER -->
+    <!-- TAB 2: KANDANG & BREEDING / OOP TRACKER (FASE 1) -->
+    <section id="tab-ops" class="tab-panel">
+      <div class="ops-layout">
+        <!-- Manajemen Kandang -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <h3>🏠 Manajemen Kandang &amp; Deteksi Risiko Sekandang</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted);">Otomatis mengecek jika ada jantan &amp; betina sedarah atau masih di bawah umur matang (&lt; 7 bulan) di kandang yang sama.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnQuickAssignCage">+ Atur Kandang Glider</button>
+          </div>
+          <div id="cagesContainer" class="cage-grid"></div>
+        </div>
+
+        <!-- Tracker Siklus Kawin & Prediksi OOP -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <h3>📅 Tracker Siklus Kawin, In Pouch (IP) &amp; Prediksi OOP</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted);">Catat tanggal kawin atau terlihat IP → sistem menghitung estimasi OOP (+16 hari bunting + 65 hari kantong) &amp; lepas sapih (+56 hari pasca-OOP).</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnOpenBreedingModal">+ Catat Kawin / IP Baru</button>
+          </div>
+          <div id="breedingLogsContainer" class="breeding-log-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GLOBAL PEDIGREE & BREEDING PLANNER -->
     <section id="tab-tree" class="tab-panel">
       <div class="global-tree-toolbar">
         <div class="toolbar-row">
@@ -1803,7 +2398,7 @@
       <div class="breeding-advisor" id="breedingAdvisor"></div>
     </section>
 
-    <!-- TAB 3: SANDBOX FREE BREEDING CALCULATOR -->
+    <!-- TAB 4: SANDBOX FREE BREEDING CALCULATOR -->
     <section id="tab-simulator" class="tab-panel">
       <div class="sandbox-wrapper">
         <div class="sandbox-top-header">
@@ -1824,7 +2419,6 @@
         </div>
 
         <div class="sandbox-parents-grid">
-          <!-- Induk 1 -->
           <div class="sandbox-parent-card parent-sire">
             <div class="sandbox-card-head">
               <span class="sandbox-card-title" style="color:var(--male);">♂ Induk 1 (Pejantan / Sire)</span>
@@ -1887,13 +2481,11 @@
             </div>
           </div>
 
-          <!-- Center Cross & Swap -->
           <div class="sandbox-cross-center">
             <div class="sandbox-cross-badge">&times;</div>
             <button type="button" class="btn btn-secondary btn-sm" id="btnSbSwap" title="Tukar posisi Induk 1 dan Induk 2">⇄ Tukar</button>
           </div>
 
-          <!-- Induk 2 -->
           <div class="sandbox-parent-card parent-dam">
             <div class="sandbox-card-head">
               <span class="sandbox-card-title" style="color:var(--female);">♀ Induk 2 (Betina / Dam)</span>
@@ -1957,25 +2549,40 @@
           </div>
         </div>
 
-        <!-- Sandbox Results Container -->
         <div id="sandboxResultsContainer"></div>
       </div>
     </section>
 
-    <!-- TAB 4: TABLE VIEW -->
+    <!-- TAB 5: KATALOG PUBLIK & EKOSISTEM MULTI-BREEDER (FASE 3) -->
+    <section id="tab-catalog" class="tab-panel">
+      <div class="catalog-banner">
+        <div>
+          <h2>🌐 Katalog Joey Tersedia &amp; Ekosistem Multi-Breeder</h2>
+          <p>Menampilkan joey berstatus <strong>Available for Adopt</strong> dari seluruh breeder terdaftar lengkap dengan silsilah induk &amp; kontak WhatsApp langsung.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshCatalog">🔄 Muat Ulang Katalog</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCopyCatalogLink">🔗 Salin Link Katalog</button>
+        </div>
+      </div>
+
+      <div id="publicCatalogGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 6: TABLE VIEW -->
     <section id="tab-table" class="tab-panel">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Nama</th>
+              <th>Kandang</th>
               <th>Kelamin</th>
               <th>Morph</th>
               <th>Het</th>
               <th>Tgl Lahir (OOP)</th>
-              <th>Tgl Adopsi</th>
-              <th>Patokan Ultah</th>
-              <th>Tgl Mati</th>
+              <th>Berat Terakhir</th>
+              <th>Status Publik</th>
               <th>Bapak (Sire)</th>
               <th>Ibu (Dam)</th>
               <th>Aksi</th>
@@ -1987,10 +2594,10 @@
     </section>
   </main>
 
-  <!-- Floating Add Button for Mobile -->
+  <!-- Floating Add Button -->
   <button type="button" class="fab-add app-locked" id="btnAddGlider">+ Tambah Glider</button>
 
-  <!-- Modal Form Add / Edit -->
+  <!-- MODAL 1: ADD / EDIT GLIDER (FASE 1, 2, 3) -->
   <div class="modal-backdrop" id="gliderModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -1999,10 +2606,24 @@
       </div>
       <form id="gliderForm">
         <input type="hidden" id="fieldId">
+        <input type="hidden" id="fieldPhotoData">
         <div class="form-grid">
+          <!-- Foto Profil Glider (Fase 2) -->
+          <div class="form-group full">
+            <label for="fieldPhotoInput">Foto Profil Sugar Glider (Otomatis dikompres ringan)</label>
+            <div class="photo-upload-preview">
+              <img id="fieldPhotoPreview" src="" alt="Preview" style="display:none;">
+              <div style="flex:1;">
+                <input type="file" id="fieldPhotoInput" accept="image/*" class="form-control" style="padding:6px;">
+                <span class="form-hint">Opsional. Foto tampil di kartu profil, katalog publik, dan Sertifikat Pedigree PDF.</span>
+              </div>
+              <button type="button" class="btn btn-danger btn-xs" id="btnClearPhoto" style="display:none;">Hapus Foto</button>
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="fieldName">Nama Sugar Glider *</label>
-            <input type="text" id="fieldName" class="form-control" required placeholder="Contoh: Snowy / Kuro">
+            <input type="text" id="fieldName" class="form-control" required placeholder="Contoh: Cimol / Makarun / Upin">
           </div>
           <div class="form-group">
             <label for="fieldSex">Jenis Kelamin *</label>
@@ -2011,6 +2632,31 @@
               <option value="Betina">Betina (♀)</option>
               <option value="Belum Diketahui">Belum Diketahui (?)</option>
             </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fieldCage">Kandang / Koloni (Cage Group)</label>
+            <input type="text" id="fieldCage" class="form-control" list="cageSuggestions" placeholder="Contoh: Kandang Pair 1 / Kandang Joey">
+            <datalist id="cageSuggestions">
+              <option value="Kandang Pair 1"></option>
+              <option value="Kandang Pair 2"></option>
+              <option value="Kandang Joey Sapihan"></option>
+              <option value="Kandang Karantina"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="fieldPublicStatus">Status Katalog Publik (Adopsi)</label>
+            <select id="fieldPublicStatus" class="form-control">
+              <option value="private">Privat (Koleksi Pribadi)</option>
+              <option value="available">Available for Adopt (Tampil Publik)</option>
+              <option value="booked">Booked / Reserved</option>
+            </select>
+          </div>
+
+          <div class="form-group full" id="adoptPriceGroup" style="display:none;">
+            <label for="fieldAdoptFee">Info Maharan / Keterangan Adopsi (Opsional)</label>
+            <input type="text" id="fieldAdoptFee" class="form-control" placeholder="Contoh: Siap lepas sapih mulai 15 Des, mahar Rp 850.000 nego halus">
           </div>
 
           <div class="form-group full">
@@ -2034,7 +2680,7 @@
               <option value="Ringtail">Ringtail</option>
               <option value="CUSTOM">+ Ketik Morph Lainnya...</option>
             </select>
-            <input type="text" id="fieldMorphCustom" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik nama morph khusus di sini (bisa kombinasi, mis. White Face Mosaic)...">
+            <input type="text" id="fieldMorphCustom" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik nama morph khusus di sini...">
           </div>
 
           <div class="form-group full">
@@ -2072,12 +2718,10 @@
           <div class="form-group">
             <label for="fieldDob">Tanggal Lahir (OOP)</label>
             <input type="date" id="fieldDob" class="form-control">
-            <span class="form-hint">Opsional jika beli luar &amp; tidak tahu OOP pasti</span>
           </div>
           <div class="form-group">
             <label for="fieldAdoptionDate">Tanggal Adopsi / Masuk Kandang</label>
             <input type="date" id="fieldAdoptionDate" class="form-control">
-            <span class="form-hint">Jika diisi, pengingat ulang tahun memakai tanggal ini</span>
           </div>
           <div class="form-group full">
             <label for="fieldDod">Tanggal Mati / RIP (Kosongkan jika masih hidup)</label>
@@ -2094,13 +2738,185 @@
           </div>
           <div class="form-group full" id="inbreedingWarningBox" style="display:none;"></div>
           <div class="form-group full">
-            <label for="fieldNotes">Catatan Tambahan (Asal / Karakter / Riwayat)</label>
-            <input type="text" id="fieldNotes" class="form-control" placeholder="Contoh: Adopsi umur 3.5 bulan dari breeder Bandung, karakter jinak">
+            <label for="fieldNotes">Catatan Tambahan (Asal / Karakter / Diet)</label>
+            <input type="text" id="fieldNotes" class="form-control" placeholder="Contoh: Jinak, doyan ulat hongkong &amp; bubur pepaya">
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="btnCancelModal">Batal</button>
           <button type="submit" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LOG BERAT BADAN & CATATAN MEDIS (FASE 1) -->
+  <div class="modal-backdrop" id="healthModal">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="healthModalTitle">⚖️ Log Berat Badan &amp; Catatan Medis</h2>
+        <button type="button" class="close-btn" id="btnCloseHealthModal">&times;</button>
+      </div>
+      <input type="hidden" id="healthGliderId">
+
+      <div id="weightChartContainer" class="weight-chart-box"></div>
+
+      <div class="form-grid" style="margin-bottom:14px;">
+        <!-- Tambah Timbangan -->
+        <form id="weightForm" class="section-card" style="padding:12px;">
+          <h4 style="font-size:0.86rem; font-weight:800; margin-bottom:8px;">+ Catat Timbangan Baru</h4>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="wDate">Tanggal Timbang</label>
+            <input type="date" id="wDate" class="form-control" required>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="wGrams">Berat Badan (gram)</label>
+            <input type="number" id="wGrams" class="form-control" min="5" max="300" step="0.5" required placeholder="Contoh: 112">
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="wNote">Catatan (Opsional)</label>
+            <input type="text" id="wNote" class="form-control" placeholder="Contoh: Kondisi IP / pasca sapih">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Simpan Timbangan</button>
+        </form>
+
+        <!-- Tambah Catatan Medis / Vet -->
+        <form id="medicalForm" class="section-card" style="padding:12px;">
+          <h4 style="font-size:0.86rem; font-weight:800; margin-bottom:8px;">+ Catat Medis / Kunjungan Vet</h4>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="mDate">Tanggal</label>
+            <input type="date" id="mDate" class="form-control" required>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="mTitle">Jenis Tindakan / Keluhan</label>
+            <input type="text" id="mTitle" class="form-control" required placeholder="Contoh: Cek rutin Nature Vet / Obat cacing">
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label for="mDetail">Detail Obat / Dosis / Saran Dokter</label>
+            <input type="text" id="mDetail" class="form-control" placeholder="Contoh: Sehat, tambah kalsium &amp; bee pollen">
+          </div>
+          <button type="submit" class="btn btn-success-soft btn-sm" style="width:100%;">Simpan Catatan Medis</button>
+        </form>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <h4 style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">Riwayat Berat Badan</h4>
+          <div id="weightHistoryList" style="max-height:210px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;"></div>
+        </div>
+        <div>
+          <h4 style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">Riwayat Kesehatan &amp; Vet</h4>
+          <div id="medicalHistoryList" style="max-height:210px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TAMBAH BREEDING / IP TRACKER (FASE 1) -->
+  <div class="modal-backdrop" id="breedingModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📅 Catat Siklus Kawin / In Pouch (IP)</h2>
+        <button type="button" class="close-btn" id="btnCloseBreedingModal">&times;</button>
+      </div>
+      <form id="breedingForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="brSire">Pejantan (Sire ♂) *</label>
+            <select id="brSire" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="brDam">Betina (Dam ♀) *</label>
+            <select id="brDam" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="brEventType">Patokan Tanggal *</label>
+            <select id="brEventType" class="form-control">
+              <option value="mating">Tanggal Terlihat Kawin (Mating)</option>
+              <option value="ip">Tanggal Terlihat Benjolan Kantong (IP)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="brDate">Tanggal Kejadian *</label>
+            <input type="date" id="brDate" class="form-control" required>
+          </div>
+          <div class="form-group full">
+            <label for="brNotes">Catatan (Estimasi jumlah benjolan / kondisi betina)</label>
+            <input type="text" id="brNotes" class="form-control" placeholder="Contoh: Terlihat 2 benjolan di kantong Makarun">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelBreedingModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Jadwal Breeding</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SERTIFIKAT PEDIGREE PDF (FASE 2) -->
+  <div class="modal-backdrop" id="certificateModal">
+    <div class="modal-card modal-wide">
+      <div class="modal-header no-print-cert">
+        <h2>📜 Sertifikat Silsilah (Pedigree Certificate)</h2>
+        <button type="button" class="close-btn" id="btnCloseCertModal">&times;</button>
+      </div>
+      <div id="certificateRenderArea"></div>
+      <div class="modal-footer no-print-cert">
+        <button type="button" class="btn btn-secondary" id="btnCloseCertFooter">Tutup</button>
+        <button type="button" class="btn btn-primary" id="btnPrintCertificate">🖨️ Cetak / Simpan PDF Sertifikat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PROFIL KENNEL & TRANSFER SILSILAH (FASE 2 & 3) -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>👤 Pengaturan Profil Kennel &amp; Breeder</h2>
+        <button type="button" class="close-btn" id="btnCloseProfileModal">&times;</button>
+      </div>
+      <form id="profileForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="profKennelName">Nama Kennel / Breeder *</label>
+            <input type="text" id="profKennelName" class="form-control" required placeholder="Contoh: Tama Exotics">
+            <span class="form-hint">Nama ini akan tampil di header aplikasi, Sertifikat Pedigree PDF, dan Katalog Publik.</span>
+          </div>
+          <div class="form-group">
+            <label for="profCity">Kota / Domisili</label>
+            <input type="text" id="profCity" class="form-control" placeholder="Contoh: Jakarta Selatan">
+          </div>
+          <div class="form-group">
+            <label for="profWhatsapp">Nomor WhatsApp (Format 628...)</label>
+            <input type="text" id="profWhatsapp" class="form-control" placeholder="6281234567890">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelProfileModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Profil Kennel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: TRANSFER SILSILAH ANTAR-AKUN (FASE 3) -->
+  <div class="modal-backdrop" id="transferModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🤝 Transfer Silsilah Joey ke Adopter</h2>
+        <button type="button" class="close-btn" id="btnCloseTransferModal">&times;</button>
+      </div>
+      <form id="transferForm">
+        <input type="hidden" id="transferGliderId">
+        <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:12px;" id="transferDescText"></p>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="transferTargetEmail">Email Akun GliderTree Penerima (Adopter) *</label>
+          <input type="email" id="transferTargetEmail" class="form-control" required placeholder="adopter@email.com">
+          <span class="form-hint">Data joey beserta catatan silsilah 2 generasi induknya akan disalin ke akun adopter tanpa menghapus arsip riwayat indukanmu.</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelTransferModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitTransfer">Kirim Silsilah Sekarang</button>
         </div>
       </form>
     </div>
@@ -2119,7 +2935,7 @@
         "nicholas": "nicholas@glidertree.app"
       };
       const DEFAULT_USERNAME_DOMAIN = "glidertree.app";
-      const STORAGE_KEY = "glider_tree_colony_v1";
+      const STORAGE_KEY = "glider_tree_colony_v2";
 
       let sbClient = null;
       let currentUser = null;
@@ -2144,6 +2960,12 @@
         "Ringtail"
       ];
 
+      const DEFAULT_PROFILE = {
+        kennelName: "Tama Exotics",
+        city: "Jakarta Selatan",
+        whatsapp: ""
+      };
+
       const DEFAULT_GLIDERS = [
         {
           id: "sg-1",
@@ -2156,92 +2978,25 @@
           dod: "",
           sireId: "",
           damId: "",
+          cage: "Kandang Pair 1",
+          photoData: "",
+          publicStatus: "private",
+          adoptFee: "",
+          weights: [],
+          medicalLogs: [],
           notes: "Adopsi umur ~3 bulan — klik Edit untuk sesuaikan nama"
-        },
-        {
-          id: "sg-2",
-          name: "Induk Betina 1 (Edit Saya)",
-          sex: "Betina",
-          morph: "Leucistic",
-          het: "-",
-          dob: "2024-06-15",
-          adoptionDate: "2024-09-25",
-          dod: "",
-          sireId: "",
-          damId: "",
-          notes: "Indukan Pair 1"
-        },
-        {
-          id: "sg-3",
-          name: "Induk Jantan 2 (Edit Saya)",
-          sex: "Jantan",
-          morph: "Platinum Mosaic",
-          het: "66% Het Leucistic",
-          dob: "2024-07-01",
-          adoptionDate: "2024-10-12",
-          dod: "",
-          sireId: "",
-          damId: "",
-          notes: "Indukan Pair 2"
-        },
-        {
-          id: "sg-4",
-          name: "Induk Betina 2 (Edit Saya)",
-          sex: "Betina",
-          morph: "Classic Grey",
-          het: "100% Het Platinum",
-          dob: "2024-08-12",
-          adoptionDate: "2024-12-01",
-          dod: "",
-          sireId: "",
-          damId: "",
-          notes: "Indukan Pair 2"
-        },
-        {
-          id: "sg-5",
-          name: "Joey 1A",
-          sex: "Betina",
-          morph: "Leucistic",
-          het: "-",
-          dob: "2025-09-02",
-          adoptionDate: "",
-          dod: "",
-          sireId: "sg-1",
-          damId: "sg-2",
-          notes: "Anakan Pair 1 (lahir di kandang)"
-        },
-        {
-          id: "sg-6",
-          name: "Joey 1B",
-          sex: "Jantan",
-          morph: "Classic Grey",
-          het: "100% Het Leucistic",
-          dob: "2025-09-02",
-          adoptionDate: "",
-          dod: "",
-          sireId: "sg-1",
-          damId: "sg-2",
-          notes: "Anakan kembar Pair 1"
-        },
-        {
-          id: "sg-7",
-          name: "Joey 2A",
-          sex: "Jantan",
-          morph: "Mosaic",
-          het: "100% Het Platinum, 50% Het Leucistic",
-          dob: "2026-01-18",
-          adoptionDate: "",
-          dod: "",
-          sireId: "sg-3",
-          damId: "sg-4",
-          notes: "Anakan Pair 2 (lahir di kandang)"
         }
       ];
 
       const state = {
         gliders: [],
+        breedingLogs: [],
+        profile: { ...DEFAULT_PROFILE },
+        publicCatalog: [],
+        isGuestCatalogMode: false,
         activeTab: "cards",
         searchQuery: "",
+        filterCage: "ALL",
         filterSex: "ALL",
         filterStatus: "ALL",
         selectedGlobalId: "",
@@ -2274,7 +3029,29 @@
         toast.classList.add("show");
         setTimeout(() => {
           toast.classList.remove("show");
-        }, 2600);
+        }, 2800);
+      }
+
+      function normalizeGliderRecord(item, idx = 0) {
+        return {
+          id: item.id || `sg-${Date.now()}-${idx}`,
+          name: String(item.name || "Tanpa Nama"),
+          sex: ["Jantan", "Betina", "Belum Diketahui"].includes(item.sex) ? item.sex : "Belum Diketahui",
+          morph: String(item.morph || "Classic Grey"),
+          het: String(item.het || "-"),
+          dob: item.dob || "",
+          adoptionDate: item.adoptionDate || "",
+          dod: item.dod || "",
+          sireId: item.sireId || "",
+          damId: item.damId || "",
+          cage: item.cage || "",
+          photoData: item.photoData || "",
+          publicStatus: ["private", "available", "booked"].includes(item.publicStatus) ? item.publicStatus : "private",
+          adoptFee: item.adoptFee || "",
+          weights: Array.isArray(item.weights) ? item.weights : [],
+          medicalLogs: Array.isArray(item.medicalLogs) ? item.medicalLogs : [],
+          notes: item.notes || ""
+        };
       }
 
       function parseHetString(hetStr) {
@@ -2306,12 +3083,23 @@
       function loadLocalBackup() {
         try {
           const rawUser = localStorage.getItem(getLocalCacheKey());
-          const rawLegacy = localStorage.getItem(STORAGE_KEY);
+          const rawLegacy = localStorage.getItem("glider_tree_colony_v1");
           const raw = rawUser || rawLegacy;
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              return parsed.map(item => ({ adoptionDate: "", ...item }));
+              return {
+                gliders: parsed.map((g, i) => normalizeGliderRecord(g, i)),
+                breedingLogs: [],
+                profile: { ...DEFAULT_PROFILE }
+              };
+            }
+            if (parsed && Array.isArray(parsed.gliders)) {
+              return {
+                gliders: parsed.gliders.map((g, i) => normalizeGliderRecord(g, i)),
+                breedingLogs: Array.isArray(parsed.breedingLogs) ? parsed.breedingLogs : [],
+                profile: { ...DEFAULT_PROFILE, ...(parsed.profile || {}) }
+              };
             }
           }
         } catch (err) {
@@ -2323,7 +3111,9 @@
       async function loadStateFromCloud() {
         if (!sbClient || !currentUser) {
           const local = loadLocalBackup();
-          state.gliders = local || DEFAULT_GLIDERS.slice();
+          state.gliders = local ? local.gliders : DEFAULT_GLIDERS.slice();
+          state.breedingLogs = local ? local.breedingLogs : [];
+          state.profile = local ? local.profile : { ...DEFAULT_PROFILE };
           return;
         }
 
@@ -2331,25 +3121,51 @@
         try {
           const { data, error } = await sbClient
             .from("user_colonies")
-            .select("gliders")
+            .select("gliders, colony_data")
             .eq("user_id", currentUser.id)
             .maybeSingle();
 
           if (error) throw error;
 
-          if (data && Array.isArray(data.gliders)) {
-            state.gliders = data.gliders.map(item => ({ adoptionDate: "", ...item }));
-            localStorage.setItem(getLocalCacheKey(), JSON.stringify(state.gliders));
-            setSyncStatus("synced", "Cloud Tersinkron");
+          const metaKennel = (currentUser.user_metadata && currentUser.user_metadata.kennel_name) || DEFAULT_PROFILE.kennelName;
+          const metaWa = (currentUser.user_metadata && currentUser.user_metadata.whatsapp) || "";
+
+          if (data) {
+            const extra = (data.colony_data && typeof data.colony_data === "object") ? data.colony_data : {};
+            const rawGliders = Array.isArray(data.gliders) && data.gliders.length > 0
+              ? data.gliders
+              : (Array.isArray(extra.gliders) ? extra.gliders : []);
+
+            state.gliders = rawGliders.map((item, i) => normalizeGliderRecord(item, i));
+            state.breedingLogs = Array.isArray(extra.breedingLogs) ? extra.breedingLogs : [];
+            state.profile = {
+              kennelName: (extra.profile && extra.profile.kennelName) || metaKennel,
+              city: (extra.profile && extra.profile.city) || DEFAULT_PROFILE.city,
+              whatsapp: (extra.profile && extra.profile.whatsapp) || metaWa
+            };
+
+            saveLocalCacheOnly();
+            setSyncStatus("synced", "Tersimpan di Cloud");
           } else {
             const localExisting = loadLocalBackup();
-            state.gliders = localExisting || DEFAULT_GLIDERS.slice();
+            state.gliders = localExisting ? localExisting.gliders : DEFAULT_GLIDERS.slice();
+            state.breedingLogs = localExisting ? localExisting.breedingLogs : [];
+            state.profile = {
+              kennelName: metaKennel,
+              city: DEFAULT_PROFILE.city,
+              whatsapp: metaWa
+            };
             await pushStateToCloud();
           }
+
+          await syncPublicCatalogEntries();
+          await fetchPublicCatalog();
         } catch (err) {
           console.error("Cloud load error:", err);
           const fallback = loadLocalBackup();
-          state.gliders = fallback || DEFAULT_GLIDERS.slice();
+          state.gliders = fallback ? fallback.gliders : DEFAULT_GLIDERS.slice();
+          state.breedingLogs = fallback ? fallback.breedingLogs : [];
+          state.profile = fallback ? fallback.profile : { ...DEFAULT_PROFILE };
           setSyncStatus("error", "Gagal Sync (Lokal)");
           showToast("Gagal memuat dari cloud, memakai cache lokal sementara.");
         }
@@ -2359,29 +3175,123 @@
         if (!sbClient || !currentUser) return;
         setSyncStatus("syncing", "Menyimpan...");
         try {
+          const colonyPayload = {
+            breedingLogs: state.breedingLogs,
+            profile: state.profile
+          };
+
           const { error } = await sbClient
             .from("user_colonies")
             .upsert({
               user_id: currentUser.id,
               gliders: state.gliders,
+              colony_data: colonyPayload,
               updated_at: new Date().toISOString()
             }, { onConflict: "user_id" });
 
           if (error) throw error;
-          setSyncStatus("synced", "Cloud Tersinkron");
+
+          await syncPublicCatalogEntries();
+          setSyncStatus("synced", "Tersimpan di Cloud");
         } catch (err) {
           console.error("Cloud save error:", err);
           setSyncStatus("error", "Gagal Simpan Cloud");
-          showToast("Gagal sinkron ke cloud! Cek koneksi internet.");
+          showToast("Gagal sinkron ke cloud! Cek koneksi atau SQL.");
+        }
+      }
+
+      async function syncPublicCatalogEntries() {
+        if (!sbClient || !currentUser) return;
+        try {
+          const publicGliders = state.gliders.filter(g => !g.dod && (g.publicStatus === "available" || g.publicStatus === "booked"));
+          const activeIds = publicGliders.map(g => g.id);
+
+          // Hapus item milik user ini yang tidak lagi berstatus publik
+          const { data: existingRows } = await sbClient
+            .from("public_catalog")
+            .select("glider_id")
+            .eq("owner_id", currentUser.id);
+
+          if (Array.isArray(existingRows)) {
+            const toDelete = existingRows
+              .map(r => r.glider_id)
+              .filter(gid => !activeIds.includes(gid));
+            if (toDelete.length > 0) {
+              await sbClient
+                .from("public_catalog")
+                .delete()
+                .eq("owner_id", currentUser.id)
+                .in("glider_id", toDelete);
+            }
+          }
+
+          if (publicGliders.length > 0) {
+            const upsertRows = publicGliders.map(g => {
+              const sire = getGliderById(g.sireId);
+              const dam = getGliderById(g.damId);
+              return {
+                owner_id: currentUser.id,
+                glider_id: g.id,
+                kennel_name: state.profile.kennelName || "Breeder GliderTree",
+                city: state.profile.city || "",
+                whatsapp: state.profile.whatsapp || "",
+                glider_data: {
+                  id: g.id,
+                  name: g.name,
+                  sex: g.sex,
+                  morph: g.morph,
+                  het: g.het,
+                  dob: g.dob,
+                  publicStatus: g.publicStatus,
+                  adoptFee: g.adoptFee,
+                  photoData: g.photoData,
+                  notes: g.notes,
+                  sireInfo: sire ? `${sire.name} (${sire.morph})` : "Luar / Tidak tercatat",
+                  damInfo: dam ? `${dam.name} (${dam.morph})` : "Luar / Tidak tercatat"
+                },
+                updated_at: new Date().toISOString()
+              };
+            });
+
+            await sbClient
+              .from("public_catalog")
+              .upsert(upsertRows, { onConflict: "owner_id,glider_id" });
+          }
+        } catch (err) {
+          console.warn("Public catalog sync skipped (jalankan SQL v7 bila tabel belum ada):", err);
+        }
+      }
+
+      async function fetchPublicCatalog() {
+        if (!sbClient) return;
+        try {
+          const { data, error } = await sbClient
+            .from("public_catalog")
+            .select("*")
+            .order("updated_at", { ascending: false });
+
+          if (!error && Array.isArray(data)) {
+            state.publicCatalog = data;
+          }
+        } catch (err) {
+          console.warn("Gagal memuat katalog publik:", err);
+        }
+      }
+
+      function saveLocalCacheOnly() {
+        try {
+          localStorage.setItem(getLocalCacheKey(), JSON.stringify({
+            gliders: state.gliders,
+            breedingLogs: state.breedingLogs,
+            profile: state.profile
+          }));
+        } catch (err) {
+          console.error("Local cache save error:", err);
         }
       }
 
       function saveState() {
-        try {
-          localStorage.setItem(getLocalCacheKey(), JSON.stringify(state.gliders));
-        } catch (err) {
-          console.error("Local cache save error:", err);
-        }
+        saveLocalCacheOnly();
         if (sbClient && currentUser) {
           clearTimeout(cloudSaveTimer);
           cloudSaveTimer = setTimeout(() => {
@@ -2409,18 +3319,23 @@
 
       function unlockAppUI(user) {
         currentUser = user;
+        state.isGuestCatalogMode = false;
         document.getElementById("authGate").classList.add("hidden");
         document.getElementById("appHeader").classList.remove("app-locked");
         document.getElementById("appMain").classList.remove("app-locked");
         document.getElementById("btnAddGlider").classList.remove("app-locked");
+        document.getElementById("mainTabs").style.display = "flex";
+        document.getElementById("statsContainer").style.display = "grid";
 
         const uname = extractDisplayUsername(user.email);
-        document.getElementById("activeUserLabel").textContent = `👤 ${uname}`;
+        document.getElementById("activeUserLabel").textContent = uname;
       }
 
       function lockAppUI() {
         currentUser = null;
+        state.isGuestCatalogMode = false;
         state.gliders = [];
+        state.breedingLogs = [];
         state.selectedGlobalId = "";
         state.simulatedMateId = "";
         document.getElementById("authGate").classList.remove("hidden");
@@ -2437,6 +3352,26 @@
         const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
         const mIdx = parseInt(parts[1], 10) - 1;
         return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+      }
+
+      function addDaysToDateStr(dateStr, daysToAdd) {
+        if (!dateStr) return "";
+        const d = new Date(dateStr + "T00:00:00");
+        if (isNaN(d.getTime())) return "";
+        d.setDate(d.getDate() + daysToAdd);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function getDaysDiffFromToday(targetDateStr) {
+        if (!targetDateStr) return null;
+        const target = new Date(targetDateStr + "T00:00:00");
+        if (isNaN(target.getTime())) return null;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
       }
 
       function getAgeInMonths(glider) {
@@ -2486,11 +3421,82 @@
         return { daysLeft, yearsCount, nextDateStr: formatDateID(dateStr) };
       }
 
+      function analyzeCages() {
+        const cageMap = new Map();
+        state.gliders.filter(g => !g.dod).forEach(g => {
+          const cname = (g.cage && g.cage.trim()) ? g.cage.trim() : "Belum Ditempatkan";
+          if (!cageMap.has(cname)) cageMap.set(cname, []);
+          cageMap.get(cname).push(g);
+        });
+
+        const results = [];
+        cageMap.forEach((members, cageName) => {
+          const warnings = [];
+          if (cageName !== "Belum Ditempatkan" && members.length > 1) {
+            const males = members.filter(m => m.sex === "Jantan");
+            const females = members.filter(m => m.sex === "Betina");
+
+            males.forEach(m => {
+              females.forEach(f => {
+                const kin = evaluateKinship(m.id, f.id);
+                if (kin.related) {
+                  warnings.push(`Risiko Inbreeding: ${m.name} (♂) & ${f.name} (♀) sedarah (${kin.label})`);
+                }
+                const ageM = getAgeInMonths(m);
+                const ageF = getAgeInMonths(f);
+                if ((ageM !== null && ageM >= 4 && ageM < 7) || (ageF !== null && ageF >= 4 && ageF < 7)) {
+                  warnings.push(`Perhatian Umur Muda: ${m.name} & ${f.name} sudah masuk usia pubertas dini (<7 bln) di satu kandang`);
+                }
+              });
+            });
+          }
+          results.push({ cageName, members, warnings });
+        });
+
+        return results.sort((a, b) => {
+          if (a.cageName === "Belum Ditempatkan") return 1;
+          if (b.cageName === "Belum Ditempatkan") return -1;
+          return a.cageName.localeCompare(b.cageName);
+        });
+      }
+
       function renderReminders() {
         const panel = document.getElementById("reminderPanel");
         const grid = document.getElementById("reminderGrid");
         const events = [];
 
+        // 1. Peringatan Risiko Kandang
+        const cageAnalysis = analyzeCages();
+        cageAnalysis.forEach(c => {
+          c.warnings.forEach(w => {
+            events.push({
+              type: "cage-warn",
+              daysLeft: -1,
+              cageName: c.cageName,
+              text: w
+            });
+          });
+        });
+
+        // 2. Pengingat Prediksi OOP & Sapih dari Breeding Log
+        state.breedingLogs.filter(b => b.status !== "completed").forEach(b => {
+          const sire = getGliderById(b.sireId);
+          const dam = getGliderById(b.damId);
+          const pairLabel = `${sire ? sire.name : "Pejantan"} × ${dam ? dam.name : "Betina"}`;
+          const estOop = b.eventType === "ip" ? addDaysToDateStr(b.eventDate, 65) : addDaysToDateStr(b.eventDate, 81);
+          const daysOop = getDaysDiffFromToday(estOop);
+          if (daysOop !== null && daysOop >= -5 && daysOop <= 30) {
+            events.push({
+              type: "breeding",
+              daysLeft: Math.max(0, daysOop),
+              rawDiff: daysOop,
+              pairLabel,
+              estOop
+            });
+          }
+        });
+
+        // 3. Pengingat Ulang Tahun & Memorial
         state.gliders.forEach(g => {
           if (!g.dod) {
             const hasAdopt = Boolean(g.adoptionDate && g.adoptionDate.trim() !== "");
@@ -2533,6 +3539,30 @@
 
         panel.style.display = "block";
         grid.innerHTML = events.map(ev => {
+          if (ev.type === "cage-warn") {
+            return `
+              <div class="reminder-item type-cage-warn">
+                <div class="reminder-top">
+                  <span class="reminder-title">⚠️ ${escapeHTML(ev.cageName)}</span>
+                  <span class="reminder-badge badge-cage-danger">PISAHKAN</span>
+                </div>
+                <div class="reminder-sub">${escapeHTML(ev.text)}</div>
+              </div>
+            `;
+          }
+          if (ev.type === "breeding") {
+            const isToday = ev.rawDiff <= 0;
+            const badgeText = ev.rawDiff < 0 ? `Lewat ${Math.abs(ev.rawDiff)} hr` : (ev.rawDiff === 0 ? "ESTIMASI HARI INI!" : `${ev.rawDiff} hari lagi`);
+            return `
+              <div class="reminder-item type-breeding ${isToday ? "is-today" : ""}">
+                <div class="reminder-top">
+                  <span class="reminder-title">🍼 Estimasi OOP: ${escapeHTML(ev.pairLabel)}</span>
+                  <span class="reminder-badge ${isToday ? "badge-breed-today" : "badge-breed-soon"}">${badgeText}</span>
+                </div>
+                <div class="reminder-sub">Perkiraan joey keluar kantong sekitar <strong>${formatDateID(ev.estOop)}</strong></div>
+              </div>
+            `;
+          }
           const isToday = ev.daysLeft === 0;
           if (ev.type === "birthday") {
             const badgeText = isToday ? "HARI INI!" : `${ev.daysLeft} hari lagi`;
@@ -2803,7 +3833,6 @@
           dom[g.key] = { label: g.label, dd: 1, Dd: 0, DD: 0, explicit: false };
         });
 
-        // Visual Recessive checks
         if (m.includes("cremino")) {
           rec.crem = { label: "Cremino", NN: 0, Nn: 0, nn: 1, explicit: true };
         }
@@ -2818,12 +3847,10 @@
           rec.bb = { label: "Black Beauty", NN: 0, Nn: 0, nn: 1, explicit: true };
         }
 
-        // Visual Dominant checks
         if (m.includes("mosaic")) dom.mos = { label: "Mosaic", dd: 0, Dd: 1, DD: 0, explicit: true };
         if (m.includes("white face") || /\bwf\b/.test(m)) dom.wf = { label: "White Face", dd: 0, Dd: 1, DD: 0, explicit: true };
         if (m.includes("ringtail")) dom.rt = { label: "Ringtail", dd: 0, Dd: 1, DD: 0, explicit: true };
 
-        // Support custom visual morphs not in known list
         const knownWords = [
           "classic", "grey", "leucistic", "leu", "platinum", "plat", "plat-leu",
           "mosaic", "white", "face", "wf", "blonde", "cremino", "albino",
@@ -2837,7 +3864,6 @@
           dom[customKey] = { label: customLabel, dd: 0, Dd: 1, DD: 0, explicit: true };
         }
 
-        // Parse semua tag Het
         hetParts.forEach(rawTag => {
           const lower = rawTag.toLowerCase();
           let carrierProb = 1.0;
@@ -2883,7 +3909,6 @@
           }
         });
 
-        // Susun distribusi lokus Leu-Plat bila non-visual tapi punya het Leu dan/atau het Plat
         if (lp.LL === 0 && lp.PP === 0 && lp.PL === 0 && (leuHetProb > 0 || platHetProb > 0)) {
           if (leuHetProb === 1 && platHetProb === 1) {
             lp = { NN: 0, NL: 0, NP: 0, LL: 0, PP: 0, PL: 1 };
@@ -2911,7 +3936,6 @@
           }
         }
 
-        // Pedigree-aware inference jika punya induk di database & kolom Het kosong
         let inferredFromParents = false;
         const sire = getGliderById(glider.sireId);
         const dam = getGliderById(glider.damId);
@@ -3213,8 +4237,8 @@
         const alive = state.gliders.filter(g => !g.dod).length;
         const males = state.gliders.filter(g => g.sex === "Jantan" && !g.dod).length;
         const females = state.gliders.filter(g => g.sex === "Betina" && !g.dod).length;
-        const unknownSex = state.gliders.filter(g => g.sex === "Belum Diketahui" && !g.dod).length;
-        const joeys = state.gliders.filter(g => g.sireId || g.damId).length;
+        const activeCages = new Set(state.gliders.filter(g => !g.dod && g.cage).map(g => g.cage.trim())).size;
+        const pubCount = state.gliders.filter(g => !g.dod && g.publicStatus === "available").length;
 
         const container = document.getElementById("statsContainer");
         container.innerHTML = `
@@ -3231,14 +4255,29 @@
           <div class="stat-card">
             <div class="stat-label">Betina Aktif (♀)</div>
             <div class="stat-value" style="color:var(--female)">${females}</div>
-            <div class="stat-sub">Indukan / Joey ♀${unknownSex > 0 ? ` (+${unknownSex} ?)` : ""}</div>
+            <div class="stat-sub">Indukan / Joey ♀</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Hasil Breeding</div>
-            <div class="stat-value" style="color:var(--success)">${joeys}</div>
-            <div class="stat-sub">Punya data induk</div>
+            <div class="stat-label">Kandang Aktif</div>
+            <div class="stat-value" style="color:var(--teal)">${activeCages}</div>
+            <div class="stat-sub">${state.breedingLogs.filter(b => b.status !== "completed").length} siklus IP/breeding</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Katalog Publik</div>
+            <div class="stat-value" style="color:var(--warning)">${pubCount}</div>
+            <div class="stat-sub">Joey siap adopsi</div>
           </div>
         `;
+      }
+
+      function syncCageFilterOptions() {
+        const select = document.getElementById("filterCage");
+        if (!select) return;
+        const currentVal = state.filterCage;
+        const cages = Array.from(new Set(state.gliders.map(g => (g.cage || "").trim()).filter(Boolean))).sort();
+        select.innerHTML = `<option value="ALL">Semua Kandang</option>` +
+          cages.map(c => `<option value="${escapeHTML(c)}" ${c === currentVal ? "selected" : ""}>🏠 ${escapeHTML(c)}</option>`).join("") +
+          `<option value="UNASSIGNED" ${currentVal === "UNASSIGNED" ? "selected" : ""}>Belum Masuk Kandang</option>`;
       }
 
       function getFilteredGliders() {
@@ -3247,8 +4286,13 @@
           if (state.filterSex !== "ALL" && g.sex !== state.filterSex) return false;
           if (state.filterStatus === "Hidup" && g.dod) return false;
           if (state.filterStatus === "Mati" && !g.dod) return false;
+          if (state.filterCage !== "ALL") {
+            const gCage = (g.cage || "").trim();
+            if (state.filterCage === "UNASSIGNED" && gCage !== "") return false;
+            if (state.filterCage !== "UNASSIGNED" && gCage !== state.filterCage) return false;
+          }
           if (q) {
-            const hay = `${g.name} ${g.morph} ${g.het} ${g.notes}`.toLowerCase();
+            const hay = `${g.name} ${g.cage} ${g.morph} ${g.het} ${g.notes}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -3256,6 +4300,7 @@
       }
 
       function renderCards() {
+        syncCageFilterOptions();
         const container = document.getElementById("cardsContainer");
         const list = getFilteredGliders();
 
@@ -3274,11 +4319,17 @@
           const dam = getGliderById(g.damId);
           const children = getChildren(g.id);
           const age = calculateDurationText(g.dob, g.dod);
-          const adoptDur = calculateDurationText(g.adoptionDate, g.dod);
           const gen = getGenerationLevel(g.id);
+          const lastWeight = (g.weights && g.weights.length > 0)
+            ? [...g.weights].sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0]
+            : null;
 
           const sexBadgeClass = g.sex === "Jantan" ? "badge-male" : (g.sex === "Betina" ? "badge-female" : "badge-unknown");
           const sexSymbol = g.sex === "Jantan" ? "♂ Jantan" : (g.sex === "Betina" ? "♀ Betina" : "? Belum Jelas");
+
+          const avatarHTML = g.photoData
+            ? `<img src="${escapeHTML(g.photoData)}" alt="${escapeHTML(g.name)}" class="glider-avatar">`
+            : `<div class="glider-avatar-placeholder">${escapeHTML(g.name.slice(0, 2).toUpperCase())}</div>`;
 
           const childrenHTML = children.length > 0
             ? children.map(c => `<button type="button" class="rel-link" data-action="focus-global" data-id="${escapeHTML(c.id)}">${escapeHTML(c.name)}</button>`).join(", ")
@@ -3292,20 +4343,21 @@
             ? `<button type="button" class="rel-link" data-action="focus-global" data-id="${escapeHTML(dam.id)}">${escapeHTML(dam.name)}</button>`
             : "<span style='color:var(--text-muted)'>Tidak tercatat / Luar</span>";
 
-          const bdayRefInfo = g.adoptionDate
-            ? `Patokan Ultah: <strong>${formatDateID(g.adoptionDate)}</strong> (Tgl Adopsi)`
-            : (g.dob ? `Patokan Ultah: <strong>${formatDateID(g.dob)}</strong> (Tgl Lahir)` : "");
-
           return `
             <article class="glider-card sex-${escapeHTML(g.sex)} ${g.dod ? "is-deceased" : ""}">
               <div class="card-top">
-                <div>
-                  <div class="glider-name">
-                    ${escapeHTML(g.name)}
-                    <span class="badge ${sexBadgeClass}">${sexSymbol}</span>
-                  </div>
-                  <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">
-                    Generasi F${gen} ${g.adoptionDate ? `• <span class="badge badge-adopt">Adopsi</span>` : ""}
+                <div class="card-identity">
+                  ${avatarHTML}
+                  <div>
+                    <div class="glider-name">
+                      ${escapeHTML(g.name)}
+                      <span class="badge ${sexBadgeClass}">${sexSymbol}</span>
+                    </div>
+                    <div style="font-size:0.73rem; color:var(--text-muted); margin-top:3px; display:flex; flex-wrap:wrap; gap:4px;">
+                      <span>F${gen}</span>
+                      ${g.cage ? `<span class="badge badge-cage">🏠 ${escapeHTML(g.cage)}</span>` : ""}
+                      ${g.publicStatus === "available" ? `<span class="badge badge-public">🌐 Open Adopt</span>` : ""}
+                    </div>
                   </div>
                 </div>
                 <span class="badge ${g.dod ? "badge-deceased" : "badge-alive"}">
@@ -3326,8 +4378,8 @@
 
               <div class="meta-list">
                 <div class="meta-item">Lahir (OOP): <strong>${formatDateID(g.dob)}</strong> ${age ? `(${age})` : ""}</div>
-                ${g.adoptionDate ? `<div class="meta-item">Tgl Adopsi: <strong>${formatDateID(g.adoptionDate)}</strong> ${adoptDur ? `(dipelihara ${adoptDur})` : ""}</div>` : ""}
-                ${bdayRefInfo && !g.dod ? `<div class="meta-item" style="color:var(--primary);">${bdayRefInfo}</div>` : ""}
+                ${g.adoptionDate ? `<div class="meta-item">Tgl Adopsi: <strong>${formatDateID(g.adoptionDate)}</strong></div>` : ""}
+                <div class="meta-item">Berat Terakhir: <strong>${lastWeight ? `${lastWeight.grams} gr (${formatDateID(lastWeight.date)})` : "Belum ditimbang"}</strong></div>
                 ${g.dod ? `<div class="meta-item">Mati / RIP: <strong>${formatDateID(g.dod)}</strong></div>` : ""}
                 ${g.notes ? `<div class="meta-item">Catatan: ${escapeHTML(g.notes)}</div>` : ""}
               </div>
@@ -3339,9 +4391,389 @@
               </div>
 
               <div class="card-actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-action="focus-global" data-id="${escapeHTML(g.id)}">Cek Jodoh &amp; Simulasi</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHTML(g.id)}">Edit</button>
-                <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHTML(g.id)}">Hapus</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="focus-global" data-id="${escapeHTML(g.id)}">🧬 Cek Jodoh</button>
+                <button type="button" class="btn btn-success-soft btn-sm" data-action="open-health" data-id="${escapeHTML(g.id)}">⚖️ Berat &amp; Vet</button>
+                <button type="button" class="btn btn-purple-soft btn-sm" data-action="open-certificate" data-id="${escapeHTML(g.id)}">📜 Sertifikat PDF</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="open-transfer" data-id="${escapeHTML(g.id)}">🤝 Transfer</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHTML(g.id)}">✏️ Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHTML(g.id)}">🗑️ Hapus</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // =========================================================================
+      // FASE 1: RENDER KANDANG & BREEDING LOG
+      // =========================================================================
+      function renderOpsTab() {
+        const cagesContainer = document.getElementById("cagesContainer");
+        const breedingContainer = document.getElementById("breedingLogsContainer");
+
+        const cages = analyzeCages();
+        if (cages.length === 0) {
+          cagesContainer.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada glider aktif.</div>`;
+        } else {
+          cagesContainer.innerHTML = cages.map(c => {
+            const hasWarn = c.warnings.length > 0;
+            return `
+              <div class="cage-box ${hasWarn ? "has-warning" : ""}">
+                <div class="cage-header">
+                  <span class="cage-title">🏠 ${escapeHTML(c.cageName)}</span>
+                  <span class="badge ${hasWarn ? "badge-cage-danger" : "badge-alive"}">${c.members.length} ekor</span>
+                </div>
+                ${hasWarn ? c.warnings.map(w => `<div class="inbreeding-alert" style="margin:0; font-size:0.75rem;">⚠️ ${escapeHTML(w)}</div>`).join("") : ""}
+                <div class="cage-members">
+                  ${c.members.map(m => {
+                    const ageTxt = calculateDurationText(m.dob || m.adoptionDate, m.dod);
+                    return `
+                      <div class="cage-member-row">
+                        <div>
+                          <strong>${m.sex === "Jantan" ? "♂" : (m.sex === "Betina" ? "♀" : "?")} ${escapeHTML(m.name)}</strong>
+                          <span style="color:var(--text-muted); font-size:0.74rem;"> (${escapeHTML(m.morph)}${ageTxt ? `, ${ageTxt}` : ""})</span>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-xs" data-action="edit" data-id="${escapeHTML(m.id)}">Pindah</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        if (state.breedingLogs.length === 0) {
+          breedingContainer.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+              <p style="font-weight:700; margin-bottom:4px;">Belum ada catatan siklus kawin / In Pouch (IP).</p>
+              <p style="font-size:0.82rem;">Klik tombol <strong>+ Catat Kawin / IP Baru</strong> untuk menghitung otomatis tanggal prediksi OOP dan jadwal sapih joey.</p>
+            </div>
+          `;
+        } else {
+          const sortedLogs = [...state.breedingLogs].sort((a, b) => (b.eventDate || "").localeCompare(a.eventDate || ""));
+          breedingContainer.innerHTML = sortedLogs.map(log => {
+            const sire = getGliderById(log.sireId);
+            const dam = getGliderById(log.damId);
+            const isDone = log.status === "completed";
+
+            const estIpDate = log.eventType === "ip" ? log.eventDate : addDaysToDateStr(log.eventDate, 16);
+            const estOopDate = log.eventType === "ip" ? addDaysToDateStr(log.eventDate, 65) : addDaysToDateStr(log.eventDate, 81);
+            const estWeanDate = addDaysToDateStr(estOopDate, 56);
+            const daysToOop = getDaysDiffFromToday(estOopDate);
+
+            let statusTag = `<span class="badge badge-alive">Aktif Memantau</span>`;
+            if (isDone) {
+              statusTag = `<span class="badge badge-deceased">Selesai / Sudah OOP</span>`;
+            } else if (daysToOop !== null) {
+              statusTag = daysToOop <= 0
+                ? `<span class="badge badge-breed-today">Cek Kantong (OOP!)</span>`
+                : `<span class="badge badge-breed-soon">OOP ±${daysToOop} hari lagi</span>`;
+            }
+
+            return `
+              <div class="breeding-card ${isDone ? "completed" : ""}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong>♂ ${escapeHTML(sire ? sire.name : "?")} × ♀ ${escapeHTML(dam ? dam.name : "?")}</strong>
+                  ${statusTag}
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">
+                  Patokan: <strong>${log.eventType === "ip" ? "Terlihat IP" : "Terlihat Kawin"}</strong> pada ${formatDateID(log.eventDate)}
+                </div>
+                <div class="timeline-steps">
+                  <div class="t-step">
+                    <div class="t-step-label">Masuk Kantong</div>
+                    <div class="t-step-date">${formatDateID(estIpDate)}</div>
+                  </div>
+                  <div class="t-step" style="border-color:#5eead4; background:#f0fdfa;">
+                    <div class="t-step-label">Estimasi OOP</div>
+                    <div class="t-step-date" style="color:#0f766e;">${formatDateID(estOopDate)}</div>
+                  </div>
+                  <div class="t-step">
+                    <div class="t-step-label">Siap Sapih (8 Mgg)</div>
+                    <div class="t-step-date">${formatDateID(estWeanDate)}</div>
+                  </div>
+                </div>
+                ${log.notes ? `<div style="font-size:0.76rem; color:var(--text-main);">Catatan: ${escapeHTML(log.notes)}</div>` : ""}
+                <div style="display:flex; gap:6px; margin-top:4px;">
+                  ${!isDone ? `<button type="button" class="btn btn-success-soft btn-xs" data-action="complete-breeding" data-id="${escapeHTML(log.id)}">✓ Tandai Sudah OOP</button>` : ""}
+                  <button type="button" class="btn btn-danger btn-xs" data-action="delete-breeding" data-id="${escapeHTML(log.id)}">Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      // =========================================================================
+      // FASE 1: HEALTH & WEIGHT MODAL HANDLERS
+      // =========================================================================
+      function openHealthModal(gliderId) {
+        const g = getGliderById(gliderId);
+        if (!g) return;
+        document.getElementById("healthGliderId").value = g.id;
+        document.getElementById("healthModalTitle").textContent = `⚖️ Log Berat Badan & Medis: ${g.name}`;
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        document.getElementById("wDate").value = todayStr;
+        document.getElementById("wGrams").value = "";
+        document.getElementById("wNote").value = "";
+        document.getElementById("mDate").value = todayStr;
+        document.getElementById("mTitle").value = "";
+        document.getElementById("mDetail").value = "";
+
+        renderHealthModalContent(g);
+        document.getElementById("healthModal").classList.add("open");
+      }
+
+      function renderHealthModalContent(g) {
+        const chartBox = document.getElementById("weightChartContainer");
+        const wList = document.getElementById("weightHistoryList");
+        const mList = document.getElementById("medicalHistoryList");
+
+        const weightsAsc = [...(g.weights || [])].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+        const weightsDesc = [...weightsAsc].reverse();
+
+        if (weightsAsc.length < 2) {
+          chartBox.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); text-align:center;">Catat minimal 2 data timbangan untuk melihat grafik kurva pertumbuhan berat badan.</div>`;
+        } else {
+          const minW = Math.min(...weightsAsc.map(x => Number(x.grams)));
+          const maxW = Math.max(...weightsAsc.map(x => Number(x.grams)));
+          const span = Math.max(10, maxW - minW);
+          const svgW = 540;
+          const svgH = 110;
+          const pad = 18;
+
+          const pts = weightsAsc.map((item, idx) => {
+            const x = pad + (idx / (weightsAsc.length - 1)) * (svgW - pad * 2);
+            const y = svgH - pad - ((Number(item.grams) - minW) / span) * (svgH - pad * 2);
+            return { x: Math.round(x), y: Math.round(y), grams: item.grams, date: formatDateID(item.date) };
+          });
+
+          const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+          chartBox.innerHTML = `
+            <div style="font-size:0.78rem; font-weight:700; margin-bottom:4px; color:var(--primary);">📈 Kurva Pertumbuhan Berat Badan (${minW} gr – ${maxW} gr)</div>
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:110px; display:block;">
+              <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${poly}" />
+              ${pts.map(p => `
+                <circle cx="${p.x}" cy="${p.y}" r="4" fill="#0284c7" />
+                <text x="${p.x}" y="${p.y - 7}" font-size="9" font-weight="bold" text-anchor="middle" fill="#0f172a">${p.grams}g</text>
+              `).join("")}
+            </svg>
+          `;
+        }
+
+        if (weightsDesc.length === 0) {
+          wList.innerHTML = `<div style="padding:12px; font-size:0.78rem; color:var(--text-muted);">Belum ada riwayat timbangan.</div>`;
+        } else {
+          wList.innerHTML = weightsDesc.map((w, idx) => `
+            <div class="log-list-item">
+              <div>
+                <strong>${w.grams} gram</strong> • <span style="color:var(--text-muted);">${formatDateID(w.date)}</span>
+                ${w.note ? `<div style="font-size:0.74rem; color:var(--text-muted);">${escapeHTML(w.note)}</div>` : ""}
+              </div>
+              <button type="button" class="btn btn-danger btn-xs" data-del-weight="${idx}">&times;</button>
+            </div>
+          `).join("");
+        }
+
+        const medDesc = [...(g.medicalLogs || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        if (medDesc.length === 0) {
+          mList.innerHTML = `<div style="padding:12px; font-size:0.78rem; color:var(--text-muted);">Belum ada catatan medis / vet.</div>`;
+        } else {
+          mList.innerHTML = medDesc.map((m, idx) => `
+            <div class="log-list-item">
+              <div>
+                <strong>${escapeHTML(m.title)}</strong> • <span style="color:var(--text-muted);">${formatDateID(m.date)}</span>
+                ${m.detail ? `<div style="font-size:0.74rem; color:var(--text-muted);">${escapeHTML(m.detail)}</div>` : ""}
+              </div>
+              <button type="button" class="btn btn-danger btn-xs" data-del-med="${idx}">&times;</button>
+            </div>
+          `).join("");
+        }
+      }
+
+      // =========================================================================
+      // FASE 2: CERTIFICATE PEDIGREE MODAL
+      // =========================================================================
+      function openCertificateModal(gliderId) {
+        const g = getGliderById(gliderId);
+        if (!g) return;
+
+        const sire = getGliderById(g.sireId);
+        const dam = getGliderById(g.damId);
+        const patGrandsire = sire ? getGliderById(sire.sireId) : null;
+        const patGranddam = sire ? getGliderById(sire.damId) : null;
+        const matGrandsire = dam ? getGliderById(dam.sireId) : null;
+        const matGranddam = dam ? getGliderById(dam.damId) : null;
+
+        const certCode = `GT-${g.id.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8)}`;
+        const todayIssued = formatDateID(new Date().toISOString().slice(0, 10));
+
+        const formatAncLine = (obj) => obj
+          ? `<strong>${escapeHTML(obj.name)}</strong><br><span style="color:#475569;">${escapeHTML(obj.morph)} ${obj.het && obj.het !== "-" ? `(${escapeHTML(obj.het)})` : ""}</span>`
+          : `<span style="color:#94a3b8;">Luar / Tidak Tercatat</span>`;
+
+        const photoEl = g.photoData
+          ? `<img src="${escapeHTML(g.photoData)}" alt="${escapeHTML(g.name)}" class="cert-photo">`
+          : `<div class="cert-photo">SG</div>`;
+
+        document.getElementById("certificateRenderArea").innerHTML = `
+          <div class="cert-paper">
+            <div class="cert-header">
+              <div class="cert-kennel">${escapeHTML(state.profile.kennelName || "Tama Exotics")} • ${escapeHTML(state.profile.city || "Indonesia")}</div>
+              <div class="cert-title">Official Sugar Glider Pedigree Certificate</div>
+              <div class="cert-sub">No. Registrasi Silsilah: <strong>${certCode}</strong> • Diterbitkan: ${todayIssued}</div>
+            </div>
+
+            <div class="cert-subject-grid">
+              ${photoEl}
+              <div style="display:flex; flex-direction:column; gap:4px; font-size:0.84rem;">
+                <div style="font-size:1.18rem; font-weight:800; color:#0f172a;">${escapeHTML(g.name)} (${g.sex === "Jantan" ? "♂ Jantan" : (g.sex === "Betina" ? "♀ Betina" : "?")})</div>
+                <div><strong>Morph Visual:</strong> ${escapeHTML(g.morph)}</div>
+                <div><strong>Gen Bawaan (Het):</strong> ${escapeHTML(g.het || "Non-Het")}</div>
+                <div><strong>Tanggal Lahir (OOP):</strong> ${formatDateID(g.dob)} • <strong>Generasi:</strong> F${getGenerationLevel(g.id)}</div>
+                ${g.notes ? `<div><strong>Catatan Breeder:</strong> ${escapeHTML(g.notes)}</div>` : ""}
+              </div>
+            </div>
+
+            <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#b45309; margin-bottom:8px;">Garis Keturunan 3 Generasi (Lineage)</div>
+            <div class="cert-tree-grid">
+              <div class="cert-ancestor-box" style="border-left:3px solid #0284c7;">
+                <div class="cert-ancestor-role">Bapak (Sire ♂)</div>
+                ${formatAncLine(sire)}
+              </div>
+              <div class="cert-ancestor-box" style="border-left:3px solid #db2777;">
+                <div class="cert-ancestor-role">Ibu (Dam ♀)</div>
+                ${formatAncLine(dam)}
+              </div>
+              <div class="cert-ancestor-box">
+                <div class="cert-ancestor-role">Kakek Jalur Bapak (Paternal Grandsire)</div>
+                ${formatAncLine(patGrandsire)}
+              </div>
+              <div class="cert-ancestor-box">
+                <div class="cert-ancestor-role">Kakek Jalur Ibu (Maternal Grandsire)</div>
+                ${formatAncLine(matGrandsire)}
+              </div>
+              <div class="cert-ancestor-box">
+                <div class="cert-ancestor-role">Nenek Jalur Bapak (Paternal Granddam)</div>
+                ${formatAncLine(patGranddam)}
+              </div>
+              <div class="cert-ancestor-box">
+                <div class="cert-ancestor-role">Nenek Jalur Ibu (Maternal Granddam)</div>
+                ${formatAncLine(matGranddam)}
+              </div>
+            </div>
+
+            <div class="cert-footer">
+              <div>
+                Diverifikasi melalui sistem <strong>GliderTree Pedigree Cloud</strong>.<br>
+                Data silsilah dicatat berdasarkan catatan breeding resmi breeder.
+              </div>
+              <div style="text-align:right;">
+                <strong>${escapeHTML(state.profile.kennelName || "Tama Exotics")}</strong><br>
+                ${state.profile.whatsapp ? `WA: +${escapeHTML(state.profile.whatsapp)}` : "Breeder Terverifikasi"}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("certificateModal").classList.add("open");
+      }
+
+      // =========================================================================
+      // FASE 3: RENDER KATALOG PUBLIK & TRANSFER
+      // =========================================================================
+      function renderPublicCatalog() {
+        const grid = document.getElementById("publicCatalogGrid");
+        if (!grid) return;
+
+        // Gabungkan data publik dari cloud + lokal user agar langsung tampil responsif
+        const combinedMap = new Map();
+        state.publicCatalog.forEach(row => {
+          const gd = row.glider_data || {};
+          combinedMap.set(`${row.owner_id}_${row.glider_id}`, {
+            kennelName: row.kennel_name,
+            city: row.city,
+            whatsapp: row.whatsapp,
+            ...gd
+          });
+        });
+
+        if (currentUser) {
+          state.gliders
+            .filter(g => !g.dod && (g.publicStatus === "available" || g.publicStatus === "booked"))
+            .forEach(g => {
+              const sire = getGliderById(g.sireId);
+              const dam = getGliderById(g.damId);
+              combinedMap.set(`${currentUser.id}_${g.id}`, {
+                kennelName: state.profile.kennelName,
+                city: state.profile.city,
+                whatsapp: state.profile.whatsapp,
+                id: g.id,
+                name: g.name,
+                sex: g.sex,
+                morph: g.morph,
+                het: g.het,
+                dob: g.dob,
+                publicStatus: g.publicStatus,
+                adoptFee: g.adoptFee,
+                photoData: g.photoData,
+                notes: g.notes,
+                sireInfo: sire ? `${sire.name} (${sire.morph})` : "Luar / Tidak tercatat",
+                damInfo: dam ? `${dam.name} (${dam.morph})` : "Luar / Tidak tercatat"
+              });
+            });
+        }
+
+        const items = Array.from(combinedMap.values());
+        if (items.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+              <p style="font-weight:700; margin-bottom:6px;">Belum ada joey yang dibuka di Katalog Publik.</p>
+              <p style="font-size:0.83rem;">Untuk menampilkan joey ke katalog ini, klik <strong>Edit</strong> pada salah satu glider lalu ubah <em>Status Katalog Publik</em> menjadi <strong>Available for Adopt</strong>.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = items.map(item => {
+          const age = calculateDurationText(item.dob, "");
+          const isBooked = item.publicStatus === "booked";
+          const cleanWa = String(item.whatsapp || "").replace(/[^0-9]/g, "");
+          const waMsg = encodeURIComponent(`Halo ${item.kennelName || "Breeder"}, saya tertarik dengan joey ${item.name} (${item.morph}) di GliderTree Catalog.`);
+          const waLink = cleanWa ? `https://wa.me/${cleanWa}?text=${waMsg}` : "";
+
+          return `
+            <article class="catalog-card">
+              <div class="catalog-photo-box">
+                ${item.photoData
+                  ? `<img src="${escapeHTML(item.photoData)}" alt="${escapeHTML(item.name)}">`
+                  : `<span style="font-size:1.5rem; font-weight:800; color:#64748b;">🐾 ${escapeHTML(item.name)}</span>`
+                }
+                <span class="catalog-status-ribbon" style="${isBooked ? "background:#d97706;" : ""}">
+                  ${isBooked ? "BOOKED" : "AVAILABLE FOR ADOPT"}
+                </span>
+              </div>
+              <div class="catalog-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong style="font-size:1.05rem;">${escapeHTML(item.name)}</strong>
+                  <span class="badge ${item.sex === "Jantan" ? "badge-male" : "badge-female"}">${escapeHTML(item.sex)}</span>
+                </div>
+                <div style="font-size:0.83rem; font-weight:700; color:var(--primary);">
+                  ${escapeHTML(item.morph)} <span style="font-weight:500; color:var(--text-muted);">(Het: ${escapeHTML(item.het || "-")})</span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">
+                  OOP: <strong>${formatDateID(item.dob)}</strong> ${age ? `(${age})` : ""}<br>
+                  Induk: ♂ ${escapeHTML(item.sireInfo || "-")} × ♀ ${escapeHTML(item.damInfo || "-")}<br>
+                  Breeder: <strong>${escapeHTML(item.kennelName || "Breeder")}</strong> ${item.city ? `(${escapeHTML(item.city)})` : ""}
+                </div>
+                ${item.adoptFee ? `<div style="background:#fef3c7; color:#92400e; padding:5px 8px; border-radius:6px; font-size:0.77rem; font-weight:700;">${escapeHTML(item.adoptFee)}</div>` : ""}
+                <div style="margin-top:auto; padding-top:6px;">
+                  ${waLink
+                    ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn btn-success-soft btn-sm" style="width:100%;">💬 Hubungi Breeder via WhatsApp</a>`
+                    : `<span style="font-size:0.75rem; color:var(--text-muted);">Kontak WhatsApp belum dicantumkan breeder</span>`
+                  }
+                </div>
               </div>
             </article>
           `;
@@ -3813,11 +5245,6 @@
                 Morph: <strong>${escapeHTML(selected.morph)}</strong> • Het: <strong>${escapeHTML(selected.het || "-")}</strong> • Umur: <strong>${escapeHTML(selAgeText)}</strong>
               </p>
             </div>
-            <span style="font-size:0.78rem; color:var(--text-muted);">
-              ${evaluated.filter(x => !x.kin.related && (x.ageEval.status === "ideal" || x.ageEval.status === "moderate")).length} ideal •
-              ${evaluated.filter(x => !x.kin.related && (x.ageEval.status === "gap" || x.ageEval.status === "immature")).length} selisih umur •
-              ${evaluated.filter(x => x.kin.related).length} sedarah
-            </span>
           </div>
 
           <div class="advisor-grid">
@@ -3874,7 +5301,6 @@
       // =========================================================================
       // SANDBOX FREE BREEDING CALCULATOR RENDERING & HANDLERS
       // =========================================================================
-
       function renderSandboxHetTags(side) {
         const list = side === "A" ? state.sandbox.hetsA : state.sandbox.hetsB;
         const container = document.getElementById(side === "A" ? "sbHetTagsA" : "sbHetTagsB");
@@ -3950,27 +5376,11 @@
           return;
         }
 
-        const effMorphA = rawMorphA;
-        const effMorphB = rawMorphB;
         const effHetA = sb.hetsA.length > 0 ? sb.hetsA.join(", ") : "-";
         const effHetB = sb.hetsB.length > 0 ? sb.hetsB.join(", ") : "-";
 
-        const virtualParentA = {
-          id: "",
-          name: "Induk 1",
-          morph: effMorphA,
-          het: effHetA,
-          sireId: "",
-          damId: ""
-        };
-        const virtualParentB = {
-          id: "",
-          name: "Induk 2",
-          morph: effMorphB,
-          het: effHetB,
-          sireId: "",
-          damId: ""
-        };
+        const virtualParentA = { id: "", name: "Induk 1", morph: rawMorphA, het: effHetA, sireId: "", damId: "" };
+        const virtualParentB = { id: "", name: "Induk 2", morph: rawMorphB, het: effHetB, sireId: "", damId: "" };
 
         const simResult = simulateOffspringGenetics(virtualParentA, virtualParentB);
         const outcomes = simResult.outcomes;
@@ -3985,13 +5395,13 @@
             <div class="sim-pair-banner">
               <div class="sim-parent-box">
                 <span style="font-size:0.7rem; font-weight:700; color:var(--male); text-transform:uppercase;">Induk 1 (♂)</span>
-                <span class="sim-parent-title">${escapeHTML(effMorphA)}</span>
+                <span class="sim-parent-title">${escapeHTML(rawMorphA)}</span>
                 <span class="sim-parent-sub">Het: ${escapeHTML(effHetA)}</span>
               </div>
               <div style="font-size:1.2rem; font-weight:800; color:#e11d48; text-align:center;">&times;</div>
               <div class="sim-parent-box">
                 <span style="font-size:0.7rem; font-weight:700; color:var(--female); text-transform:uppercase;">Induk 2 (♀)</span>
-                <span class="sim-parent-title">${escapeHTML(effMorphB)}</span>
+                <span class="sim-parent-title">${escapeHTML(rawMorphB)}</span>
                 <span class="sim-parent-sub">Het: ${escapeHTML(effHetB)}</span>
               </div>
             </div>
@@ -4048,40 +5458,20 @@
       function applySandboxPreset(presetKey) {
         const sb = state.sandbox;
         if (presetKey === "mos_plat") {
-          sb.morphA = "Mosaic";
-          sb.customMorphA = "";
-          sb.hetsA = ["100% Het Platinum"];
-          sb.morphB = "Platinum";
-          sb.customMorphB = "";
-          sb.hetsB = [];
+          sb.morphA = "Mosaic"; sb.customMorphA = ""; sb.hetsA = ["100% Het Platinum"];
+          sb.morphB = "Platinum"; sb.customMorphB = ""; sb.hetsB = [];
         } else if (presetKey === "crem_mos_plat") {
-          sb.morphA = "Cremino";
-          sb.customMorphA = "";
-          sb.hetsA = [];
-          sb.morphB = "Mosaic";
-          sb.customMorphB = "";
-          sb.hetsB = ["100% Het Platinum"];
+          sb.morphA = "Cremino"; sb.customMorphA = ""; sb.hetsA = [];
+          sb.morphB = "Mosaic"; sb.customMorphB = ""; sb.hetsB = ["100% Het Platinum"];
         } else if (presetKey === "crem_leu") {
-          sb.morphA = "Cremino";
-          sb.customMorphA = "";
-          sb.hetsA = [];
-          sb.morphB = "Leucistic";
-          sb.customMorphB = "";
-          sb.hetsB = [];
+          sb.morphA = "Cremino"; sb.customMorphA = ""; sb.hetsA = [];
+          sb.morphB = "Leucistic"; sb.customMorphB = ""; sb.hetsB = [];
         } else if (presetKey === "platleu_x_platleu") {
-          sb.morphA = "Plat-Leu";
-          sb.customMorphA = "";
-          sb.hetsA = [];
-          sb.morphB = "Plat-Leu";
-          sb.customMorphB = "";
-          sb.hetsB = [];
+          sb.morphA = "Plat-Leu"; sb.customMorphA = ""; sb.hetsA = [];
+          sb.morphB = "Plat-Leu"; sb.customMorphB = ""; sb.hetsB = [];
         } else if (presetKey === "double_het") {
-          sb.morphA = "Classic Grey";
-          sb.customMorphA = "";
-          sb.hetsA = ["100% Het Leucistic", "100% Het Cremino"];
-          sb.morphB = "Classic Grey";
-          sb.customMorphB = "";
-          sb.hetsB = ["100% Het Leucistic", "100% Het Cremino"];
+          sb.morphA = "Classic Grey"; sb.customMorphA = ""; sb.hetsA = ["100% Het Leucistic", "100% Het Cremino"];
+          sb.morphB = "Classic Grey"; sb.customMorphB = ""; sb.hetsB = ["100% Het Leucistic", "100% Het Cremino"];
         }
         syncSandboxControlsFromState();
       }
@@ -4097,26 +5487,27 @@
           const sire = getGliderById(g.sireId);
           const dam = getGliderById(g.damId);
           const age = calculateDurationText(g.dob, g.dod);
-          const ultahBasis = g.adoptionDate
-            ? `${formatDateID(g.adoptionDate)} (Adopsi)`
-            : (g.dob ? `${formatDateID(g.dob)} (Lahir)` : "-");
+          const lastW = (g.weights && g.weights.length > 0)
+            ? [...g.weights].sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0]
+            : null;
 
           return `
             <tr>
               <td><strong>${escapeHTML(g.name)}</strong></td>
+              <td>${g.cage ? escapeHTML(g.cage) : "-"}</td>
               <td>${escapeHTML(g.sex)}</td>
               <td>${escapeHTML(g.morph)}</td>
               <td>${escapeHTML(g.het || "-")}</td>
               <td>${formatDateID(g.dob)} ${age ? `<br><small style="color:var(--text-muted)">(${age})</small>` : ""}</td>
-              <td>${formatDateID(g.adoptionDate)}</td>
-              <td>${ultahBasis}</td>
-              <td>${g.dod ? `<span class="badge badge-deceased">${formatDateID(g.dod)}</span>` : "-"}</td>
+              <td>${lastW ? `${lastW.grams} gr` : "-"}</td>
+              <td>${g.publicStatus === "available" ? `<span class="badge badge-public">Open Adopt</span>` : (g.publicStatus === "booked" ? `<span class="badge badge-age-warn">Booked</span>` : "Privat")}</td>
               <td>${sire ? escapeHTML(sire.name) : "-"}</td>
               <td>${dam ? escapeHTML(dam.name) : "-"}</td>
               <td>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHTML(g.id)}">Edit</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHTML(g.id)}">Hapus</button>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-xs" data-action="edit" data-id="${escapeHTML(g.id)}">Edit</button>
+                  <button type="button" class="btn btn-purple-soft btn-xs" data-action="open-certificate" data-id="${escapeHTML(g.id)}">PDF</button>
+                  <button type="button" class="btn btn-danger btn-xs" data-action="delete" data-id="${escapeHTML(g.id)}">Hapus</button>
                 </div>
               </td>
             </tr>
@@ -4125,11 +5516,14 @@
       }
 
       function renderAll() {
+        document.getElementById("headerKennelBadge").textContent = state.profile.kennelName || "Tama Exotics";
         renderReminders();
         renderStats();
         renderCards();
+        renderOpsTab();
         renderGlobalPedigree();
         syncSandboxControlsFromState();
+        renderPublicCatalog();
         renderTable();
       }
 
@@ -4218,6 +5612,54 @@
         }
       }
 
+      function compressImageFileToDataURL(file, maxDim = 420, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function setModalPhotoPreview(dataUrl) {
+        const hidden = document.getElementById("fieldPhotoData");
+        const img = document.getElementById("fieldPhotoPreview");
+        const btnClear = document.getElementById("btnClearPhoto");
+        hidden.value = dataUrl || "";
+        if (dataUrl) {
+          img.src = dataUrl;
+          img.style.display = "block";
+          btnClear.style.display = "inline-flex";
+        } else {
+          img.src = "";
+          img.style.display = "none";
+          btnClear.style.display = "none";
+        }
+      }
+
       function openModal(glider = null) {
         const modal = document.getElementById("gliderModal");
         const title = document.getElementById("modalTitle");
@@ -4225,10 +5667,13 @@
         const morphSelect = document.getElementById("fieldMorphSelect");
         const morphCustom = document.getElementById("fieldMorphCustom");
         const hetGeneCustom = document.getElementById("hetGeneCustom");
+        const adoptGroup = document.getElementById("adoptPriceGroup");
 
         form.reset();
         morphCustom.style.display = "none";
         hetGeneCustom.style.display = "none";
+        adoptGroup.style.display = "none";
+        setModalPhotoPreview("");
 
         const excludeId = glider ? glider.id : "";
         populateParentDropdowns(excludeId);
@@ -4238,6 +5683,13 @@
           document.getElementById("fieldId").value = glider.id;
           document.getElementById("fieldName").value = glider.name || "";
           document.getElementById("fieldSex").value = glider.sex || "Belum Diketahui";
+          document.getElementById("fieldCage").value = glider.cage || "";
+          document.getElementById("fieldPublicStatus").value = glider.publicStatus || "private";
+          document.getElementById("fieldAdoptFee").value = glider.adoptFee || "";
+          if (glider.publicStatus === "available" || glider.publicStatus === "booked") {
+            adoptGroup.style.display = "flex";
+          }
+          setModalPhotoPreview(glider.photoData || "");
 
           const mVal = glider.morph || "Classic Grey";
           if (STANDARD_MORPHS.includes(mVal)) {
@@ -4280,6 +5732,11 @@
         const id = document.getElementById("fieldId").value.trim();
         const name = document.getElementById("fieldName").value.trim();
         const sex = document.getElementById("fieldSex").value;
+        const cage = document.getElementById("fieldCage").value.trim();
+        const publicStatus = document.getElementById("fieldPublicStatus").value;
+        const adoptFee = document.getElementById("fieldAdoptFee").value.trim();
+        const photoData = document.getElementById("fieldPhotoData").value;
+
         const morphSel = document.getElementById("fieldMorphSelect").value;
         const morphCustom = document.getElementById("fieldMorphCustom").value.trim();
         const morph = morphSel === "CUSTOM" ? morphCustom : morphSel;
@@ -4316,12 +5773,23 @@
         if (id) {
           const idx = state.gliders.findIndex(g => g.id === id);
           if (idx !== -1) {
-            state.gliders[idx] = { id, name, sex, morph, het, dob, adoptionDate, dod, sireId, damId, notes };
+            const prev = state.gliders[idx];
+            state.gliders[idx] = {
+              ...prev,
+              id, name, sex, morph, het, dob, adoptionDate, dod, sireId, damId,
+              cage, photoData, publicStatus, adoptFee, notes
+            };
             showToast(`Data ${name} diperbarui.`);
           }
         } else {
           const newId = "sg-" + Date.now();
-          state.gliders.push({ id: newId, name, sex, morph, het, dob, adoptionDate, dod, sireId, damId, notes });
+          state.gliders.push({
+            id: newId, name, sex, morph, het, dob, adoptionDate, dod, sireId, damId,
+            cage, photoData, publicStatus, adoptFee,
+            weights: [],
+            medicalLogs: [],
+            notes
+          });
           showToast(`${name} berhasil ditambahkan.`);
         }
 
@@ -4359,17 +5827,19 @@
       function exportJSON() {
         try {
           const payload = {
-            app: "GliderTree Pedigree v6",
+            app: "GliderTree Pedigree v7",
             exportedAt: new Date().toISOString(),
+            profile: state.profile,
             total: state.gliders.length,
-            gliders: state.gliders
+            gliders: state.gliders,
+            breedingLogs: state.breedingLogs
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           const dateTag = new Date().toISOString().slice(0, 10);
           a.href = url;
-          a.download = `silsilah-sugar-glider-${dateTag}.json`;
+          a.download = `glidertree-backup-${dateTag}.json`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -4390,19 +5860,13 @@
             if (!Array.isArray(list)) {
               throw new Error("Format JSON tidak valid.");
             }
-            state.gliders = list.map((item, idx) => ({
-              id: item.id || `sg-imp-${Date.now()}-${idx}`,
-              name: String(item.name || "Tanpa Nama"),
-              sex: ["Jantan", "Betina", "Belum Diketahui"].includes(item.sex) ? item.sex : "Belum Diketahui",
-              morph: String(item.morph || "Classic Grey"),
-              het: String(item.het || "-"),
-              dob: item.dob || "",
-              adoptionDate: item.adoptionDate || "",
-              dod: item.dod || "",
-              sireId: item.sireId || "",
-              damId: item.damId || "",
-              notes: item.notes || ""
-            }));
+            state.gliders = list.map((item, idx) => normalizeGliderRecord(item, idx));
+            if (Array.isArray(parsed.breedingLogs)) {
+              state.breedingLogs = parsed.breedingLogs;
+            }
+            if (parsed.profile && typeof parsed.profile === "object") {
+              state.profile = { ...state.profile, ...parsed.profile };
+            }
             state.selectedGlobalId = "";
             state.simulatedMateId = "";
             saveState();
@@ -4417,7 +5881,9 @@
 
       document.addEventListener("DOMContentLoaded", async function () {
         const authErrorBox = document.getElementById("authErrorBox");
+        const authSuccessBox = document.getElementById("authSuccessBox");
         const btnAuthSubmit = document.getElementById("btnAuthSubmit");
+        const btnRegSubmit = document.getElementById("btnRegSubmit");
 
         if (typeof window.supabase === "undefined") {
           authErrorBox.textContent = "Gagal memuat library Supabase. Pastikan perangkat terhubung ke internet lalu muat ulang halaman.";
@@ -4427,25 +5893,53 @@
 
         sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        try {
-          const { data: { session } } = await sbClient.auth.getSession();
-          if (session && session.user) {
-            unlockAppUI(session.user);
-            await loadStateFromCloud();
-            renderAll();
-          }
-        } catch (err) {
-          console.error("Session check error:", err);
-        }
+        // Toggle Login vs Register Breeder Baru
+        document.getElementById("btnModeLogin").addEventListener("click", function () {
+          this.classList.add("active");
+          document.getElementById("btnModeRegister").classList.remove("active");
+          document.getElementById("authLoginForm").style.display = "block";
+          document.getElementById("authRegisterForm").style.display = "none";
+          authErrorBox.classList.remove("show");
+          authSuccessBox.classList.remove("show");
+        });
 
+        document.getElementById("btnModeRegister").addEventListener("click", function () {
+          this.classList.add("active");
+          document.getElementById("btnModeLogin").classList.remove("active");
+          document.getElementById("authLoginForm").style.display = "none";
+          document.getElementById("authRegisterForm").style.display = "block";
+          authErrorBox.classList.remove("show");
+          authSuccessBox.classList.remove("show");
+        });
+
+        // Mode Tamu: Buka Katalog Publik Tanpa Login
+        document.getElementById("btnOpenPublicGuest").addEventListener("click", async function () {
+          state.isGuestCatalogMode = true;
+          document.getElementById("authGate").classList.add("hidden");
+          document.getElementById("appHeader").classList.remove("app-locked");
+          document.getElementById("appMain").classList.remove("app-locked");
+          document.getElementById("btnAddGlider").classList.add("app-locked");
+          document.getElementById("mainTabs").style.display = "none";
+          document.getElementById("statsContainer").style.display = "none";
+          document.getElementById("headerKennelBadge").textContent = "Katalog Publik";
+          document.getElementById("activeUserLabel").textContent = "Tamu";
+          setSyncStatus("synced", "Mode Katalog Publik");
+          switchTab("catalog");
+          await fetchPublicCatalog();
+          renderPublicCatalog();
+        });
+
+        // Handler Submit Login
         document.getElementById("authLoginForm").addEventListener("submit", async function (e) {
           e.preventDefault();
           authErrorBox.classList.remove("show");
+          authSuccessBox.classList.remove("show");
+
           const rawUser = document.getElementById("authUsername").value;
           const password = document.getElementById("authPassword").value;
-          const email = resolveLoginEmail(rawUser);
+          const resolvedEmail = resolveLoginEmail(rawUser);
 
-          if (!email || !password) {
+          if (!resolvedEmail || !password) {
             authErrorBox.textContent = "Username/Email dan Password wajib diisi.";
             authErrorBox.classList.add("show");
             return;
@@ -4456,29 +5950,25 @@
 
           try {
             const { data, error } = await sbClient.auth.signInWithPassword({
-              email: email,
+              email: resolvedEmail,
               password: password
             });
 
             if (error) {
-              throw error;
+              throw new Error(error.message === "Invalid login credentials"
+                ? "Username atau password salah. Silakan coba lagi."
+                : error.message);
             }
 
             if (data && data.user) {
               unlockAppUI(data.user);
               await loadStateFromCloud();
+              switchTab("cards");
               renderAll();
               showToast(`Selamat datang kembali, ${extractDisplayUsername(data.user.email)}!`);
             }
           } catch (err) {
-            const msg = (err && err.message) ? err.message : "Login gagal.";
-            if (msg.toLowerCase().includes("invalid login credentials")) {
-              authErrorBox.textContent = "Username atau Password salah. Pastikan akun sudah dibuat di Supabase Authentication.";
-            } else if (msg.toLowerCase().includes("email not confirmed")) {
-              authErrorBox.textContent = "Akun belum dikonfirmasi. Aktifkan 'Auto Confirm User' di menu Users Supabase.";
-            } else {
-              authErrorBox.textContent = "Gagal masuk: " + msg;
-            }
+            authErrorBox.textContent = err.message || "Gagal login ke akun.";
             authErrorBox.classList.add("show");
           } finally {
             btnAuthSubmit.disabled = false;
@@ -4486,31 +5976,103 @@
           }
         });
 
-        document.getElementById("btnLogout").addEventListener("click", async function () {
-          if (!confirm("Keluar dari akun sekarang?")) return;
+        // Handler Register Breeder Baru (Fase 3)
+        document.getElementById("authRegisterForm").addEventListener("submit", async function (e) {
+          e.preventDefault();
+          authErrorBox.classList.remove("show");
+          authSuccessBox.classList.remove("show");
+
+          const kennelName = document.getElementById("regKennelName").value.trim();
+          const email = document.getElementById("regEmail").value.trim();
+          const whatsapp = document.getElementById("regWhatsapp").value.trim().replace(/[^0-9]/g, "");
+          const password = document.getElementById("regPassword").value;
+
+          if (!kennelName || !email || password.length < 6) {
+            authErrorBox.textContent = "Lengkapi Nama Kennel, Email, dan Password (min. 6 karakter).";
+            authErrorBox.classList.add("show");
+            return;
+          }
+
+          btnRegSubmit.disabled = true;
+          btnRegSubmit.textContent = "Mendaftarkan akun...";
+
           try {
-            if (sbClient) await sbClient.auth.signOut();
+            const { data, error } = await sbClient.auth.signUp({
+              email,
+              password,
+              options: {
+                data: {
+                  kennel_name: kennelName,
+                  whatsapp: whatsapp
+                }
+              }
+            });
+
+            if (error) throw error;
+
+            if (data && data.session && data.user) {
+              unlockAppUI(data.user);
+              state.profile = { kennelName, city: "", whatsapp };
+              state.gliders = [];
+              state.breedingLogs = [];
+              await pushStateToCloud();
+              switchTab("cards");
+              renderAll();
+              showToast(`Akun breeder ${kennelName} berhasil dibuat!`);
+            } else {
+              authSuccessBox.textContent = "Pendaftaran berhasil! Silakan cek inbox email Anda untuk verifikasi lalu masuk melalui tab Masuk Akun.";
+              authSuccessBox.classList.add("show");
+              document.getElementById("btnModeLogin").click();
+            }
           } catch (err) {
-            console.error("Sign out error:", err);
+            authErrorBox.textContent = err.message || "Gagal mendaftarkan akun baru.";
+            authErrorBox.classList.add("show");
+          } finally {
+            btnRegSubmit.disabled = false;
+            btnRegSubmit.textContent = "Buat Akun Breeder";
+          }
+        });
+
+        // Cek sesi aktif saat halaman dibuka
+        try {
+          const { data: sessionData } = await sbClient.auth.getSession();
+          if (sessionData && sessionData.session && sessionData.session.user) {
+            unlockAppUI(sessionData.session.user);
+            await loadStateFromCloud();
+            renderAll();
+          } else {
+            lockAppUI();
+          }
+        } catch (err) {
+          console.error("Session check error:", err);
+          lockAppUI();
+        }
+
+        // Logout button
+        document.getElementById("btnLogout").addEventListener("click", async function () {
+          if (sbClient && currentUser) {
+            await sbClient.auth.signOut();
           }
           lockAppUI();
-          showToast("Berhasil keluar.");
+          showToast("Anda telah keluar dari sesi.");
         });
 
+        // Tab switching
         document.getElementById("mainTabs").addEventListener("click", function (e) {
           const btn = e.target.closest(".tab-btn");
-          if (btn && btn.dataset.tab) {
-            switchTab(btn.dataset.tab);
-          }
+          if (!btn) return;
+          switchTab(btn.dataset.tab);
         });
 
-        let searchTimer = null;
+        // Search & filters
         document.getElementById("searchInput").addEventListener("input", function (e) {
-          clearTimeout(searchTimer);
-          searchTimer = setTimeout(() => {
-            state.searchQuery = e.target.value;
-            renderCards();
-          }, 200);
+          state.searchQuery = e.target.value;
+          renderCards();
+        });
+
+        document.getElementById("filterCage").addEventListener("change", function (e) {
+          state.filterCage = e.target.value;
+          renderCards();
         });
 
         document.getElementById("filterSex").addEventListener("change", function (e) {
@@ -4523,6 +6085,7 @@
           renderCards();
         });
 
+        // Global Pedigree Controls
         document.getElementById("plannerSelect").addEventListener("change", function (e) {
           state.selectedGlobalId = e.target.value;
           state.simulatedMateId = "";
@@ -4540,23 +6103,15 @@
           renderGlobalPedigree();
         });
 
-        window.addEventListener("resize", function () {
-          if (state.activeTab === "tree") {
-            drawGlobalConnectors();
-          }
-        });
-
-        // Sandbox Event Listeners
-
+        // Sandbox Free Breeding Controls
         document.getElementById("sbMorphA").addEventListener("change", function (e) {
           state.sandbox.morphA = e.target.value;
-          const cus = document.getElementById("sbMorphCustomA");
+          const cusA = document.getElementById("sbMorphCustomA");
           if (e.target.value === "CUSTOM") {
-            cus.style.display = "block";
-            cus.focus();
+            cusA.style.display = "block";
+            cusA.focus();
           } else {
-            cus.style.display = "none";
-            cus.value = "";
+            cusA.style.display = "none";
             state.sandbox.customMorphA = "";
           }
           renderSandboxResults();
@@ -4569,13 +6124,12 @@
 
         document.getElementById("sbMorphB").addEventListener("change", function (e) {
           state.sandbox.morphB = e.target.value;
-          const cus = document.getElementById("sbMorphCustomB");
+          const cusB = document.getElementById("sbMorphCustomB");
           if (e.target.value === "CUSTOM") {
-            cus.style.display = "block";
-            cus.focus();
+            cusB.style.display = "block";
+            cusB.focus();
           } else {
-            cus.style.display = "none";
-            cus.value = "";
+            cusB.style.display = "none";
             state.sandbox.customMorphB = "";
           }
           renderSandboxResults();
@@ -4587,24 +6141,22 @@
         });
 
         document.getElementById("sbHetGeneA").addEventListener("change", function (e) {
-          const cus = document.getElementById("sbHetCustomA");
+          const customInput = document.getElementById("sbHetCustomA");
           if (e.target.value === "CUSTOM") {
-            cus.style.display = "block";
-            cus.focus();
+            customInput.style.display = "block";
+            customInput.focus();
           } else {
-            cus.style.display = "none";
-            cus.value = "";
+            customInput.style.display = "none";
           }
         });
 
         document.getElementById("sbHetGeneB").addEventListener("change", function (e) {
-          const cus = document.getElementById("sbHetCustomB");
+          const customInput = document.getElementById("sbHetCustomB");
           if (e.target.value === "CUSTOM") {
-            cus.style.display = "block";
-            cus.focus();
+            customInput.style.display = "block";
+            customInput.focus();
           } else {
-            cus.style.display = "none";
-            cus.value = "";
+            customInput.style.display = "none";
           }
         });
 
@@ -4614,7 +6166,7 @@
         document.getElementById("btnSbSwap").addEventListener("click", function () {
           const sb = state.sandbox;
           const tmpM = sb.morphA;
-          const tmpCM = sb.customMorphA;
+          const tmpC = sb.customMorphA;
           const tmpH = sb.hetsA.slice();
 
           sb.morphA = sb.morphB;
@@ -4622,90 +6174,64 @@
           sb.hetsA = sb.hetsB.slice();
 
           sb.morphB = tmpM;
-          sb.customMorphB = tmpCM;
+          sb.customMorphB = tmpC;
           sb.hetsB = tmpH;
+
           syncSandboxControlsFromState();
+          showToast("Posisi Induk 1 & Induk 2 ditukar.");
         });
 
         document.getElementById("btnSandboxReset").addEventListener("click", function () {
-          state.sandbox.morphA = "";
-          state.sandbox.customMorphA = "";
-          state.sandbox.hetsA = [];
-          state.sandbox.morphB = "";
-          state.sandbox.customMorphB = "";
-          state.sandbox.hetsB = [];
-          document.getElementById("sbHetGeneA").value = "";
-          document.getElementById("sbHetCustomA").value = "";
-          document.getElementById("sbHetCustomA").style.display = "none";
-          document.getElementById("sbHetGeneB").value = "";
-          document.getElementById("sbHetCustomB").value = "";
-          document.getElementById("sbHetCustomB").style.display = "none";
+          state.sandbox = {
+            morphA: "",
+            customMorphA: "",
+            hetsA: [],
+            morphB: "",
+            customMorphB: "",
+            hetsB: []
+          };
           syncSandboxControlsFromState();
-          showToast("Form simulasi dikosongkan.");
+          showToast("Form simulasi bebas dikosongkan.");
         });
 
-        // Delegated Clicks inside main.container
-        document.querySelector("main.container").addEventListener("click", function (e) {
-          const presetBtn = e.target.closest("[data-preset]");
-          if (presetBtn) {
-            applySandboxPreset(presetBtn.dataset.preset);
-            return;
-          }
+        // Header & Modal Buttons
+        document.getElementById("btnAddGlider").addEventListener("click", () => openModal(null));
+        document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+        document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+        document.getElementById("gliderForm").addEventListener("submit", handleFormSubmit);
 
-          const sbRemoveHetBtn = e.target.closest("[data-sb-remove-het]");
-          if (sbRemoveHetBtn) {
-            const [side, idxStr] = sbRemoveHetBtn.dataset.sbRemoveHet.split(":");
-            const idx = parseInt(idxStr, 10);
-            if (!isNaN(idx)) {
-              if (side === "A") {
-                state.sandbox.hetsA.splice(idx, 1);
-                renderSandboxHetTags("A");
-              } else {
-                state.sandbox.hetsB.splice(idx, 1);
-                renderSandboxHetTags("B");
-              }
-              renderSandboxResults();
-            }
-            return;
+        // Foto Upload & Compress Handler (Fase 2)
+        document.getElementById("fieldPhotoInput").addEventListener("change", async function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFileToDataURL(file, 420, 0.78);
+            setModalPhotoPreview(compressed);
+            showToast("Foto berhasil dikompres & dipasang.");
+          } catch (err) {
+            showToast("Gagal memproses gambar.");
           }
+        });
 
-          const target = e.target.closest("[data-action]");
-          if (!target) return;
-          const action = target.dataset.action;
-          const id = target.dataset.id;
+        document.getElementById("btnClearPhoto").addEventListener("click", function () {
+          document.getElementById("fieldPhotoInput").value = "";
+          setModalPhotoPreview("");
+        });
 
-          if (action === "edit") {
-            const g = getGliderById(id);
-            if (g) openModal(g);
-          } else if (action === "delete") {
-            deleteGlider(id);
-          } else if (action === "focus-global") {
-            state.selectedGlobalId = id;
-            state.simulatedMateId = "";
-            switchTab("tree");
-            renderGlobalPedigree();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          } else if (action === "toggle-global-node") {
-            state.selectedGlobalId = state.selectedGlobalId === id ? "" : id;
-            state.simulatedMateId = "";
-            renderGlobalPedigree();
-          } else if (action === "simulate-mate") {
-            state.simulatedMateId = id;
-            const selected = getGliderById(state.selectedGlobalId);
-            renderBreedingAdvisor(selected);
-            const simEl = document.querySelector(".simulator-box");
-            if (simEl) simEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }
+        document.getElementById("fieldPublicStatus").addEventListener("change", function (e) {
+          const adoptGroup = document.getElementById("adoptPriceGroup");
+          adoptGroup.style.display = (e.target.value === "available" || e.target.value === "booked") ? "flex" : "none";
         });
 
         document.getElementById("fieldMorphSelect").addEventListener("change", function (e) {
           const customInput = document.getElementById("fieldMorphCustom");
           if (e.target.value === "CUSTOM") {
             customInput.style.display = "block";
+            customInput.required = true;
             customInput.focus();
           } else {
             customInput.style.display = "none";
-            customInput.value = "";
+            customInput.required = false;
           }
         });
 
@@ -4716,44 +6242,346 @@
             customInput.focus();
           } else {
             customInput.style.display = "none";
-            customInput.value = "";
           }
         });
 
         document.getElementById("btnAddHet").addEventListener("click", addHetTagFromPicker);
+        document.getElementById("fieldSire").addEventListener("change", updateInbreedingNotice);
+        document.getElementById("fieldDam").addEventListener("change", updateInbreedingNotice);
 
-        document.getElementById("hetSelectedTags").addEventListener("click", function (e) {
-          const removeBtn = e.target.closest("[data-remove-het]");
-          if (!removeBtn) return;
-          const idx = parseInt(removeBtn.dataset.removeHet, 10);
-          if (!isNaN(idx)) {
-            state.modalHets.splice(idx, 1);
-            renderModalHetTags();
+        // Fase 1: Breeding Modal & Ops Tab Buttons
+        document.getElementById("btnQuickAssignCage").addEventListener("click", () => switchTab("cards"));
+        document.getElementById("btnOpenBreedingModal").addEventListener("click", function () {
+          const males = state.gliders.filter(g => !g.dod && g.sex === "Jantan");
+          const females = state.gliders.filter(g => !g.dod && g.sex === "Betina");
+          if (males.length === 0 || females.length === 0) {
+            showToast("Pastikan ada minimal 1 Jantan dan 1 Betina aktif.");
+            return;
+          }
+          document.getElementById("brSire").innerHTML = males.map(m => `<option value="${escapeHTML(m.id)}">♂ ${escapeHTML(m.name)} (${escapeHTML(m.morph)})</option>`).join("");
+          document.getElementById("brDam").innerHTML = females.map(f => `<option value="${escapeHTML(f.id)}">♀ ${escapeHTML(f.name)} (${escapeHTML(f.morph)})</option>`).join("");
+          document.getElementById("brDate").value = new Date().toISOString().slice(0, 10);
+          document.getElementById("brNotes").value = "";
+          document.getElementById("breedingModal").classList.add("open");
+        });
+
+        document.getElementById("btnCloseBreedingModal").addEventListener("click", () => document.getElementById("breedingModal").classList.remove("open"));
+        document.getElementById("btnCancelBreedingModal").addEventListener("click", () => document.getElementById("breedingModal").classList.remove("open"));
+
+        document.getElementById("breedingForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const sireId = document.getElementById("brSire").value;
+          const damId = document.getElementById("brDam").value;
+          const eventType = document.getElementById("brEventType").value;
+          const eventDate = document.getElementById("brDate").value;
+          const notes = document.getElementById("brNotes").value.trim();
+
+          if (!sireId || !damId || !eventDate) return;
+
+          state.breedingLogs.push({
+            id: "br-" + Date.now(),
+            sireId,
+            damId,
+            eventType,
+            eventDate,
+            notes,
+            status: "active"
+          });
+
+          saveState();
+          document.getElementById("breedingModal").classList.remove("open");
+          renderAll();
+          showToast("Jadwal breeding & estimasi OOP berhasil disimpan!");
+        });
+
+        // Fase 1: Health Modal Forms
+        document.getElementById("btnCloseHealthModal").addEventListener("click", () => document.getElementById("healthModal").classList.remove("open"));
+
+        document.getElementById("weightForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const gid = document.getElementById("healthGliderId").value;
+          const g = getGliderById(gid);
+          if (!g) return;
+          const date = document.getElementById("wDate").value;
+          const grams = parseFloat(document.getElementById("wGrams").value);
+          const note = document.getElementById("wNote").value.trim();
+          if (!date || isNaN(grams)) return;
+
+          if (!Array.isArray(g.weights)) g.weights = [];
+          g.weights.push({ date, grams, note });
+          document.getElementById("wGrams").value = "";
+          document.getElementById("wNote").value = "";
+
+          saveState();
+          renderHealthModalContent(g);
+          renderCards();
+          renderTable();
+          showToast(`Berat ${grams} gr dicatat untuk ${g.name}.`);
+        });
+
+        document.getElementById("medicalForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const gid = document.getElementById("healthGliderId").value;
+          const g = getGliderById(gid);
+          if (!g) return;
+          const date = document.getElementById("mDate").value;
+          const title = document.getElementById("mTitle").value.trim();
+          const detail = document.getElementById("mDetail").value.trim();
+          if (!date || !title) return;
+
+          if (!Array.isArray(g.medicalLogs)) g.medicalLogs = [];
+          g.medicalLogs.push({ date, title, detail });
+          document.getElementById("mTitle").value = "";
+          document.getElementById("mDetail").value = "";
+
+          saveState();
+          renderHealthModalContent(g);
+          showToast(`Catatan medis dicatat untuk ${g.name}.`);
+        });
+
+        // Fase 2: Certificate Modal Print
+        document.getElementById("btnCloseCertModal").addEventListener("click", () => document.getElementById("certificateModal").classList.remove("open"));
+        document.getElementById("btnCloseCertFooter").addEventListener("click", () => document.getElementById("certificateModal").classList.remove("open"));
+        document.getElementById("btnPrintCertificate").addEventListener("click", function () {
+          document.body.classList.add("printing-certificate");
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove("printing-certificate");
+          }, 500);
+        });
+
+        // Fase 2 & 3: Profile Kennel Modal
+        document.getElementById("btnOpenProfileModal").addEventListener("click", function () {
+          if (!currentUser) return;
+          document.getElementById("profKennelName").value = state.profile.kennelName || "";
+          document.getElementById("profCity").value = state.profile.city || "";
+          document.getElementById("profWhatsapp").value = state.profile.whatsapp || "";
+          document.getElementById("profileModal").classList.add("open");
+        });
+        document.getElementById("btnCloseProfileModal").addEventListener("click", () => document.getElementById("profileModal").classList.remove("open"));
+        document.getElementById("btnCancelProfileModal").addEventListener("click", () => document.getElementById("profileModal").classList.remove("open"));
+
+        document.getElementById("profileForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          state.profile.kennelName = document.getElementById("profKennelName").value.trim() || "Tama Exotics";
+          state.profile.city = document.getElementById("profCity").value.trim();
+          state.profile.whatsapp = document.getElementById("profWhatsapp").value.trim().replace(/[^0-9]/g, "");
+          saveState();
+          document.getElementById("profileModal").classList.remove("open");
+          renderAll();
+          showToast("Profil Kennel berhasil diperbarui!");
+        });
+
+        // Fase 3: Transfer Pedigree Antar-Akun
+        document.getElementById("btnCloseTransferModal").addEventListener("click", () => document.getElementById("transferModal").classList.remove("open"));
+        document.getElementById("btnCancelTransferModal").addEventListener("click", () => document.getElementById("transferModal").classList.remove("open"));
+
+        document.getElementById("transferForm").addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const gid = document.getElementById("transferGliderId").value;
+          const targetEmail = document.getElementById("transferTargetEmail").value.trim().toLowerCase();
+          const g = getGliderById(gid);
+          if (!g || !targetEmail || !sbClient || !currentUser) return;
+
+          const btn = document.getElementById("btnSubmitTransfer");
+          btn.disabled = true;
+          btn.textContent = "Mengirim silsilah...";
+
+          try {
+            const sire = getGliderById(g.sireId);
+            const dam = getGliderById(g.damId);
+
+            // Paket silsilah 2 generasi yang akan diimpor otomatis saat penerima klaim / atau via RPC
+            const packageGliders = [];
+            if (sire) {
+              packageGliders.push({ ...sire, sireId: "", damId: "", cage: "", publicStatus: "private", notes: `[Induk dari ${state.profile.kennelName}] ${sire.notes || ""}`.trim() });
+            }
+            if (dam) {
+              packageGliders.push({ ...dam, sireId: "", damId: "", cage: "", publicStatus: "private", notes: `[Induk dari ${state.profile.kennelName}] ${dam.notes || ""}`.trim() });
+            }
+            packageGliders.push({
+              ...g,
+              cage: "",
+              publicStatus: "private",
+              notes: `[Pedigree asli dari ${state.profile.kennelName}] ${g.notes || ""}`.trim()
+            });
+
+            const { error } = await sbClient.rpc("transfer_glider_pedigree", {
+              p_recipient_email: targetEmail,
+              p_glider_bundle: packageGliders
+            });
+
+            if (error) throw error;
+
+            document.getElementById("transferModal").classList.remove("open");
+            showToast(`Silsilah ${g.name} berhasil dikirim ke akun ${targetEmail}!`);
+          } catch (err) {
+            alert("Gagal mengirim silsilah: " + (err.message || "Pastikan email adopter sudah terdaftar di GliderTree dan SQL v7 sudah dijalankan."));
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Kirim Silsilah Sekarang";
           }
         });
 
-        document.getElementById("btnAddGlider").addEventListener("click", () => openModal(null));
-        document.getElementById("btnCloseModal").addEventListener("click", closeModal);
-        document.getElementById("btnCancelModal").addEventListener("click", closeModal);
-        document.getElementById("gliderModal").addEventListener("click", function (e) {
-          if (e.target === this) closeModal();
+        // Fase 3: Public Catalog Buttons
+        document.getElementById("btnRefreshCatalog").addEventListener("click", async function () {
+          await fetchPublicCatalog();
+          renderPublicCatalog();
+          showToast("Katalog publik diperbarui.");
         });
 
-        document.getElementById("fieldSire").addEventListener("change", updateInbreedingNotice);
-        document.getElementById("fieldDam").addEventListener("change", updateInbreedingNotice);
-        document.getElementById("gliderForm").addEventListener("submit", handleFormSubmit);
+        document.getElementById("btnCopyCatalogLink").addEventListener("click", function () {
+          const shareUrl = window.location.origin + window.location.pathname + "?catalog=1";
+          navigator.clipboard.writeText(shareUrl).then(() => {
+            showToast("Link Katalog Publik disalin ke clipboard!");
+          }).catch(() => {
+            showToast("Salin URL di browser Anda untuk membagikan katalog.");
+          });
+        });
 
+        // Export / Import
         document.getElementById("btnExportJson").addEventListener("click", exportJSON);
         document.getElementById("btnImportTrigger").addEventListener("click", () => {
           document.getElementById("importFileInput").click();
         });
         document.getElementById("importFileInput").addEventListener("change", function (e) {
-          if (e.target.files && e.target.files[0]) {
-            importJSON(e.target.files[0]);
-            e.target.value = "";
+          importJSON(e.target.files[0]);
+          e.target.value = "";
+        });
+
+        window.addEventListener("resize", () => {
+          if (state.activeTab === "tree") {
+            drawGlobalConnectors();
           }
         });
-        document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+        // Delegated Click Events
+        document.body.addEventListener("click", function (e) {
+          const removeHetBtn = e.target.closest("[data-remove-het]");
+          if (removeHetBtn) {
+            const idx = parseInt(removeHetBtn.dataset.removeHet, 10);
+            if (!isNaN(idx)) {
+              state.modalHets.splice(idx, 1);
+              renderModalHetTags();
+            }
+            return;
+          }
+
+          const sbRemoveHetBtn = e.target.closest("[data-sb-remove-het]");
+          if (sbRemoveHetBtn) {
+            const [side, idxStr] = sbRemoveHetBtn.dataset.sbRemoveHet.split(":");
+            const idx = parseInt(idxStr, 10);
+            if (!isNaN(idx)) {
+              if (side === "A") state.sandbox.hetsA.splice(idx, 1);
+              else state.sandbox.hetsB.splice(idx, 1);
+              renderSandboxHetTags(side);
+              renderSandboxResults();
+            }
+            return;
+          }
+
+          const delWeightBtn = e.target.closest("[data-del-weight]");
+          if (delWeightBtn) {
+            const gid = document.getElementById("healthGliderId").value;
+            const g = getGliderById(gid);
+            const idx = parseInt(delWeightBtn.dataset.delWeight, 10);
+            if (g && Array.isArray(g.weights)) {
+              const sortedDesc = [...g.weights].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+              const targetItem = sortedDesc[idx];
+              const origIdx = g.weights.indexOf(targetItem);
+              if (origIdx !== -1) g.weights.splice(origIdx, 1);
+              saveState();
+              renderHealthModalContent(g);
+              renderCards();
+              renderTable();
+            }
+            return;
+          }
+
+          const delMedBtn = e.target.closest("[data-del-med]");
+          if (delMedBtn) {
+            const gid = document.getElementById("healthGliderId").value;
+            const g = getGliderById(gid);
+            const idx = parseInt(delMedBtn.dataset.delMed, 10);
+            if (g && Array.isArray(g.medicalLogs)) {
+              const sortedDesc = [...g.medicalLogs].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+              const targetItem = sortedDesc[idx];
+              const origIdx = g.medicalLogs.indexOf(targetItem);
+              if (origIdx !== -1) g.medicalLogs.splice(origIdx, 1);
+              saveState();
+              renderHealthModalContent(g);
+            }
+            return;
+          }
+
+          const presetBtn = e.target.closest("[data-preset]");
+          if (presetBtn) {
+            applySandboxPreset(presetBtn.dataset.preset);
+            return;
+          }
+
+          const actionEl = e.target.closest("[data-action]");
+          if (!actionEl) return;
+
+          const action = actionEl.dataset.action;
+          const id = actionEl.dataset.id;
+
+          if (action === "edit") {
+            const g = getGliderById(id);
+            if (g) openModal(g);
+          } else if (action === "delete") {
+            deleteGlider(id);
+          } else if (action === "open-health") {
+            openHealthModal(id);
+          } else if (action === "open-certificate") {
+            openCertificateModal(id);
+          } else if (action === "open-transfer") {
+            const g = getGliderById(id);
+            if (g) {
+              document.getElementById("transferGliderId").value = g.id;
+              document.getElementById("transferTargetEmail").value = "";
+              document.getElementById("transferDescText").innerHTML = `Anda akan mengirimkan sertifikat data &amp; silsilah <strong>${escapeHTML(g.name)} (${escapeHTML(g.morph)})</strong> beserta data induknya ke akun GliderTree adopter.`;
+              document.getElementById("transferModal").classList.add("open");
+            }
+          } else if (action === "complete-breeding") {
+            const log = state.breedingLogs.find(b => b.id === id);
+            if (log) {
+              log.status = "completed";
+              saveState();
+              renderAll();
+              showToast("Status breeding ditandai selesai / sudah OOP.");
+            }
+          } else if (action === "delete-breeding") {
+            if (confirm("Hapus catatan jadwal breeding ini?")) {
+              state.breedingLogs = state.breedingLogs.filter(b => b.id !== id);
+              saveState();
+              renderAll();
+              showToast("Catatan breeding dihapus.");
+            }
+          } else if (action === "focus-global") {
+            state.selectedGlobalId = id;
+            state.simulatedMateId = "";
+            switchTab("tree");
+            renderGlobalPedigree();
+          } else if (action === "toggle-global-node") {
+            state.selectedGlobalId = (state.selectedGlobalId === id) ? "" : id;
+            state.simulatedMateId = "";
+            renderGlobalPedigree();
+          } else if (action === "simulate-mate") {
+            state.simulatedMateId = id;
+            renderBreedingAdvisor(getGliderById(state.selectedGlobalId));
+            const simEl = document.querySelector(".simulator-box");
+            if (simEl) {
+              simEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        });
+
+        // Cek query parameter ?catalog=1 untuk langsung membuka katalog publik
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("catalog") === "1" && !currentUser) {
+          document.getElementById("btnOpenPublicGuest").click();
+        }
       });
     })();
   </script>
