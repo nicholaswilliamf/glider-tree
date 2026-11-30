@@ -3442,8 +3442,44 @@
         document.getElementById("mainTabs").style.display = "grid";
         document.getElementById("statsContainer").style.display = "flex";
 
+        document.getElementById("headerKennelBadge").style.display = "inline-block";
+        document.getElementById("cloudSyncBadge").style.display = "inline-flex";
+        document.getElementById("btnToggleGuide").style.display = "inline-flex";
+        document.getElementById("btnOpenProfileModal").style.display = "flex";
+        document.getElementById("btnExportJson").style.display = "flex";
+        document.getElementById("btnImportTrigger").style.display = "flex";
+        const divEl = document.querySelector("#accountDropdown .dropdown-divider");
+        if (divEl) divEl.style.display = "block";
+
         const uname = extractDisplayUsername(user.email);
         document.getElementById("activeUserLabel").textContent = uname;
+      }
+
+      async function enterGuestCatalogMode() {
+        state.isGuestCatalogMode = true;
+        document.getElementById("authGate").classList.add("hidden");
+        document.getElementById("appHeader").classList.remove("app-locked");
+        document.getElementById("appMain").classList.remove("app-locked");
+        document.getElementById("btnAddGlider").classList.add("app-locked");
+        document.getElementById("mainTabs").style.display = "none";
+        document.getElementById("statsContainer").style.display = "none";
+        document.getElementById("onboardingCard").style.display = "none";
+        document.getElementById("reminderPanel").style.display = "none";
+
+        document.getElementById("headerKennelBadge").style.display = "none";
+        document.getElementById("cloudSyncBadge").style.display = "none";
+        document.getElementById("btnToggleGuide").style.display = "none";
+        document.getElementById("btnOpenProfileModal").style.display = "none";
+        document.getElementById("btnExportJson").style.display = "none";
+        document.getElementById("btnImportTrigger").style.display = "none";
+        const divEl = document.querySelector("#accountDropdown .dropdown-divider");
+        if (divEl) divEl.style.display = "none";
+
+        document.getElementById("activeUserLabel").textContent = "Tamu Publik";
+        document.getElementById("btnLogout").textContent = "🔑 Login Breeder";
+        await fetchPublicCatalog();
+        switchTab("catalog");
+        renderPublicCatalog();
       }
 
       function lockAppUI() {
@@ -5674,6 +5710,18 @@
         document.querySelectorAll(".tab-panel").forEach(panel => {
           panel.classList.toggle("active", panel.id === `tab-${tabName}`);
         });
+
+        const isCatalog = (tabName === "catalog") || state.isGuestCatalogMode;
+        document.getElementById("btnOpenProfileModal").style.display = isCatalog ? "none" : "flex";
+        document.getElementById("btnExportJson").style.display = isCatalog ? "none" : "flex";
+        document.getElementById("btnImportTrigger").style.display = isCatalog ? "none" : "flex";
+        const divEl = document.querySelector("#accountDropdown .dropdown-divider");
+        if (divEl) divEl.style.display = isCatalog ? "none" : "block";
+
+        if (state.isGuestCatalogMode) {
+          document.getElementById("headerKennelBadge").style.display = "none";
+        }
+
         if (tabName === "tree" && state.genViewMode === "pedigree") {
           requestAnimationFrame(drawGlobalConnectors);
         }
@@ -6111,19 +6159,7 @@
         });
 
         document.getElementById("btnOpenPublicGuest").addEventListener("click", async () => {
-          state.isGuestCatalogMode = true;
-          document.getElementById("authGate").classList.add("hidden");
-          document.getElementById("appHeader").classList.remove("app-locked");
-          document.getElementById("appMain").classList.remove("app-locked");
-          document.getElementById("btnAddGlider").classList.add("app-locked");
-          document.getElementById("mainTabs").style.display = "none";
-          document.getElementById("statsContainer").style.display = "none";
-          document.getElementById("onboardingCard").style.display = "none";
-          document.getElementById("activeUserLabel").textContent = "Tamu Publik";
-          document.getElementById("btnLogout").textContent = "🔑 Login Breeder";
-          await fetchPublicCatalog();
-          switchTab("catalog");
-          renderPublicCatalog();
+          await enterGuestCatalogMode();
         });
 
         document.getElementById("authLoginForm").addEventListener("submit", async (e) => {
@@ -6222,6 +6258,9 @@
 
         document.getElementById("btnLogout").addEventListener("click", async () => {
           if (state.isGuestCatalogMode) {
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
             lockAppUI();
             return;
           }
@@ -6439,9 +6478,15 @@
           showToast("Katalog publik diperbarui.");
         });
         document.getElementById("btnCopyCatalogLink").addEventListener("click", () => {
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(window.location.href);
-            showToast("Link halaman GliderTree berhasil disalin!");
+          const catalogUrl = `${window.location.origin}${window.location.pathname}?page=katalog`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(catalogUrl).then(() => {
+              showToast("Link Katalog Publik (?page=katalog) berhasil disalin!");
+            }).catch(() => {
+              prompt("Salin link katalog berikut:", catalogUrl);
+            });
+          } else {
+            prompt("Salin link katalog berikut:", catalogUrl);
           }
         });
 
@@ -6684,8 +6729,17 @@
         registerPwaManifest();
         initEventListeners();
 
+        const urlParams = new URLSearchParams(window.location.search);
+        const pageParam = (urlParams.get("page") || urlParams.get("mode") || "").toLowerCase();
+        const isCatalogLink = pageParam === "katalog" || pageParam === "catalog" || window.location.hash.toLowerCase() === "#katalog";
+
         if (window.supabase && typeof window.supabase.createClient === "function") {
           sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+          if (isCatalogLink) {
+            await enterGuestCatalogMode();
+            return;
+          }
 
           const { data } = await sbClient.auth.getSession();
           if (data && data.session && data.session.user) {
