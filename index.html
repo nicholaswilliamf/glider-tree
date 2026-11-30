@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="theme-color" content="#3F4A32">
+  <meta name="theme-color" content="#3B4730">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="GliderTree">
@@ -14,22 +14,22 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-app: #F6F4EE;
+      --bg-app: #F8F6F1;
       --bg-card: #FFFFFF;
-      --bg-subtle: #EFECE4;
-      --bg-sand: #E6E0D3;
+      --bg-subtle: #EFECE3;
+      --bg-sand: #E6DFD2;
       --bg-tree: #ECE9E0;
-      --olive-dark: #3F4A32;
-      --olive-mid: #4F5D3F;
+      --olive-dark: #3B4730;
+      --olive-mid: #4F5E3F;
       --olive-soft: #E5E9DF;
       --olive-border: #C4CEB8;
       --text-main: #23271E;
       --text-muted: #666B5E;
-      --border: #E2DDD2;
+      --border: #E3DED3;
       --border-strong: #CEC7B8;
 
-      --primary: #3F4A32;
-      --primary-hover: #2E3724;
+      --primary: #3B4730;
+      --primary-hover: #2A3322;
       --primary-soft: #E8EDE2;
 
       --male: #2B6C7E;
@@ -92,11 +92,11 @@
     .header-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 13px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 18px;
     }
 
     .brand {
@@ -111,8 +111,8 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -136,25 +136,26 @@
 
     .brand-title h1 {
       font-family: var(--font-serif);
-      font-size: 1.32rem;
+      font-size: 1.4rem;
       font-weight: 700;
       color: #FFFFFF;
       letter-spacing: -0.01em;
     }
 
     .brand-sub-tag {
-      font-size: 0.65rem;
-      letter-spacing: 0.16em;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: #CBD3C0;
       font-weight: 700;
+      margin-top: 2px;
     }
 
     .kennel-pill {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.14);
       color: #F4F6F0;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font-size: 0.71rem;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 10px;
       border-radius: 999px;
@@ -162,7 +163,7 @@
 
     .header-search-wrap {
       flex: 1;
-      max-width: 420px;
+      max-width: 460px;
       position: relative;
       display: flex;
       align-items: center;
@@ -170,10 +171,10 @@
 
     .header-search-input {
       width: 100%;
-      background: #F7F5EF;
+      background: #F6F4EE;
       border: 1px solid transparent;
       border-radius: 999px;
-      padding: 8px 36px 8px 16px;
+      padding: 9px 38px 9px 18px;
       font-size: 0.83rem;
       color: var(--text-main);
       font-family: inherit;
@@ -191,9 +192,9 @@
 
     .header-search-icon {
       position: absolute;
-      right: 13px;
+      right: 14px;
       color: var(--olive-dark);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       pointer-events: none;
     }
 
@@ -204,35 +205,42 @@
       flex-shrink: 0;
     }
 
-    .header-icon-btn {
-      background: rgba(255, 255, 255, 0.1);
+    .header-util-btn {
+      background: transparent;
       color: #F5F6F1;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 2px;
       font-family: inherit;
       transition: background 0.15s ease;
     }
 
-    .header-icon-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
+    .header-util-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .header-util-icon {
+      font-size: 1rem;
+      line-height: 1;
     }
 
     .header-subnav {
-      background: #E9E5DA;
+      background: #EAE6DC;
       border-bottom: 1px solid var(--border-strong);
     }
 
     .header-subnav-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -248,7 +256,7 @@
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      width: 240px;
+      width: 245px;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
@@ -306,7 +314,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 15px;
+      padding: 8px 16px;
       border-radius: 999px;
       font-size: 0.83rem;
       font-weight: 700;
@@ -397,27 +405,22 @@
       font-size: 0.72rem;
     }
 
-    /* ================= MAIN CONTAINER ================= */
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    /* ================= HERO BANNER ================= */
-    .sg-hero-banner {
-      background: linear-gradient(120deg, #E3DFD3 0%, #EFECE3 55%, #DCE1D3 100%);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 26px 28px;
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: 1.35fr 0.85fr;
-      gap: 20px;
-      align-items: center;
-      box-shadow: var(--shadow-sm);
+    /* ================= FULL-BLEED EDITORIAL HERO BANNER ================= */
+    .sg-hero-fullbleed {
+      background: linear-gradient(108deg, #E2DEC9 0%, #ECE8D9 42%, #D7DDD0 100%);
+      border-bottom: 1px solid var(--border-strong);
       position: relative;
       overflow: hidden;
+    }
+
+    .sg-hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 22px 34px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
     }
 
     .hero-eyebrow {
@@ -433,16 +436,17 @@
       border: 1px solid var(--olive-border);
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .hero-headline {
       font-family: var(--font-serif);
-      font-size: 1.92rem;
+      font-size: 2.38rem;
       font-weight: 700;
-      line-height: 1.18;
+      line-height: 1.14;
       color: var(--text-main);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
     }
 
     .hero-headline em {
@@ -451,10 +455,11 @@
     }
 
     .hero-subcopy {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      max-width: 540px;
-      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: #4E5446;
+      max-width: 500px;
+      margin-bottom: 18px;
+      line-height: 1.55;
     }
 
     .hero-cta-row {
@@ -465,74 +470,77 @@
     }
 
     .hero-visual-card {
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       box-shadow: var(--shadow-md);
     }
 
     .hero-visual-top {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
     }
 
     .hero-glider-emblem {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
       background: var(--olive-dark);
       color: #F6F4EE;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 28px;
       flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
     }
 
     .hero-visual-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      font-size: 0.76rem;
+      font-size: 0.77rem;
     }
 
     .hero-mini-chip {
       background: var(--bg-app);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       color: var(--text-main);
       font-weight: 600;
     }
 
-    /* ================= 4-COLUMN TRUST / METRIC BAR ================= */
-    .compact-stats-bar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-sm);
+    /* ================= 4-COLUMN TRUST / METRIC STRIP (FLUSH BELOW HERO) ================= */
+    .trust-strip-fullbleed {
+      background: #F3F0E6;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trust-strip-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 22px;
     }
 
     .trust-metrics-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      gap: 16px;
     }
 
     .trust-metric-item {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding-right: 10px;
-      border-right: 1px solid var(--border);
+      gap: 12px;
+      padding-right: 12px;
+      border-right: 1px solid var(--border-strong);
     }
 
     .trust-metric-item:last-child {
@@ -541,101 +549,177 @@
     }
 
     .trust-icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: var(--olive-soft);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
       color: var(--olive-dark);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       font-weight: 800;
       flex-shrink: 0;
     }
 
     .trust-icon-box.male-tint {
-      background: var(--male-bg);
       color: var(--male);
     }
 
     .trust-icon-box.ip-tint {
-      background: var(--teal-bg);
       color: var(--teal);
     }
 
     .trust-title {
-      font-size: 0.83rem;
+      font-size: 0.85rem;
       color: var(--text-main);
       line-height: 1.25;
     }
 
     .trust-sub {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
     }
 
-    /* ================= CIRCULAR MORPH CATEGORY STRIP ================= */
+    /* ================= MAIN CONTAINER ================= */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 22px;
+    }
+
+    /* ================= CIRCULAR MORPH CATEGORY STRIP (PAWFECT STYLE) ================= */
     .morph-strip-section {
-      margin-bottom: 18px;
+      margin-bottom: 24px;
     }
 
     .morph-strip-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 12px;
+      gap: 14px;
     }
 
     .morph-circle-card {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 8px;
+      background: transparent;
+      border: none;
+      padding: 6px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 9px;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: transform 0.16s ease;
       font-family: inherit;
     }
 
     .morph-circle-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--olive-border);
-      box-shadow: var(--shadow-md);
-    }
-
-    .morph-circle-card.active {
-      border-color: var(--olive-dark);
-      background: var(--olive-soft);
+      transform: translateY(-3px);
     }
 
     .morph-swatch {
-      width: 54px;
-      height: 54px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 3px 10px rgba(35, 39, 30, 0.12);
+      background: #ECE8DD;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(35, 39, 30, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.85rem;
+      font-size: 0.92rem;
       font-weight: 800;
+      letter-spacing: 0.03em;
+      transition: all 0.16s ease;
     }
 
-    .swatch-all { background: radial-gradient(circle at 30% 30%, #6E7D5B, #3F4A32); color: #fff; }
+    .morph-circle-card.active .morph-swatch {
+      border-color: var(--olive-dark);
+      box-shadow: 0 0 0 3px var(--olive-soft), 0 6px 16px rgba(59, 71, 48, 0.18);
+      transform: scale(1.04);
+    }
+
+    .swatch-all { background: radial-gradient(circle at 30% 30%, #6E7D5B, #3B4730); color: #fff; }
     .swatch-classic { background: radial-gradient(circle at 30% 30%, #9E9B93, #5E5B54); color: #fff; }
-    .swatch-leu { background: radial-gradient(circle at 30% 30%, #FFFFFF, #EAE6DC); color: #3F4A32; }
+    .swatch-leu { background: radial-gradient(circle at 30% 30%, #FFFFFF, #EAE6DC); color: #3B4730; }
     .swatch-plat { background: radial-gradient(circle at 30% 30%, #E7ECEF, #B8C4CC); color: #2D3840; }
     .swatch-mosaic { background: radial-gradient(circle at 30% 30%, #FFFFFF 45%, #8D877D 100%); color: #23271E; }
     .swatch-cremino { background: radial-gradient(circle at 30% 30%, #FFF7E4, #E8C794); color: #6C4718; }
 
     .morph-circle-label {
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--text-main);
       text-align: center;
+    }
+
+    .morph-circle-card.active .morph-circle-label {
+      color: var(--olive-dark);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* ================= 4 EDITORIAL QUICK-ACTION CARDS (PAWFECT 4-CARD ROW) ================= */
+    .editorial-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .editorial-feature-card {
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .editorial-feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ed-card-1 { background: linear-gradient(145deg, #EAE6DC 0%, #F4F1E8 100%); }
+    .ed-card-2 { background: linear-gradient(145deg, #E2E6DC 0%, #EFF2EA 100%); }
+    .ed-card-3 { background: linear-gradient(145deg, #E8E3D9 0%, #F5F2EB 100%); }
+    .ed-card-4 { background: linear-gradient(145deg, #DFE5DA 0%, #EDF1E9 100%); }
+
+    .ed-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.22;
+      margin-bottom: 4px;
+    }
+
+    .ed-card-desc {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .ed-card-btn {
+      align-self: flex-start;
+      background: var(--olive-dark);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+
+    .ed-card-btn:hover {
+      background: var(--primary-hover);
     }
 
     /* ================= GUIDED ONBOARDING CARD ================= */
@@ -740,8 +824,8 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 13px 16px;
-      margin-bottom: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -847,13 +931,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 6px 0;
+      gap: 8px;
+      padding: 7px 0;
       width: 100%;
     }
 
     .tab-btn {
-      padding: 8px 18px;
+      padding: 7px 18px;
       border: none;
       background: transparent;
       border-radius: 999px;
@@ -872,7 +956,7 @@
 
     .tab-btn:hover {
       color: var(--olive-dark);
-      background: rgba(63, 74, 50, 0.08);
+      background: rgba(59, 71, 48, 0.08);
     }
 
     .tab-btn.active {
@@ -916,6 +1000,23 @@
       color: #FFFFFF;
     }
 
+    /* Section Title Bar above Colony Cards */
+    .section-heading-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading-row h2 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
     /* Filter Bar */
     .filter-bar {
       display: flex;
@@ -947,7 +1048,7 @@
     .search-input:focus, .select-input:focus, .form-control:focus {
       outline: none;
       border-color: var(--olive-dark);
-      box-shadow: 0 0 0 3px rgba(63, 74, 50, 0.14);
+      box-shadow: 0 0 0 3px rgba(59, 71, 48, 0.14);
     }
 
     /* ================= GLIDER CARDS GRID ================= */
@@ -1618,7 +1719,7 @@
 
     .sim-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #3F4A32, #6E8256);
+      background: linear-gradient(90deg, #3B4730, #6E8256);
       border-radius: 999px;
     }
 
@@ -1883,7 +1984,7 @@
 
     /* ================= KATALOG PUBLIK ================= */
     .catalog-banner {
-      background: linear-gradient(125deg, #3F4A32 0%, #556343 100%);
+      background: linear-gradient(125deg, #3B4730 0%, #556343 100%);
       color: #F8F7F2;
       border-radius: var(--radius-md);
       padding: 18px 22px;
@@ -2367,7 +2468,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: linear-gradient(135deg, #2B3322 0%, #3F4A32 50%, #2B3322 100%);
+      background: linear-gradient(135deg, #2B3322 0%, #3B4730 50%, #2B3322 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2479,7 +2580,7 @@
       gap: 5px;
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -2497,25 +2598,69 @@
     .sync-badge.syncing .sync-dot { background: #F5B849; }
     .sync-badge.error { background: rgba(248, 160, 160, 0.2); border-color: rgba(248, 160, 160, 0.45); color: #FFD6D6; }
     .sync-badge.error .sync-dot { background: #F87171; }
-    .app-locked { display: none; }
+    .app-locked { display: none !important; }
 
-    /* ================= FOOTER BAR ================= */
+    /* ================= PAWFECT-INSPIRED MULTI-COLUMN FOOTER ================= */
     .app-footer-strip {
-      max-width: 1280px;
-      margin: 28px auto 0;
-      padding: 18px 20px;
+      background: #EFECE3;
       border-top: 1px solid var(--border-strong);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.78rem;
+      margin-top: 36px;
+      padding: 28px 22px 24px;
       color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 24px;
+    }
+
+    .footer-brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .footer-col h4 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .footer-col button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.79rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .footer-col button:hover {
+      color: var(--olive-dark);
+      text-decoration: underline;
     }
 
     @media (max-width: 960px) {
-      .sg-hero-banner {
+      .sg-hero-inner {
         grid-template-columns: 1fr;
       }
       .trust-metrics-grid {
@@ -2526,6 +2671,12 @@
       }
       .morph-strip-grid {
         grid-template-columns: repeat(3, 1fr);
+      }
+      .editorial-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-inner {
+        grid-template-columns: 1fr 1fr;
       }
       .header-search-wrap {
         display: none;
@@ -2562,6 +2713,12 @@
       }
       .morph-strip-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .editorial-cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-inner {
+        grid-template-columns: 1fr;
       }
       .form-grid, .cert-tree-grid {
         grid-template-columns: 1fr;
@@ -2602,8 +2759,10 @@
       }
       body.printing-certificate .no-print-cert { display: none !important; }
       .app-header,
-      .sg-hero-banner,
+      .sg-hero-fullbleed,
+      .trust-strip-fullbleed,
       .morph-strip-section,
+      .editorial-cards-grid,
       .filter-bar,
       .card-actions,
       .fab-add,
@@ -2683,7 +2842,7 @@
     </div>
   </div>
 
-  <!-- HEADER BERGAYA PAWFECT (DARK OLIVE BAR + SEARCH + SUB-NAV) -->
+  <!-- TOP OLIVE BAR + SUB-NAV -->
   <header class="app-header app-locked" id="appHeader">
     <div class="header-inner">
       <div class="brand">
@@ -2693,7 +2852,7 @@
             <h1>GliderTree</h1>
             <span class="kennel-pill" id="headerKennelBadge">Tama Exotics</span>
           </div>
-          <span class="brand-sub-tag">Sugar Glider Colony &amp; Genetics</span>
+          <span class="brand-sub-tag">Colony &amp; Genetics</span>
         </div>
       </div>
 
@@ -2708,13 +2867,15 @@
           <span id="cloudSyncText">Offline</span>
         </span>
 
-        <button type="button" class="header-icon-btn" id="btnToggleGuide" title="Buka / Tutup Panduan Memulai">
-          🧭 Panduan
+        <button type="button" class="header-util-btn" id="btnToggleGuide" title="Buka / Tutup Panduan Memulai">
+          <span class="header-util-icon">🧭</span>
+          <span>Panduan</span>
         </button>
 
         <div class="account-menu-wrap">
-          <button type="button" class="header-icon-btn" id="btnAccountMenu">
-            👤 <span id="activeUserLabel">Breeder</span> ▾
+          <button type="button" class="header-util-btn" id="btnAccountMenu">
+            <span class="header-util-icon">👤</span>
+            <span id="activeUserLabel">Breeder ▾</span>
           </button>
           <div class="account-dropdown" id="accountDropdown">
             <button type="button" class="dropdown-item" id="btnOpenProfileModal">🏠 Profil Kennel &amp; WhatsApp</button>
@@ -2741,18 +2902,17 @@
     </div>
   </header>
 
-  <!-- MAIN APP -->
-  <main class="container app-locked" id="appMain">
-    <!-- EDITORIAL HERO BANNER KHUSUS SUGAR GLIDER -->
-    <section class="sg-hero-banner" id="sgHeroBanner">
+  <!-- FULL-BLEED EDITORIAL HERO BANNER -->
+  <section class="sg-hero-fullbleed app-locked" id="sgHeroBanner">
+    <div class="sg-hero-inner">
       <div>
         <div class="hero-eyebrow">🌿 Smart Breeder &amp; Colony Workspace</div>
         <h2 class="hero-headline">
-          Everything your gliders need.<br>
+          Everything they need.<br>
           <em>All in one colony.</em>
         </h2>
         <p class="hero-subcopy">
-          Pantau garis silsilah F0–Fn, kalkulasi peluang morph &amp; multi-het secara presisi, cegah risiko inbreeding sekandang, hingga terbitkan Sertifikat Pedigree resmi untuk <strong id="heroKennelName">Tama Exotics</strong>.
+          Kelola garis silsilah F0–Fn, kalkulasi peluang morph &amp; multi-het secara akurat, cegah risiko inbreeding sekandang, hingga terbitkan Sertifikat Pedigree resmi untuk <strong id="heroKennelName">Tama Exotics</strong>.
         </p>
         <div class="hero-cta-row">
           <button type="button" class="btn btn-primary" id="btnHeroAddGlider">+ Tambah Glider Baru</button>
@@ -2764,7 +2924,7 @@
         <div class="hero-visual-top">
           <div class="hero-glider-emblem">🐿️</div>
           <div>
-            <div style="font-weight:800; font-size:0.95rem; color:var(--text-main);">Genetics &amp; Lineage Verified</div>
+            <div style="font-weight:800; font-size:0.96rem; color:var(--text-main);">Genetics &amp; Lineage Verified</div>
             <div style="font-size:0.76rem; color:var(--text-muted);">Mendukung alelik Leu–Plat, Multi-Het &amp; Masked Gen</div>
           </div>
         </div>
@@ -2775,11 +2935,16 @@
           <div class="hero-mini-chip">✓ Sertifikat Pedigree PDF</div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 4-COLUMN METRIC / TRUST STRIP -->
-    <section class="compact-stats-bar" id="statsContainer"></section>
+  <!-- FLUSH 4-COLUMN TRUST & COLONY METRIC STRIP -->
+  <section class="trust-strip-fullbleed app-locked" id="statsStripWrapper">
+    <div class="trust-strip-inner" id="statsContainer"></div>
+  </section>
 
+  <!-- MAIN APP CONTENT -->
+  <main class="container app-locked" id="appMain">
     <!-- CIRCULAR MORPH FILTER STRIP -->
     <section class="morph-strip-section" id="morphStripSection" aria-label="Filter Cepat Berdasarkan Morph">
       <div class="morph-strip-grid" id="morphQuickStrip">
@@ -2807,6 +2972,38 @@
           <div class="morph-swatch swatch-cremino">CRM</div>
           <span class="morph-circle-label">Cremino</span>
         </button>
+      </div>
+    </section>
+
+    <!-- 4 EDITORIAL QUICK-ACTION CARDS -->
+    <section class="editorial-cards-grid" id="editorialQuickGrid">
+      <div class="editorial-feature-card ed-card-1">
+        <div>
+          <h3 class="ed-card-title">Lineage &amp; Tree</h3>
+          <p class="ed-card-desc">Visualisasi silsilah F0 hingga Fn dengan deteksi hubungan darah.</p>
+        </div>
+        <button type="button" class="ed-card-btn" data-ed-nav="tree">Explore</button>
+      </div>
+      <div class="editorial-feature-card ed-card-2">
+        <div>
+          <h3 class="ed-card-title">Morph Sandbox</h3>
+          <p class="ed-card-desc">Simulasi persilangan bebas tanpa input data ke koloni.</p>
+        </div>
+        <button type="button" class="ed-card-btn" data-ed-nav="sandbox">Explore</button>
+      </div>
+      <div class="editorial-feature-card ed-card-3">
+        <div>
+          <h3 class="ed-card-title">Cage &amp; OOP</h3>
+          <p class="ed-card-desc">Pantau kandang aktif dan estimasi tanggal joey keluar kantong.</p>
+        </div>
+        <button type="button" class="ed-card-btn" data-ed-nav="ops">Explore</button>
+      </div>
+      <div class="editorial-feature-card ed-card-4">
+        <div>
+          <h3 class="ed-card-title">Adopt Catalog</h3>
+          <p class="ed-card-desc">Etalase joey siap adopsi lengkap dengan silsilah &amp; WhatsApp.</p>
+        </div>
+        <button type="button" class="ed-card-btn" data-ed-nav="catalog">Explore</button>
       </div>
     </section>
 
@@ -2861,6 +3058,14 @@
 
     <!-- TAB 1: KOLONI SAYA -->
     <section id="tab-cards" class="tab-panel active">
+      <div class="section-heading-row">
+        <h2>Daftar Koloni &amp; Profil Genetika</h2>
+        <div class="sub-switcher" role="group" aria-label="Mode Tampilan Koloni">
+          <button type="button" class="sub-switch-btn active" data-colony-view="cards">Kartu</button>
+          <button type="button" class="sub-switch-btn" data-colony-view="table">Tabel</button>
+        </div>
+      </div>
+
       <div class="filter-bar">
         <input type="search" id="searchInput" class="search-input" placeholder="Cari nama, kandang, morph, atau het...">
         <select id="filterCage" class="select-input">
@@ -2877,10 +3082,6 @@
           <option value="Hidup">Masih Hidup</option>
           <option value="Mati">Mati / RIP</option>
         </select>
-        <div class="sub-switcher" role="group" aria-label="Mode Tampilan Koloni">
-          <button type="button" class="sub-switch-btn active" data-colony-view="cards">Kartu</button>
-          <button type="button" class="sub-switch-btn" data-colony-view="table">Tabel</button>
-        </div>
       </div>
 
       <div id="cardsViewWrapper">
@@ -3154,12 +3355,40 @@
 
       <div id="publicCatalogGrid" class="cards-grid"></div>
     </section>
-
-    <footer class="app-footer-strip">
-      <span>🐾 <strong>GliderTree Colony &amp; Genetics</strong> — Manajemen Silsilah, Kandang &amp; Pedigree Sugar Glider</span>
-      <span>Data tersinkron aman per akun breeder</span>
-    </footer>
   </main>
+
+  <!-- MULTI-COLUMN ORGANIC FOOTER -->
+  <footer class="app-footer-strip app-locked" id="appFooter">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand-title">🐾 GliderTree</div>
+        <p style="line-height:1.5;">Platform manajemen koloni Sugar Glider, silsilah F0–Fn, kalkulasi genetika multi-het, dan sertifikat pedigree digital.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigasi Koloni</h4>
+        <ul>
+          <li><button type="button" data-ed-nav="cards">Koloni Saya</button></li>
+          <li><button type="button" data-ed-nav="tree">Peta Silsilah</button></li>
+          <li><button type="button" data-ed-nav="sandbox">Kalkulator Morph</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Operasional</h4>
+        <ul>
+          <li><button type="button" data-ed-nav="ops">Manajemen Kandang</button></li>
+          <li><button type="button" data-ed-nav="ops">Tracker IP &amp; OOP</button></li>
+          <li><button type="button" data-ed-nav="catalog">Katalog Publik</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Akun &amp; Backup</h4>
+        <ul>
+          <li><button type="button" id="btnFooterProfile">Profil Kennel</button></li>
+          <li><button type="button" id="btnFooterExport">Export Backup JSON</button></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
 
   <!-- Floating Add Button -->
   <button type="button" class="fab-add app-locked" id="btnAddGlider">+ Tambah Glider</button>
@@ -3893,9 +4122,14 @@
         document.getElementById("appMain").classList.remove("app-locked");
         document.getElementById("btnAddGlider").classList.remove("app-locked");
         document.getElementById("mainTabs").style.display = "flex";
+        document.getElementById("statsStripWrapper").classList.remove("app-locked");
+        document.getElementById("statsStripWrapper").style.display = "block";
         document.getElementById("statsContainer").style.display = "block";
-        document.getElementById("sgHeroBanner").style.display = "grid";
+        document.getElementById("sgHeroBanner").classList.remove("app-locked");
+        document.getElementById("sgHeroBanner").style.display = "block";
         document.getElementById("morphStripSection").style.display = "block";
+        document.getElementById("editorialQuickGrid").style.display = "grid";
+        document.getElementById("appFooter").classList.remove("app-locked");
 
         document.getElementById("headerKennelBadge").style.display = "inline-block";
         document.getElementById("cloudSyncBadge").style.display = "inline-flex";
@@ -3917,11 +4151,14 @@
         document.getElementById("appMain").classList.remove("app-locked");
         document.getElementById("btnAddGlider").classList.add("app-locked");
         document.getElementById("mainTabs").style.display = "none";
+        document.getElementById("statsStripWrapper").style.display = "none";
         document.getElementById("statsContainer").style.display = "none";
         document.getElementById("onboardingCard").style.display = "none";
         document.getElementById("reminderPanel").style.display = "none";
         document.getElementById("sgHeroBanner").style.display = "none";
         document.getElementById("morphStripSection").style.display = "none";
+        document.getElementById("editorialQuickGrid").style.display = "none";
+        document.getElementById("appFooter").classList.remove("app-locked");
 
         document.getElementById("headerKennelBadge").style.display = "none";
         document.getElementById("cloudSyncBadge").style.display = "none";
@@ -3948,7 +4185,10 @@
         state.simulatedMateId = "";
         document.getElementById("authGate").classList.remove("hidden");
         document.getElementById("appHeader").classList.add("app-locked");
+        document.getElementById("sgHeroBanner").classList.add("app-locked");
+        document.getElementById("statsStripWrapper").classList.add("app-locked");
         document.getElementById("appMain").classList.add("app-locked");
+        document.getElementById("appFooter").classList.add("app-locked");
         document.getElementById("btnAddGlider").classList.add("app-locked");
         document.getElementById("authPassword").value = "";
       }
@@ -7250,6 +7490,34 @@
         if (heroBtnSim) {
           heroBtnSim.addEventListener("click", () => {
             switchTab("tree");
+          });
+        }
+
+        document.querySelectorAll("[data-ed-nav]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.edNav;
+            if (target === "sandbox") {
+              switchTab("tree");
+              const sbBtn = document.querySelector('[data-gen-mode="sandbox"]');
+              if (sbBtn) sbBtn.click();
+            } else {
+              switchTab(target);
+            }
+          });
+        });
+
+        const btnFooterProfile = document.getElementById("btnFooterProfile");
+        if (btnFooterProfile) {
+          btnFooterProfile.addEventListener("click", () => {
+            const profBtn = document.getElementById("btnOpenProfileModal");
+            if (profBtn) profBtn.click();
+          });
+        }
+        const btnFooterExport = document.getElementById("btnFooterExport");
+        if (btnFooterExport) {
+          btnFooterExport.addEventListener("click", () => {
+            const expBtn = document.getElementById("btnExportJson");
+            if (expBtn) expBtn.click();
           });
         }
 
