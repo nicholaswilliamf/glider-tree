@@ -2417,6 +2417,56 @@
       display: none;
     }
     .auth-success.show { display: block; }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 12px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .btn-google {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #3C4043;
+      background: #FFFFFF;
+      border: 1px solid #DADCE0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .btn-google:hover:not(:disabled) {
+      background: #F8F9FA;
+      border-color: #C6C9CD;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-google:focus-visible {
+      outline: 2px solid var(--olive-dark);
+      outline-offset: 2px;
+    }
+    .btn-google:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .btn-google svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
     .auth-footer-note {
       margin-top: 14px;
       padding-top: 12px;
@@ -2674,6 +2724,18 @@
           Buat Akun Breeder
         </button>
       </form>
+
+      <!-- LOGIN / DAFTAR DENGAN GOOGLE (berlaku untuk tab Masuk maupun Daftar) -->
+      <div class="auth-divider" role="separator"><span>atau</span></div>
+      <button type="button" class="btn-google" id="btnGoogleLogin">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span id="btnGoogleLabel">Lanjutkan dengan Google</span>
+      </button>
 
       <div style="margin-top:12px; text-align:center;">
         <button type="button" class="btn btn-secondary btn-sm" id="btnOpenPublicGuest" style="width:100%;">
@@ -3703,7 +3765,7 @@
 
           if (error) throw error;
 
-          const metaKennel = (currentUser.user_metadata && currentUser.user_metadata.kennel_name) || DEFAULT_PROFILE.kennelName;
+          const metaKennel = (currentUser.user_metadata && (currentUser.user_metadata.kennel_name || currentUser.user_metadata.full_name || currentUser.user_metadata.name)) || DEFAULT_PROFILE.kennelName;
           const metaWa = (currentUser.user_metadata && currentUser.user_metadata.whatsapp) || "";
 
           if (data) {
@@ -6677,6 +6739,60 @@
           await enterGuestCatalogMode();
         });
 
+        // ===== LOGIN / DAFTAR DENGAN GOOGLE (Supabase OAuth) =====
+        const btnGoogle = document.getElementById("btnGoogleLogin");
+        const btnGoogleLabel = document.getElementById("btnGoogleLabel");
+        const GOOGLE_LABEL_DEFAULT = "Lanjutkan dengan Google";
+
+        function resetGoogleButton() {
+          btnGoogle.disabled = false;
+          btnGoogleLabel.textContent = GOOGLE_LABEL_DEFAULT;
+        }
+
+        btnGoogle.addEventListener("click", async () => {
+          const errBox = document.getElementById("authErrorBox");
+          const okBox = document.getElementById("authSuccessBox");
+          errBox.classList.remove("show");
+          okBox.classList.remove("show");
+
+          if (!sbClient) {
+            errBox.textContent = "Library Supabase gagal dimuat. Periksa koneksi internet Anda.";
+            errBox.classList.add("show");
+            return;
+          }
+          if (window.location.protocol === "file:") {
+            errBox.textContent = "Login Google tidak bisa dipakai saat file dibuka langsung dari komputer (file://). Buka lewat alamat web (https://) yang sudah didaftarkan di Supabase.";
+            errBox.classList.add("show");
+            return;
+          }
+
+          btnGoogle.disabled = true;
+          btnGoogleLabel.textContent = "Mengalihkan ke Google...";
+
+          try {
+            const { error } = await sbClient.auth.signInWithOAuth({
+              provider: "google",
+              options: {
+                // kembali ke halaman ini (tanpa query/hash lama)
+                redirectTo: window.location.origin + window.location.pathname,
+                // selalu tampilkan pilihan akun Google
+                queryParams: { prompt: "select_account" }
+              }
+            });
+            if (error) throw error;
+            // Berhasil: browser otomatis dialihkan ke halaman Google.
+          } catch (err) {
+            errBox.textContent = "Gagal login dengan Google: " + (err && err.message ? err.message : "terjadi kesalahan.");
+            errBox.classList.add("show");
+            resetGoogleButton();
+          }
+        });
+
+        // Tombol Back dari halaman Google (bfcache) -> aktifkan lagi tombolnya
+        window.addEventListener("pageshow", (ev) => {
+          if (ev.persisted) resetGoogleButton();
+        });
+
         document.getElementById("authLoginForm").addEventListener("submit", async (e) => {
           e.preventDefault();
           const errBox = document.getElementById("authErrorBox");
@@ -7307,6 +7423,22 @@
         const pageParam = (urlParams.get("page") || urlParams.get("mode") || "").toLowerCase();
         const isCatalogLink = pageParam === "katalog" || pageParam === "catalog" || window.location.hash.toLowerCase() === "#katalog";
 
+        // Deteksi kembalinya user dari halaman login Google (token/error ada di URL)
+        const oauthHashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+        const oauthError = urlParams.get("error_description") || oauthHashParams.get("error_description") || "";
+        const returningFromOAuth = !!(oauthError || oauthHashParams.get("access_token"));
+        const finishOAuthReturn = () => {
+          document.getElementById("authSuccessBox").classList.remove("show");
+          try {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          } catch (e) { /* abaikan */ }
+        };
+        if (returningFromOAuth && !oauthError) {
+          const okBox = document.getElementById("authSuccessBox");
+          okBox.textContent = "Memproses login Google...";
+          okBox.classList.add("show");
+        }
+
         if (window.supabase && typeof window.supabase.createClient === "function") {
           sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -7320,8 +7452,18 @@
             unlockAppUI(data.session.user);
             await loadStateFromCloud();
             renderAll();
+            if (returningFromOAuth) {
+              finishOAuthReturn();
+              showToast(`Selamat datang, ${extractDisplayUsername(data.session.user.email)}!`);
+            }
           } else {
             lockAppUI();
+            if (returningFromOAuth) {
+              finishOAuthReturn();
+              const errBox = document.getElementById("authErrorBox");
+              errBox.textContent = "Login dengan Google belum berhasil" + (oauthError ? ": " + oauthError : ". Silakan coba lagi.");
+              errBox.classList.add("show");
+            }
           }
         } else {
           document.getElementById("authErrorBox").textContent = "Gagal memuat SDK Supabase. Periksa koneksi internet Anda.";
