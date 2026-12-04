@@ -2675,7 +2675,11 @@
     body { overflow-x: hidden; }
     .container { padding: 24px clamp(14px, 3vw, 28px); }
     @media (min-width: 1600px) { .container, .header-inner, .header-subnav-inner { max-width: 1480px; } }
-    .cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+    .cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+    .glider-card { container-type: inline-size; min-width: 0; }
+    .card-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card-actions .btn { min-width: 0; padding: 8px 6px; font-size: 0.78rem; gap: 4px; overflow: hidden; text-overflow: ellipsis; }
+    @container (max-width: 340px) { .card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .hero-headline { font-size: clamp(1.7rem, 4.6vw, 3rem); line-height: 1.12; }
     img { max-width: 100%; }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
