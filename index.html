@@ -2773,6 +2773,24 @@
     .forum-card img { width: 100%; max-width: 220px; display: block; margin: 10px auto 0; border-radius: 12px; }
     @media (max-width: 960px) { .forum-layout { grid-template-columns: 1fr; } .forum-side { position: static; } }
     @media (max-width: 820px) { .bottom-nav { grid-template-columns: repeat(6, 1fr) !important; } .bn-item { font-size: .62rem; } }
+
+    /* ===== HARI INI, RIP, KATALOG ===== */
+    .today-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 18px; box-shadow: var(--shadow-sm); display: grid; gap: 12px; }
+    .today-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .today-head h2 { font-size: 1.05rem; font-family: var(--font-serif); }
+    .today-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .today-chips, .today-weigh { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .today-chip { background: var(--olive-soft); border-radius: 999px; padding: 5px 12px; font-size: .8rem; }
+    .today-chip.warn { background: var(--warning-bg); color: var(--warning); }
+    .today-weigh { font-size: .84rem; }
+    .today-pill { border: 1px solid var(--border-strong); background: var(--bg-subtle); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    .today-pill small { color: var(--text-muted); font-weight: 500; margin-left: 4px; }
+    .today-ok { color: var(--success); font-weight: 600; }
+    .rip-divider { grid-column: 1 / -1; font-weight: 800; color: var(--text-muted); font-size: .9rem; padding: 14px 4px 2px; border-top: 1px dashed var(--border-strong); margin-top: 6px; }
+    .glider-card.is-rip { opacity: .65; filter: grayscale(.45); transition: opacity .15s, filter .15s; }
+    .glider-card.is-rip:hover { opacity: 1; filter: none; }
+    .catalog-photo-box { aspect-ratio: 4 / 3; height: auto !important; min-height: 0; }
+    .catalog-photo-box img { width: 100%; height: 100%; object-fit: cover; }
     @media print { .bottom-nav, .app-dialog-backdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -2992,6 +3010,8 @@
     </section>
 
     <!-- Smart Reminder Banner -->
+    <section class="today-panel" id="todayPanel" style="display:none;"></section>
+
     <section class="reminder-panel" id="reminderPanel" style="display:none;">
       <div class="reminder-header">
         <h2>🔔 Pengingat Penting Koloni</h2>
@@ -3300,6 +3320,12 @@
         </div>
       </div>
 
+      <div class="filter-bar" id="catalogFilters">
+        <input type="search" id="catSearch" class="search-input" placeholder="Cari nama, morph, atau breeder...">
+        <select id="catMorph" class="select-input"><option value="ALL">Semua Morph</option></select>
+        <select id="catSex" class="select-input"><option value="ALL">Semua Kelamin</option><option value="Jantan">Jantan (♂)</option><option value="Betina">Betina (♀)</option></select>
+      </div>
+      <p id="catCount" style="font-size:.8rem;color:var(--text-muted);margin:-4px 0 10px;"></p>
       <div id="publicCatalogGrid" class="cards-grid"></div>
     </section>
     <!-- TAB 5: FORUM -->
@@ -5179,7 +5205,7 @@
             if (!hay.includes(q)) return false;
           }
           return true;
-        });
+        }).sort((a, b) => (a.dod ? 1 : 0) - (b.dod ? 1 : 0));
       }
 
       function renderCards() {
@@ -5199,7 +5225,8 @@
           return;
         }
 
-        container.innerHTML = list.map(g => {
+        const ripCount = list.filter(x => x.dod).length;
+        container.innerHTML = list.map((g, idx) => {
           const sire = getGliderById(g.sireId);
           const dam = getGliderById(g.damId);
           const children = getChildren(g.id);
@@ -5229,7 +5256,8 @@
             : "<span style='color:var(--text-muted)'>Luar / Tidak tercatat</span>";
 
           return `
-            <article class="glider-card sex-${escapeHTML(g.sex)} ${g.dod ? "is-deceased" : ""}">
+            ${g.dod && idx > 0 && !list[idx - 1].dod ? `<div class="rip-divider">🕊️ Kenangan (${ripCount})</div>` : ""}
+            <article class="glider-card${g.dod ? ' is-rip' : ''} sex-${escapeHTML(g.sex)} ${g.dod ? "is-deceased" : ""}">
               <div class="card-top">
                 <div class="card-identity">
                   ${avatarHTML}
@@ -5614,7 +5642,15 @@
             });
         }
 
-        const items = Array.from(combinedMap.values());
+        const allItems = Array.from(combinedMap.values());
+        syncCatalogFilters(allItems);
+        const items = filterCatalogItems(allItems);
+        const cnt = document.getElementById("catCount");
+        if (cnt) cnt.textContent = allItems.length ? `${items.length} dari ${allItems.length} joey` : "";
+        if (allItems.length > 0 && items.length === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><p style="font-weight:700;">Tidak ada joey yang cocok dengan filter.</p><p style="font-size:0.82rem;">Coba ubah kata kunci, morph, atau kelamin.</p></div>';
+          return;
+        }
         if (items.length === 0) {
           grid.innerHTML = `
             <div class="empty-state" style="grid-column:1/-1;">
@@ -5629,14 +5665,14 @@
           const age = calculateDurationText(item.dob, "");
           const isBooked = item.publicStatus === "booked";
           const cleanWa = String(item.whatsapp || "").replace(/[^0-9]/g, "");
-          const waMsg = encodeURIComponent(`Halo ${item.kennelName || "Breeder"}, saya tertarik dengan joey ${item.name} (${item.morph}) di GliderTree Catalog.`);
+          const waMsg = encodeURIComponent(`Halo ${item.kennelName || "Breeder"}, saya melihat joey ${item.name} (${item.morph}, ${item.sex}) di katalog GliderTree. Apakah masih tersedia?`);
           const waLink = cleanWa ? `https://wa.me/${cleanWa}?text=${waMsg}` : "";
 
           return `
             <article class="catalog-card">
               <div class="catalog-photo-box">
                 ${item.photoData
-                  ? `<img src="${escapeHTML(item.photoData)}" alt="${escapeHTML(item.name)}">`
+                  ? `<img loading="lazy" src="${escapeHTML(item.photoData)}" alt="${escapeHTML(item.name)}">`
                   : `<span style="font-size:1.45rem; font-weight:800; color:#64748b;">🐾 ${escapeHTML(item.name)}</span>`
                 }
                 <span class="catalog-status-ribbon" style="${isBooked ? "background:#d97706;" : ""}">
@@ -5662,6 +5698,7 @@
                     ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn btn-success-soft btn-sm" style="width:100%;">💬 Hubungi Breeder via WhatsApp</a>`
                     : `<span style="font-size:0.74rem; color:var(--text-muted);">Kontak WhatsApp belum dicantumkan breeder</span>`
                   }
+                  <button type="button" class="btn btn-secondary btn-sm catalog-share" style="width:100%; margin-top:6px;" data-name="${escapeHTML(item.name)}" data-morph="${escapeHTML(item.morph)}" data-kennel="${escapeHTML(item.kennelName || "Breeder")}">🔗 Bagikan Joey</button>
                 </div>
               </div>
             </article>
@@ -6407,12 +6444,65 @@
         }).join("");
       }
 
+      function renderToday() {
+        const host = document.getElementById("todayPanel");
+        if (!host) return;
+        const alive = state.gliders.filter(g => !g.dod);
+        if (alive.length === 0) { host.style.display = "none"; return; }
+        host.style.display = "";
+        const DAY = 86400000, now = Date.now();
+        const weigh = alive.map(g => {
+          const lw = (g.weights || []).map(w => w.date || "").sort().pop();
+          return { g, days: lw ? Math.floor((now - new Date(lw).getTime()) / DAY) : null };
+        }).filter(x => x.days === null || x.days > 30)
+          .sort((a, b) => (b.days === null ? 9999 : b.days) - (a.days === null ? 9999 : a.days)).slice(0, 4);
+        const warns = analyzeCages().reduce((n, c) => n + c.warnings.length, 0);
+        const active = state.breedingLogs.filter(b => b.status !== "completed").length;
+        const m = alive.filter(g => g.sex === "Jantan").length, f = alive.filter(g => g.sex === "Betina").length;
+        host.innerHTML = `
+          <div class="today-head"><h2>☀️ Hari ini di ${escapeHTML(state.profile.kennelName || "koloni Anda")}</h2>
+            <div class="today-actions"><button type="button" class="btn btn-primary btn-sm" data-today="add">+ Glider</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-today="breed">+ Catat Kawin/IP</button></div></div>
+          <div class="today-chips">
+            <span class="today-chip"><b>${alive.length}</b> glider hidup</span>
+            <span class="today-chip">♂ <b>${m}</b> · ♀ <b>${f}</b></span>
+            <span class="today-chip ${warns ? "warn" : ""}"><b>${warns}</b> peringatan kandang</span>
+            <span class="today-chip"><b>${active}</b> siklus kawin aktif</span>
+          </div>
+          <div class="today-weigh"><strong>⚖️ Perlu ditimbang</strong>
+            ${weigh.length ? weigh.map(x => `<button type="button" class="today-pill" data-today="weigh" data-id="${escapeHTML(x.g.id)}">${escapeHTML(x.g.name)} <small>${x.days === null ? "belum pernah" : x.days + " hari"}</small></button>`).join("") : `<span class="today-ok">Semua glider sudah ditimbang dalam 30 hari terakhir ✓</span>`}
+          </div>`;
+      }
+      document.getElementById("todayPanel").addEventListener("click", function (e) {
+        const b = e.target.closest("[data-today]"); if (!b) return;
+        if (b.dataset.today === "add") document.getElementById("btnAddGlider").click();
+        else if (b.dataset.today === "breed") openBreedingModal();
+        else if (b.dataset.today === "weigh") openHealthModal(b.dataset.id);
+      });
+
+      function syncCatalogFilters(items) {
+        const sel = document.getElementById("catMorph"); if (!sel) return;
+        const cur = sel.value || "ALL";
+        const morphs = [...new Set(items.map(i => (i.morph || "").trim()).filter(Boolean))].sort();
+        const html = '<option value="ALL">Semua Morph</option>' + morphs.map(x => `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("");
+        if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; sel.value = morphs.includes(cur) ? cur : "ALL"; }
+      }
+      function filterCatalogItems(items) {
+        const q = ((document.getElementById("catSearch") || {}).value || "").trim().toLowerCase();
+        const mo = (document.getElementById("catMorph") || {}).value || "ALL";
+        const sx = (document.getElementById("catSex") || {}).value || "ALL";
+        return items.filter(it => (mo === "ALL" || (it.morph || "").trim() === mo) && (sx === "ALL" || it.sex === sx) &&
+          (!q || `${it.name} ${it.morph} ${it.het} ${it.kennelName} ${it.city}`.toLowerCase().includes(q)));
+      }
+      ["input", "change"].forEach(ev => document.getElementById("catalogFilters").addEventListener(ev, renderPublicCatalog));
+
       function renderAll() {
         const kName = state.profile.kennelName || "Tama Exotics";
         document.getElementById("headerKennelBadge").textContent = kName;
         const heroKennelEl = document.getElementById("heroKennelName");
         if (heroKennelEl) heroKennelEl.textContent = kName;
         renderOnboardingGuide();
+        renderToday();
         renderReminders();
         renderStats();
         renderCards();
@@ -6688,8 +6778,7 @@
       async function handleDeleteGlider(id) {
         const g = getGliderById(id);
         if (!g) return;
-        const ok = await appConfirm(`Yakin ingin menghapus data "${g.name}"? Hubungan induk pada anaknya akan dilepas.`);
-        if (!ok) return;
+        const snap = JSON.parse(JSON.stringify({ gliders: state.gliders, sel: state.selectedGlobalId, mate: state.simulatedMateId }));
 
         state.gliders = state.gliders.filter(item => item.id !== id);
         state.gliders.forEach(item => {
@@ -6702,7 +6791,10 @@
 
         saveState();
         renderAll();
-        showToast(`${g.name} telah dihapus`);
+        window.gtUndoToast(`${g.name} dihapus`, function () {
+          state.gliders = snap.gliders; state.selectedGlobalId = snap.sel; state.simulatedMateId = snap.mate;
+          saveState(); renderAll(); showToast(`${g.name} dikembalikan`);
+        });
       }
 
       function openBreedingModal() {
@@ -7647,6 +7739,13 @@
   };
   window.gtToast = function (m) { var t = document.createElement('div'); t.className = 'toast show'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); };
   window.alert = function (msg) { window.gtToast(String(msg)); };
+  window.gtUndoToast = function (m, fn) {
+    var t = document.createElement('div'); t.className = 'toast show'; t.style.cssText = 'display:flex;gap:12px;align-items:center;pointer-events:auto;';
+    var sp = document.createElement('span'); sp.textContent = m;
+    var b = document.createElement('button'); b.textContent = 'Urungkan'; b.style.cssText = 'background:#fff;color:#3B4730;border:0;border-radius:999px;padding:5px 14px;font:inherit;font-weight:700;cursor:pointer;';
+    b.onclick = function () { t.remove(); fn(); };
+    t.appendChild(sp); t.appendChild(b); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 8000);
+  };
 
   (function () {
     var nav = document.getElementById('bottomNav');
@@ -7682,10 +7781,10 @@
 var GT_CONFIG = {
   devName: "Nicholas",                 // GANTI: nama Anda
   devTagline: "Developer GliderTree — dibuat untuk komunitas breeder Sugar Glider Indonesia.",
-  donateUrl: "https://saweria.co/nicholaswilliamf",                       // ISI: link Saweria / Trakteer, mis. https://saweria.co/namaanda
+  donateUrl: "",                       // ISI: link Saweria / Trakteer, mis. https://saweria.co/namaanda
   donateLabel: "Traktir Developer ☕",
-  qrisImage: "qris.png",                       // ISI (opsional): nama file gambar QRIS di repo, mis. "qris.png"
-  contactUrl: "https://wa.me/qr/7CKTGWBOSDBRA1",                      // ISI (opsional): link WhatsApp/Instagram
+  qrisImage: "",                       // ISI (opsional): nama file gambar QRIS di repo, mis. "qris.png"
+  contactUrl: "",                      // ISI (opsional): link WhatsApp/Instagram
   contactLabel: "Hubungi Developer"
 };
 (function () {
@@ -7696,6 +7795,13 @@ var GT_CONFIG = {
     if (e.target.closest('.card-menu .btn')) setTimeout(function () { document.querySelectorAll('.card-menu.open').forEach(function (m) { m.classList.remove('open'); }); }, 0);
   });
 
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.catalog-share'); if (!b) return;
+    var url = location.origin + location.pathname + '?page=katalog';
+    var text = 'Joey ' + b.dataset.name + ' (' + b.dataset.morph + ') dari ' + b.dataset.kennel + ' — lihat di katalog GliderTree';
+    if (navigator.share) navigator.share({ title: 'GliderTree', text: text, url: url }).catch(function () {});
+    else window.appCopyFallback(text + ' ' + url);
+  });
   var C = GT_CONFIG, CATS = ['Umum', 'Tanya Pemula', 'Kesehatan', 'Genetika', 'Pakan & Kandang'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
