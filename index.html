@@ -7764,6 +7764,13 @@
       var tabs = document.getElementById('mainTabs');
       if (tabs) new MutationObserver(sync).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['class'] });
       sync();
+      var hdr = document.getElementById('appHeader'), mt = document.getElementById('mainTabs');
+      var vis = function () {
+        var on = hdr && !hdr.classList.contains('app-locked') && mt && mt.style.display !== 'none';
+        nav.classList.toggle('app-locked', !on);
+      };
+      [hdr, mt].forEach(function (el) { if (el) new MutationObserver(vis).observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); });
+      vis();
     }
     document.addEventListener('click', function (e) {
       if (e.target.classList && e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
