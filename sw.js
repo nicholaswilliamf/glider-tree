@@ -1,5 +1,5 @@
 // Service worker minimal: cache app shell, JANGAN cache Supabase / API.
-const CACHE = 'glidertree-v1';
+const CACHE = 'glidertree-v2';
 const SHELL = ['./', './index.html', './manifest.json', './hero.jpg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

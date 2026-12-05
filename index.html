@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="GliderTree">
+  <script>try{var _t=localStorage.getItem('gt-theme');if(!_t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)_t='dark';if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -2807,7 +2808,52 @@
       .kennel-pill, #cloudSyncText { display: none !important; }
       .sync-badge { padding: 6px 8px; }
     }
-    @media print { .bottom-nav, .app-dialog-backdrop { display: none !important; } }
+
+    /* ===== MENU SAMPING ===== */
+    .hamburger { display: none; flex: 0 0 auto; padding: 8px !important; }
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(28,33,22,.5); z-index: 300; opacity: 0; visibility: hidden; transition: opacity .2s; }
+    .side-drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(310px, 86vw); background: var(--bg-card); z-index: 310; transform: translateX(-102%); visibility: hidden; transition: transform .25s ease, visibility .25s; overflow-y: auto; padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--shadow-lg); }
+    body.drawer-open .drawer-overlay { opacity: 1; visibility: visible; }
+    body.drawer-open .side-drawer { transform: none; visibility: visible; }
+    .drawer-head { background: var(--olive-dark); color: #fff; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 16px; }
+    .drawer-brand { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; }
+    .drawer-sub { font-size: .78rem; opacity: .85; overflow-wrap: anywhere; }
+    .drawer-close { background: none; border: 0; color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+    .drawer-sec { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: var(--text-muted); padding: 16px 18px 6px; }
+    .drawer-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; font: inherit; font-size: .95rem; font-weight: 600; color: var(--text-main); padding: 13px 18px; cursor: pointer; text-decoration: none; min-height: 48px; }
+    .drawer-item:hover, .drawer-item:active { background: var(--olive-soft); }
+    .drawer-item.danger { color: var(--danger); margin-top: 8px; border-top: 1px solid var(--border); }
+    @media (max-width: 820px) { .hamburger { display: inline-flex; } }
+    @media (max-width: 420px) { .brand-icon { display: none; } }
+
+    /* ===== v1.6: FORM BERTAHAP, ZOOM POHON, TEMA GELAP, DLL ===== */
+    .form-more { grid-column: 1 / -1; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 10px 14px; }
+    .form-more > summary { cursor: pointer; font-weight: 700; font-size: .9rem; color: var(--olive-dark); min-height: 32px; display: flex; align-items: center; }
+    .zoom-ctrl { display: flex; gap: 6px; justify-content: flex-end; margin: 6px 0; }
+    .zoom-ctrl button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-main); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .joey-flash { animation: joeyFlash 2.4s ease 1; }
+    @keyframes joeyFlash { 0%, 60% { box-shadow: 0 0 0 4px var(--olive-mid); } 100% { box-shadow: none; } }
+    :root[data-theme="dark"] { color-scheme: dark;
+      --bg-app: #14170F; --bg-card: #1E2219; --bg-subtle: #262B21; --bg-sand: #2B3025; --bg-tree: #191D15;
+      --olive-dark: #587047; --olive-mid: #6E8A59; --olive-soft: #2A3324; --olive-border: #44543A;
+      --text-main: #ECEFE6; --text-muted: #A5AB9A; --border: #333929; --border-strong: #454D38;
+      --primary: #587047; --primary-hover: #6E8A59; --primary-soft: #2A3324;
+      --male: #6FB5C8; --male-bg: #1B2F36; --male-border: #2F5560; --female: #E08AA6; --female-bg: #36202A; --female-border: #6A3A4C;
+      --unknown: #9AA08D; --unknown-bg: #2A2D25; --deceased: #9AA08D; --deceased-bg: #2B2D26;
+      --success: #6FBF8A; --success-bg: #1F3326; --danger: #F07A7A; --danger-bg: #3A1F1F; --warning: #E3A24F; --warning-bg: #3A2D17;
+      --purple: #B596D0; --purple-bg: #2D2538; --teal: #6CBFB5; --teal-bg: #1C3532; }
+    :root[data-theme="dark"] body { background: var(--bg-app); color: var(--text-main); }
+    :root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background: var(--bg-subtle); color: var(--text-main); border-color: var(--border-strong); }
+    :root[data-theme="dark"] .sg-hero-fullbleed { background-color: #14170F; background-image: linear-gradient(95deg, rgba(20,23,15,.96) 0%, rgba(20,23,15,.88) 40%, rgba(20,23,15,.55) 70%, rgba(20,23,15,.35) 100%), url("hero.jpg"); }
+    @media (max-width: 820px) { :root[data-theme="dark"] .sg-hero-fullbleed { background-image: linear-gradient(180deg, rgba(20,23,15,.95) 0%, rgba(20,23,15,.88) 55%, rgba(20,23,15,.5) 100%), url("hero.jpg"); } }
+    :root[data-theme="dark"] .trust-strip-fullbleed, :root[data-theme="dark"] .app-footer-strip { background: var(--bg-subtle); }
+    :root[data-theme="dark"] .trust-icon-box { background: var(--bg-card); }
+    :root[data-theme="dark"] .sg-hero-fullbleed p { color: #D5D9CB !important; }
+    :root[data-theme="dark"] .sg-hero-fullbleed strong { color: #fff; }
+    :root[data-theme="dark"] .hero-headline, :root[data-theme="dark"] .hero-headline em { color: var(--text-main); }
+    :root[data-theme="dark"] .btn-secondary, :root[data-theme="dark"] .modal-card, :root[data-theme="dark"] .tab-btn { background: var(--bg-card); color: var(--text-main); }
+    :root[data-theme="dark"] .tab-btn.active { background: var(--olive-dark); color: #fff; }
+    @media print { .bottom-nav, .side-drawer, .drawer-overlay, .app-dialog-backdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 </head>
@@ -2893,6 +2939,7 @@
   <!-- TOP OLIVE BAR + SUB-NAV -->
   <header class="app-header app-locked" id="appHeader">
     <div class="header-inner">
+      <button type="button" class="header-util-btn hamburger" id="btnDrawer" aria-label="Buka menu" aria-controls="sideDrawer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="brand">
         <div class="brand-icon">🐾</div>
         <div class="brand-text-col">
@@ -2928,6 +2975,9 @@
           <div class="account-dropdown" id="accountDropdown">
             <button type="button" class="dropdown-item" id="btnOpenProfileModal">🏠 Profil Kennel &amp; WhatsApp</button>
             <button type="button" class="dropdown-item" id="btnExportJson">📥 Export Backup (.JSON)</button>
+            <button type="button" class="dropdown-item" id="btnExportCsv">📊 Export Excel (.CSV)</button>
+            <button type="button" class="dropdown-item" id="btnEnableNotif">🔔 Aktifkan Pengingat</button>
+            <button type="button" class="dropdown-item" id="btnThemeHeader">🌙 Mode Gelap / Terang</button>
             <button type="button" class="dropdown-item" id="btnImportTrigger">📤 Import Backup (.JSON)</button>
             <div class="dropdown-divider"></div>
             <button type="button" class="dropdown-item danger" id="btnLogout">🚪 Keluar Akun</button>
@@ -3130,6 +3180,7 @@
           </div>
         </div>
 
+        <div class="zoom-ctrl" aria-label="Zoom silsilah"><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="reset" aria-label="Ukuran asli">⟲</button><button type="button" data-z="in" aria-label="Perbesar">+</button></div>
         <div class="global-canvas-wrap" id="globalCanvasWrap">
           <div class="global-board" id="globalBoard">
             <svg class="global-svg-layer" id="globalSvgLayer"></svg>
@@ -3400,6 +3451,31 @@
     </div>
   </footer>
 
+  <!-- MENU SAMPING (DRAWER) -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="Menu samping" aria-hidden="true">
+    <div class="drawer-head">
+      <div><div class="drawer-brand">🐾 GliderTree</div><div class="drawer-sub" id="drawerKennel"></div><div class="drawer-sub" id="drawerUser"></div></div>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="Tutup menu">&times;</button>
+    </div>
+    <div class="drawer-sec">Menu</div>
+    <button type="button" class="drawer-item" data-go="cards">🐾 Koloni Saya</button>
+    <button type="button" class="drawer-item" data-go="tree">🌳 Silsilah &amp; Simulasi</button>
+    <button type="button" class="drawer-item" data-go="ops">🏠 Kandang &amp; Breeding</button>
+    <button type="button" class="drawer-item" data-go="catalog">🌐 Katalog Publik</button>
+    <button type="button" class="drawer-item" data-go="forum">💬 Forum Diskusi</button>
+    <div class="drawer-sec">Akun &amp; Data</div>
+    <button type="button" class="drawer-item" data-click="btnToggleGuide">🧭 Panduan Memulai</button>
+    <button type="button" class="drawer-item" data-click="btnOpenProfileModal">🏠 Profil Kennel &amp; WhatsApp</button>
+    <button type="button" class="drawer-item" data-click="btnExportJson">📥 Export Backup (.JSON)</button>
+    <button type="button" class="drawer-item" data-click="btnImportTrigger">📤 Import Backup (.JSON)</button>
+    <button type="button" class="drawer-item" data-click="btnExportCsv">📊 Export Excel (.CSV)</button>
+    <button type="button" class="drawer-item" data-click="btnEnableNotif">🔔 Aktifkan Pengingat</button>
+    <button type="button" class="drawer-item" id="btnThemeDrawer">🌙 Mode Gelap / Terang</button>
+    <div id="drawerSupport"></div>
+    <button type="button" class="drawer-item danger" data-click="btnLogout">🚪 Keluar Akun</button>
+  </aside>
+
   <!-- BOTTOM NAV (HP & tablet kecil) -->
   <nav class="bottom-nav" id="bottomNav" aria-label="Menu utama">
     <button type="button" class="bn-item active" data-go="cards"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M9 15c1.5 1.3 4.5 1.3 6 0"/></svg>Koloni</button>
@@ -3530,6 +3606,7 @@
             </div>
           </div>
 
+          <details class="form-more" id="formMore"><summary>➕ Detail tambahan: tanggal, induk, catatan</summary><div class="form-grid" style="margin-top:12px;">
           <div class="form-group">
             <label for="fieldDob">Tanggal Lahir (OOP)</label>
             <input type="date" id="fieldDob" class="form-control">
@@ -3556,6 +3633,7 @@
             <label for="fieldNotes">Catatan Tambahan (Asal / Karakter / Diet)</label>
             <input type="text" id="fieldNotes" class="form-control" placeholder="Contoh: Jinak, doyan ulat hongkong &amp; bubur pepaya">
           </div>
+        </div></details>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="btnCancelModal">Batal</button>
@@ -5625,6 +5703,7 @@
         state.publicCatalog.forEach(row => {
           const gd = row.glider_data || {};
           combinedMap.set(`${row.owner_id}_${row.glider_id}`, {
+            key: `${row.owner_id}_${row.glider_id}`,
             kennelName: row.kennel_name,
             city: row.city,
             whatsapp: row.whatsapp,
@@ -5639,6 +5718,7 @@
               const sire = getGliderById(g.sireId);
               const dam = getGliderById(g.damId);
               combinedMap.set(`${currentUser.id}_${g.id}`, {
+            key: `${currentUser.id}_${g.id}`,
                 kennelName: state.profile.kennelName,
                 city: state.profile.city,
                 whatsapp: state.profile.whatsapp,
@@ -5685,7 +5765,7 @@
           const waLink = cleanWa ? `https://wa.me/${cleanWa}?text=${waMsg}` : "";
 
           return `
-            <article class="catalog-card">
+            <article class="catalog-card" id="joey-${escapeHTML(item.key)}">
               <div class="catalog-photo-box">
                 ${item.photoData
                   ? `<img loading="lazy" src="${escapeHTML(item.photoData)}" alt="${escapeHTML(item.name)}">`
@@ -5714,7 +5794,8 @@
                     ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn btn-success-soft btn-sm" style="width:100%;">💬 Hubungi Breeder via WhatsApp</a>`
                     : `<span style="font-size:0.74rem; color:var(--text-muted);">Kontak WhatsApp belum dicantumkan breeder</span>`
                   }
-                  <button type="button" class="btn btn-secondary btn-sm catalog-share" style="width:100%; margin-top:6px;" data-name="${escapeHTML(item.name)}" data-morph="${escapeHTML(item.morph)}" data-kennel="${escapeHTML(item.kennelName || "Breeder")}">🔗 Bagikan Joey</button>
+                  <button type="button" class="btn btn-secondary btn-sm catalog-share" style="width:100%; margin-top:6px;" data-key="${escapeHTML(item.key)}" data-name="${escapeHTML(item.name)}" data-morph="${escapeHTML(item.morph)}" data-kennel="${escapeHTML(item.kennelName || "Breeder")}">🔗 Bagikan Joey</button>
+                  <button type="button" class="btn btn-ghost btn-sm catalog-kennel" style="width:100%; margin-top:4px;" data-kennel="${escapeHTML(item.kennelName || "")}">🏠 Joey lain dari ${escapeHTML(item.kennelName || "breeder ini")}</button>
                 </div>
               </div>
             </article>
@@ -5947,6 +6028,7 @@
       }
 
       function drawGlobalConnectors() {
+        if (window.__gtZoomSuspend) window.__gtZoomSuspend();
         const board = document.getElementById("globalBoard");
         const svg = document.getElementById("globalSvgLayer");
         if (!board || !svg) return;
@@ -6460,12 +6542,67 @@
         }).join("");
       }
 
+      async function uploadGliderPhoto(dataUrl) {
+        if (!sbClient || !currentUser) return dataUrl;
+        const blob = await (await fetch(dataUrl)).blob();
+        const path = `${currentUser.id}/${Date.now()}.jpg`;
+        const { error } = await sbClient.storage.from("glider-photos").upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+        if (error) throw error;
+        return sbClient.storage.from("glider-photos").getPublicUrl(path).data.publicUrl;
+      }
+
+      function exportCsv() {
+        const rows = [["Nama", "Kelamin", "Morph", "Het", "Kandang", "Lahir (OOP)", "Tgl Adopsi", "Status", "Tgl RIP", "Bapak", "Ibu", "Katalog", "Info Adopsi", "Berat Terakhir (gr)", "Tgl Timbang", "Catatan"]];
+        state.gliders.forEach(g => {
+          const lw = (g.weights || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).pop();
+          const sire = getGliderById(g.sireId), dam = getGliderById(g.damId);
+          rows.push([g.name, g.sex, g.morph, g.het, g.cage, g.dob, g.adoptionDate, g.dod ? "RIP" : "Hidup", g.dod, sire ? sire.name : "", dam ? dam.name : "", g.publicStatus, g.adoptFee, lw ? lw.grams : "", lw ? lw.date : "", g.notes]);
+        });
+        const csv = "\ufeff" + rows.map(r => r.map(v => { let t = String(v == null ? "" : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }).join(",")).join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "glidertree-koloni-" + new Date().toISOString().slice(0, 10) + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast("File CSV diunduh (bisa dibuka di Excel).");
+      }
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+      function maybeNotify() {
+        try {
+          if (!("Notification" in window) || Notification.permission !== "granted") return;
+          const day = new Date().toISOString().slice(0, 10);
+          if (localStorage.getItem("gt-notif-day") === day) return;
+          const msgs = [];
+          state.breedingLogs.filter(b => b.status !== "completed").forEach(b => {
+            const est = b.eventType === "ip" ? addDaysToDateStr(b.eventDate, 65) : addDaysToDateStr(b.eventDate, 81);
+            const d = getDaysDiffFromToday(est);
+            if (d !== null && d >= 0 && d <= 3) { const s1 = getGliderById(b.sireId), m1 = getGliderById(b.damId); msgs.push(`OOP ${s1 ? s1.name : "?"} × ${m1 ? m1.name : "?"} ±${d} hari lagi`); }
+          });
+          state.gliders.forEach(g => {
+            if (g.dod) return;
+            const ref = g.adoptionDate || g.dob; if (!ref) return;
+            const i = getDaysUntilNextAnniversary(ref);
+            if (i && i.daysLeft === 0 && i.yearsCount > 0) msgs.push(`${g.name} berulang tahun ke-${i.yearsCount} 🎂`);
+          });
+          if (!msgs.length) return;
+          localStorage.setItem("gt-notif-day", day);
+          navigator.serviceWorker.ready.then(r => r.showNotification("GliderTree — Hari ini", { body: msgs.join("\n"), icon: "icons/icon-192.png", badge: "icons/icon-192.png" }));
+        } catch (e) { /* abaikan */ }
+      }
+      document.getElementById("btnEnableNotif").addEventListener("click", async () => {
+        if (!("Notification" in window)) return showToast("Browser ini belum mendukung notifikasi.");
+        const perm = await Notification.requestPermission();
+        showToast(perm === "granted" ? "Pengingat aktif! Muncul saat aplikasi dibuka." : "Izin notifikasi ditolak.");
+        if (perm === "granted") maybeNotify();
+      });
+
       function renderToday() {
         const host = document.getElementById("todayPanel");
         if (!host) return;
         const alive = state.gliders.filter(g => !g.dod);
         if (alive.length === 0) { host.style.display = "none"; return; }
         host.style.display = "";
+        maybeNotify();
         const DAY = 86400000, now = Date.now();
         const weigh = alive.map(g => {
           const lw = (g.weights || []).map(w => w.date || "").sort().pop();
@@ -7387,8 +7524,11 @@
           const file = e.target.files[0];
           if (!file) return;
           try {
-            const compressed = await compressImageFileToDataURL(file, 420, 0.78);
-            setModalPhotoPreview(compressed);
+            const compressed = await compressImageFileToDataURL(file, 640, 0.8);
+            let finalUrl = compressed;
+            try { finalUrl = await uploadGliderPhoto(compressed); }
+            catch (upErr) { console.warn(upErr); showToast("Upload ke cloud gagal, foto disimpan di data lokal."); }
+            setModalPhotoPreview(finalUrl);
           } catch (err) {
             showToast("Gagal memproses foto.");
           }
@@ -7820,11 +7960,21 @@ var GT_CONFIG = {
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.catalog-share'); if (!b) return;
-    var url = location.origin + location.pathname + '?page=katalog';
+    var url = location.origin + location.pathname + '?page=katalog' + (b.dataset.key ? '&joey=' + encodeURIComponent(b.dataset.key) : '');
     var text = 'Joey ' + b.dataset.name + ' (' + b.dataset.morph + ') dari ' + b.dataset.kennel + ' — lihat di katalog GliderTree';
     if (navigator.share) navigator.share({ title: 'GliderTree', text: text, url: url }).catch(function () {});
     else window.appCopyFallback(text + ' ' + url);
   });
+  document.addEventListener('click', function (e) {
+    var k = e.target.closest('.catalog-kennel'); if (!k || !k.dataset.kennel) return;
+    var q = document.getElementById('catSearch'); q.value = k.dataset.kennel; q.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('catalogFilters').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  (function () {
+    var j = new URLSearchParams(location.search).get('joey'), g = document.getElementById('publicCatalogGrid'); if (!j || !g) return;
+    var done = false;
+    new MutationObserver(function () { if (done) return; var el = document.getElementById('joey-' + j); if (el) { done = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('joey-flash'); } }).observe(g, { childList: true });
+  })();
   var C = GT_CONFIG, CATS = ['Umum', 'Tanya Pemula', 'Kesehatan', 'Genetika', 'Pakan & Kandang'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -7840,14 +7990,44 @@ var GT_CONFIG = {
     (contact ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(contact) + '">' + esc(C.contactLabel) + '</a>' : '') + '</div>' +
     (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi">' : '') +
     (!donate && !C.qrisImage ? '<p style="margin-top:8px;font-style:italic;">Link donasi belum diatur.</p>' : '') + '</div>';
-  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <span title="Versi aplikasi">v1.4</span>';
+  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <span title="Versi aplikasi">v1.6</span>';
 
-  var sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
+  var isAdmin = false, sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
   var SB_URL = 'https://affodfrwqlmwatvunndv.supabase.co', SB_KEY = 'sb_publishable_GnBdkVcKRkVZ8S6h1taV1Q_TsF4kAQP';
   var name = function () { var m = (user && user.user_metadata) || {}; return (m.kennel_name || m.full_name || m.name || (user && user.email ? user.email.split('@')[0] : 'Breeder')).slice(0, 60); };
 
+  async function checkAdmin() { isAdmin = false; if (!user || !sb) return; try { var r = await sb.rpc('is_forum_admin'); isAdmin = r.data === true; } catch (e) {} }
+  function pickReason() {
+    return new Promise(function (res) {
+      var w = document.createElement('div'); w.className = 'app-dialog-backdrop';
+      w.innerHTML = '<div class="app-dialog"><p><b>Laporkan konten ini?</b><br>Pilih alasan:</p><div class="forum-row" style="flex-direction:column;">' +
+        ['Spam', 'Kasar / menyinggung', 'Penipuan', 'Lainnya'].map(function (r) { return '<button type="button" class="btn btn-secondary btn-sm" data-r="' + r + '">' + r + '</button>'; }).join('') +
+        '<button type="button" class="btn btn-ghost btn-sm" data-r="">Batal</button></div></div>';
+      w.addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b || e.target === w) { w.remove(); res(b ? b.dataset.r : ''); } });
+      document.body.appendChild(w);
+    });
+  }
+  async function report(key) {
+    var a = key.split(':'), reason = await pickReason(); if (!reason) return;
+    var r = await sb.from('forum_reports').insert({ target_type: a[0], target_id: a[1], reason: reason });
+    window.gtToast(r.error ? (r.error.code === '23505' ? 'Anda sudah melaporkan ini.' : 'Gagal mengirim laporan.') : 'Laporan terkirim. Terima kasih!');
+  }
+  async function showReports() {
+    var r = await sb.from('forum_reports').select('*').order('created_at', { ascending: false }).limit(50), rows = r.data || [];
+    var pid = rows.filter(function (x) { return x.target_type === 'post'; }).map(function (x) { return x.target_id; });
+    var cid = rows.filter(function (x) { return x.target_type === 'comment'; }).map(function (x) { return x.target_id; });
+    var P = pid.length ? (await sb.from('forum_posts').select('id,title,body,author_name').in('id', pid)).data || [] : [];
+    var Cm = cid.length ? (await sb.from('forum_comments').select('id,body,author_name').in('id', cid)).data || [] : [];
+    $('fList').innerHTML = '<div class="forum-note"><b>🛡️ Laporan masuk (' + rows.length + ')</b></div>' + (rows.map(function (x) {
+      var t = (x.target_type === 'post' ? P : Cm).filter(function (y) { return y.id === x.target_id; })[0];
+      return '<article class="fp"><div class="fp-meta"><span class="fp-tag">' + (x.target_type === 'post' ? 'Topik' : 'Komentar') + '</span><span>Alasan: <b>' + esc(x.reason) + '</b></span><span>· ' + ago(x.created_at) + '</span></div>' +
+        '<div class="fp-body">' + (t ? esc((t.title ? t.title + ' — ' : '') + (t.author_name || '') + ': ' + t.body.slice(0, 160)) : '(konten sudah dihapus)') + '</div>' +
+        '<div class="forum-row" style="margin-top:8px;">' + (t ? '<button type="button" class="btn btn-danger btn-xs" data-modact="del" data-type="' + esc(x.target_type) + '" data-id="' + esc(x.target_id) + '">Hapus konten</button>' : '') +
+        '<button type="button" class="btn btn-secondary btn-xs" data-modact="ignore" data-rid="' + esc(x.id) + '">Abaikan</button></div></article>';
+    }).join('') || '<div class="forum-note">Tidak ada laporan.</div>');
+  }
   function chips() {
-    $('fChips').innerHTML = ['ALL'].concat(CATS).map(function (c) { return '<button type="button" class="forum-chip' + (c === cat ? ' active' : '') + '" data-cat="' + esc(c) + '">' + (c === 'ALL' ? 'Semua' : esc(c)) + '</button>'; }).join('');
+    $('fChips').innerHTML = ['ALL'].concat(CATS).map(function (c) { return '<button type="button" class="forum-chip' + (c === cat ? ' active' : '') + '" data-cat="' + esc(c) + '">' + (c === 'ALL' ? 'Semua' : esc(c)) + '</button>'; }).join('') + (isAdmin ? '<button type="button" class="forum-chip" id="fAdmin">🛡️ Laporan</button>' : '');
     $('fCat').innerHTML = CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
   }
   function authUI() { $('fNewBtn').style.display = user ? '' : 'none'; $('fLogin').style.display = user ? 'none' : 'block'; if (!user) $('fCompose').style.display = 'none'; }
@@ -7861,7 +8041,7 @@ var GT_CONFIG = {
     $('fList').innerHTML = r.data.length ? r.data.map(function (p) {
       var n = p.forum_comments && p.forum_comments[0] ? p.forum_comments[0].count : 0;
       return '<article class="fp" data-id="' + esc(p.id) + '"><div class="fp-head"><div class="fp-meta"><span class="fp-tag">' + esc(p.category) + '</span><span>' + esc(p.author_name) + '</span><span>· ' + ago(p.created_at) + '</span><span>· 💬 ' + n + '</span>' +
-        (user && user.id === p.user_id ? '<button type="button" class="fp-del" data-delpost="' + esc(p.id) + '">Hapus</button>' : '') + '</div><div class="fp-title">' + esc(p.title) + '</div></div><div class="fp-detail" style="display:none;"><div class="fp-body">' + esc(p.body) + '</div><div class="fp-thread"></div></div></article>';
+        (user && (user.id === p.user_id || isAdmin) ? '<button type="button" class="fp-del" data-delpost="' + esc(p.id) + '">Hapus</button>' : '') + (user && user.id !== p.user_id ? '<button type="button" class="fp-del" data-rep="post:' + esc(p.id) + '">Laporkan</button>' : '') + '</div><div class="fp-title">' + esc(p.title) + '</div></div><div class="fp-detail" style="display:none;"><div class="fp-body">' + esc(p.body) + '</div><div class="fp-thread"></div></div></article>';
     }).join('') : '<div class="forum-note">Belum ada diskusi di kategori ini. Jadilah yang pertama membuat topik!</div>';
     if (openId) openThread(openId, true);
   }
@@ -7875,7 +8055,7 @@ var GT_CONFIG = {
     var r = await sb.from('forum_comments').select('id,user_id,author_name,body,created_at').eq('post_id', id).order('created_at');
     var th = det.querySelector('.fp-thread');
     th.innerHTML = (r.data || []).map(function (c) {
-      return '<div class="fc"><b>' + esc(c.author_name) + '</b><small>' + ago(c.created_at) + '</small>' + (user && user.id === c.user_id ? '<button type="button" class="fp-del" data-delcom="' + esc(c.id) + '">Hapus</button>' : '') + '<p>' + esc(c.body) + '</p></div>';
+      return '<div class="fc"><b>' + esc(c.author_name) + '</b><small>' + ago(c.created_at) + '</small>' + (user && (user.id === c.user_id || isAdmin) ? '<button type="button" class="fp-del" data-delcom="' + esc(c.id) + '">Hapus</button>' : '') + (user && user.id !== c.user_id ? '<button type="button" class="fp-del" data-rep="comment:' + esc(c.id) + '">Laporkan</button>' : '') + '<p>' + esc(c.body) + '</p></div>';
     }).join('') + (user ? '<form class="forum-row" data-comform="' + esc(id) + '"><input class="form-control" style="flex:1;min-width:0;" maxlength="1000" required placeholder="Tulis komentar…"><button class="btn btn-primary btn-sm" type="submit">Kirim</button></form>' : '<div class="forum-note">Masuk untuk berkomentar.</div>');
   }
   function refreshSoon() { clearTimeout(timer); timer = setTimeout(load, 600); }
@@ -7883,8 +8063,8 @@ var GT_CONFIG = {
   async function init() {
     if (sb || !window.supabase) return;
     sb = window.supabase.createClient(SB_URL, SB_KEY);
-    var s = await sb.auth.getSession(); user = s.data.session ? s.data.session.user : null; authUI();
-    sb.auth.onAuthStateChange(function (_e, ses) { user = ses ? ses.user : null; authUI(); if (loaded) load(); });
+    var s = await sb.auth.getSession(); user = s.data.session ? s.data.session.user : null; await checkAdmin(); authUI();
+    sb.auth.onAuthStateChange(function (_e, ses) { user = ses ? ses.user : null; checkAdmin().then(function () { authUI(); chips(); if (loaded) load(); }); });
     sb.channel('forum-live').on('postgres_changes', { event: '*', schema: 'public', table: 'forum_posts' }, refreshSoon)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'forum_comments' }, refreshSoon).subscribe();
   }
@@ -7900,21 +8080,81 @@ var GT_CONFIG = {
     if (dp) { if (await window.appConfirm('Hapus topik ini beserta komentarnya?')) { await sb.from('forum_posts').delete().eq('id', dp.dataset.delpost); load(); } return; }
     var dc = t.closest('[data-delcom]');
     if (dc) { await sb.from('forum_comments').delete().eq('id', dc.dataset.delcom); load(); return; }
+    var rp = t.closest('[data-rep]'); if (rp) { report(rp.dataset.rep); return; }
+    if (t.id === 'fAdmin') { showReports(); return; }
+    var ma = t.closest('[data-modact]');
+    if (ma) {
+      if (ma.dataset.modact === 'del') { await sb.from(ma.dataset.type === 'post' ? 'forum_posts' : 'forum_comments').delete().eq('id', ma.dataset.id); await sb.from('forum_reports').delete().eq('target_id', ma.dataset.id); }
+      else await sb.from('forum_reports').delete().eq('id', ma.dataset.rid);
+      showReports(); return;
+    }
     var head = t.closest('.fp-head'); if (head && !t.closest('.fp-del')) openThread(head.parentElement.dataset.id);
   });
   $('fCompose').addEventListener('submit', async function (e) {
     e.preventDefault(); if (!user) return;
     var r = await sb.from('forum_posts').insert({ author_name: name(), category: $('fCat').value, title: $('fTitle').value.trim(), body: $('fBody').value.trim() });
-    if (r.error) return window.gtToast('Gagal mengirim topik. Coba lagi.');
+    if (r.error) return window.gtToast(/Terlalu banyak/.test(r.error.message || '') ? r.error.message : 'Gagal mengirim topik. Coba lagi.');
     $('fTitle').value = ''; $('fBody').value = ''; $('fCompose').style.display = 'none'; window.gtToast('Topik terkirim!'); load();
   });
   $('fList').addEventListener('submit', async function (e) {
     var f = e.target.closest('[data-comform]'); if (!f) return; e.preventDefault();
     var inp = f.querySelector('input'), v = inp.value.trim(); if (!v || !user) return;
     var r = await sb.from('forum_comments').insert({ post_id: f.dataset.comform, author_name: name(), body: v });
-    if (r.error) return window.gtToast('Gagal mengirim komentar.');
+    if (r.error) return window.gtToast(/Terlalu banyak/.test(r.error.message || '') ? r.error.message : 'Gagal mengirim komentar.');
     inp.value = ''; openThread(f.dataset.comform, true);
   });
+})();
+</script>
+<script>
+/* ===== MENU SAMPING ===== */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var body = document.body;
+  function open() {
+    $('drawerKennel').textContent = ($('headerKennelBadge') || {}).textContent || '';
+    $('drawerUser').textContent = ($('activeUserLabel') || {}).textContent.replace('▾', '').trim();
+    var C = window.GT_CONFIG || {}, url = /^https?:\/\//i.test(C.donateUrl || '') ? C.donateUrl : '';
+    $('drawerSupport').innerHTML = '';
+    if (url) { var a = document.createElement('a'); a.className = 'drawer-item'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '💚 Dukung Developer'; $('drawerSupport').appendChild(a); }
+    body.classList.add('drawer-open'); $('sideDrawer').setAttribute('aria-hidden', 'false');
+  }
+  function close() { body.classList.remove('drawer-open'); $('sideDrawer').setAttribute('aria-hidden', 'true'); }
+  $('btnDrawer').addEventListener('click', open);
+  $('drawerClose').addEventListener('click', close);
+  $('drawerOverlay').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  $('sideDrawer').addEventListener('click', function (e) {
+    var b = e.target.closest('.drawer-item'); if (!b) return;
+    if (b.dataset.go) {
+      var t = document.querySelector('#mainTabs .tab-btn[data-tab="' + b.dataset.go + '"]');
+      if (t) { t.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      close();
+    } else if (b.dataset.click) {
+      close(); var el = $(b.dataset.click); if (el) setTimeout(function () { el.click(); }, 120);
+    } else if (b.tagName === 'A') close();
+  });
+})();
+</script>
+<script>
+/* ===== v1.6: tema, zoom pohon ===== */
+(function () {
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('gt-theme', t); } catch (e) {}
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#14170F' : '#3B4730');
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#btnThemeDrawer,#btnThemeHeader')) setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  var z = 1;
+  function apply() { var b = document.getElementById('globalBoard'); if (!b) return; b.style.transformOrigin = '0 0'; b.style.transform = z === 1 ? '' : 'scale(' + z + ')'; }
+  window.__gtZoomSuspend = function () { var b = document.getElementById('globalBoard'); if (b) b.style.transform = ''; requestAnimationFrame(function () { requestAnimationFrame(apply); }); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-z]'); if (!b) return;
+    z = b.dataset.z === 'in' ? Math.min(2, z + 0.2) : b.dataset.z === 'out' ? Math.max(0.4, z - 0.2) : 1; apply();
+  });
+  var t = document.getElementById('modalTitle'), d = document.getElementById('formMore');
+  if (t && d) new MutationObserver(function () { d.open = /edit/i.test(t.textContent); }).observe(t, { childList: true, characterData: true, subtree: true });
 })();
 </script>
 </body>
