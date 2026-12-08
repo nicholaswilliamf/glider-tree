@@ -2853,6 +2853,11 @@
     :root[data-theme="dark"] .hero-headline, :root[data-theme="dark"] .hero-headline em { color: var(--text-main); }
     :root[data-theme="dark"] .btn-secondary, :root[data-theme="dark"] .modal-card, :root[data-theme="dark"] .tab-btn { background: var(--bg-card); color: var(--text-main); }
     :root[data-theme="dark"] .tab-btn.active { background: var(--olive-dark); color: #fff; }
+
+    .legal-body { font-size: .88rem; line-height: 1.65; max-height: 58vh; overflow-y: auto; padding-right: 4px; color: var(--text-main); }
+    .legal-body h4 { margin: 14px 0 4px; font-size: .92rem; }
+    .legal-body p { color: var(--text-muted); }
+    .auth-card a, .app-footer-strip a { color: var(--olive-dark); text-decoration: underline; }
     @media print { .bottom-nav, .side-drawer, .drawer-overlay, .app-dialog-backdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -2923,6 +2928,7 @@
         </svg>
         <span id="btnGoogleLabel">Lanjutkan dengan Google</span>
       </button>
+      <p style="font-size:.74rem;color:var(--text-muted);text-align:center;margin-top:12px;line-height:1.5;">Dengan melanjutkan, Anda menyetujui <a href="#" data-legal="terms">Syarat Penggunaan</a> dan <a href="#" data-legal="privacy">Kebijakan Privasi</a>.</p>
 
       <div style="margin-top:12px; text-align:center;">
         <button type="button" class="btn btn-secondary btn-sm" id="btnOpenPublicGuest" style="width:100%;">
@@ -2978,6 +2984,8 @@
             <button type="button" class="dropdown-item" id="btnExportCsv">📊 Export Excel (.CSV)</button>
             <button type="button" class="dropdown-item" id="btnEnableNotif">🔔 Aktifkan Pengingat</button>
             <button type="button" class="dropdown-item" id="btnThemeHeader">🌙 Mode Gelap / Terang</button>
+            <button type="button" class="dropdown-item" data-legal="terms">📄 Syarat &amp; Privasi</button>
+            <button type="button" class="dropdown-item" id="btnDeleteAccount" style="color:var(--danger);">🗑️ Hapus Akun Saya</button>
             <button type="button" class="dropdown-item" id="btnImportTrigger">📤 Import Backup (.JSON)</button>
             <div class="dropdown-divider"></div>
             <button type="button" class="dropdown-item danger" id="btnLogout">🚪 Keluar Akun</button>
@@ -3473,8 +3481,39 @@
     <button type="button" class="drawer-item" data-click="btnEnableNotif">🔔 Aktifkan Pengingat</button>
     <button type="button" class="drawer-item" id="btnThemeDrawer">🌙 Mode Gelap / Terang</button>
     <div id="drawerSupport"></div>
+    <button type="button" class="drawer-item" data-legal="terms">📄 Syarat &amp; Privasi</button>
+    <button type="button" class="drawer-item" data-click="btnDeleteAccount" style="color:var(--danger);">🗑️ Hapus Akun Saya</button>
     <button type="button" class="drawer-item danger" data-click="btnLogout">🚪 Keluar Akun</button>
   </aside>
+
+  <!-- MODAL: SYARAT & PRIVASI -->
+  <div class="modal-backdrop" id="legalModal" style="z-index:10050;">
+    <div class="modal-card" style="max-width:720px;">
+      <div class="modal-header"><h2>Syarat &amp; Privasi</h2><button type="button" class="close-btn" id="btnCloseLegal">&times;</button></div>
+      <div class="forum-chips"><button type="button" class="forum-chip active" data-legal-tab="terms">Syarat Penggunaan</button><button type="button" class="forum-chip" data-legal-tab="privacy">Kebijakan Privasi</button></div>
+      <div class="legal-body" id="legalTerms">
+        <p><em>Terakhir diperbarui: 5 Desember 2026</em></p>
+        <h4>1. Tentang layanan</h4><p>GliderTree adalah alat bantu pencatatan koloni, silsilah, dan komunikasi antar breeder Sugar Glider, dikelola oleh <span class="legal-dev">pengembang</span>. Layanan diberikan apa adanya. Hasil kalkulasi genetika dan peluang morph adalah perkiraan, bukan jaminan hasil.</p>
+        <h4>2. Akun</h4><p>Anda bertanggung jawab atas keamanan akun dan kebenaran data yang Anda masukkan.</p>
+        <h4>3. Katalog dan transaksi</h4><p>GliderTree <strong>bukan pihak</strong> dalam jual-beli. Breeder bertanggung jawab atas kebenaran informasi, kondisi hewan, dan kepatuhan pada hukum serta ketentuan satwa yang berlaku. Calon pembeli disarankan memverifikasi sendiri sebelum bertransaksi. Penipuan dilarang dan akun terkait dapat dibatasi.</p>
+        <h4>4. Forum</h4><p>Dilarang: spam, penipuan, konten kasar atau menyinggung (termasuk SARA), dan promosi di luar fitur katalog. Admin dapat menghapus konten dan membatasi akun yang melanggar. Informasi kesehatan di forum bukan pengganti dokter hewan.</p>
+        <h4>5. Konten Anda</h4><p>Data dan foto tetap milik Anda. Dengan mengunggahnya, Anda mengizinkan GliderTree menampilkannya sesuai fitur yang Anda pilih (misalnya katalog publik).</p>
+        <h4>6. Perubahan dan penghentian</h4><p>Fitur dapat berubah. Kami berupaya memberi tahu perubahan penting. Anda dapat berhenti kapan saja dengan menghapus akun.</p>
+        <h4>7. Kontak</h4><p class="legal-contact"></p>
+      </div>
+      <div class="legal-body" id="legalPrivacy" style="display:none;">
+        <p><em>Terakhir diperbarui: 5 Desember 2026</em></p>
+        <h4>Data yang kami simpan</h4><p>Email dan nama akun (dari login Google), data koloni (glider, kandang, berat, catatan), foto, profil kennel (nama, kota, nomor WhatsApp bila diisi), serta topik dan komentar forum. Browser menyimpan cadangan data lokal dan preferensi tema.</p>
+        <h4>Untuk apa</h4><p>Hanya untuk menjalankan fitur aplikasi: menyimpan koloni Anda, menampilkan katalog dan forum, serta mengirim pengingat. Data tidak dijual.</p>
+        <h4>Yang tampil publik</h4><p>Hanya joey yang Anda atur tampil di katalog (beserta nama kennel, kota, dan nomor WhatsApp yang Anda isi), serta topik dan komentar forum dengan nama tampil Anda. Data koloni lainnya hanya dapat dilihat akun Anda.</p>
+        <h4>Penyimpanan dan pihak ketiga</h4><p>Data disimpan di Supabase (database dan foto) dan aplikasi dihosting di Vercel; server penyedia dapat berada di luar Indonesia. Aplikasi memuat font dari Google Fonts.</p>
+        <h4>Hak Anda</h4><p>Anda dapat mengekspor data (JSON/CSV), mengubahnya, atau menghapus <strong>akun beserta seluruh data</strong> lewat menu akun → <em>Hapus Akun Saya</em>. Penghapusan bersifat permanen; salinan cadangan sistem penyedia dapat bertahan sementara sebelum terhapus.</p>
+        <h4>Pengguna di bawah umur</h4><p>Pengguna di bawah 18 tahun sebaiknya menggunakan aplikasi dengan sepengetahuan orang tua atau wali.</p>
+        <h4>Keamanan</h4><p>Kami menerapkan pembatasan akses data per akun, namun tidak ada sistem yang sepenuhnya bebas risiko.</p>
+        <h4>Kontak</h4><p class="legal-contact"></p>
+      </div>
+    </div>
+  </div>
 
   <!-- BOTTOM NAV (HP & tablet kecil) -->
   <nav class="bottom-nav" id="bottomNav" aria-label="Menu utama">
@@ -6567,6 +6606,24 @@
       }
       document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
 
+      async function deleteMyAccount() {
+        if (!sbClient || !currentUser || state.isGuestCatalogMode) return;
+        const ok = await window.appTypeConfirm("Akun dan SEMUA data Anda (glider, kandang, foto, katalog, postingan forum) akan dihapus permanen dan tidak bisa dikembalikan. Disarankan Export Backup (.JSON) dulu.", "HAPUS");
+        if (!ok) return;
+        try {
+          const bucket = sbClient.storage.from("glider-photos");
+          const { data: files } = await bucket.list(currentUser.id, { limit: 1000 });
+          if (files && files.length) await bucket.remove(files.map(f => `${currentUser.id}/${f.name}`));
+          const { error } = await sbClient.rpc("delete_my_account");
+          if (error) throw error;
+          try { localStorage.removeItem(getLocalCacheKey()); } catch (e) {}
+          try { await sbClient.auth.signOut(); } catch (e) {}
+          showToast("Akun dihapus. Terima kasih sudah menggunakan GliderTree.");
+          setTimeout(() => location.reload(), 1500);
+        } catch (err) { console.error(err); showToast("Gagal menghapus akun. Coba lagi atau hubungi developer."); }
+      }
+      document.getElementById("btnDeleteAccount").addEventListener("click", deleteMyAccount);
+
       function maybeNotify() {
         try {
           if (!("Notification" in window) || Notification.permission !== "granted") return;
@@ -7886,6 +7943,17 @@
       wrap.querySelector('[data-r="0"]').focus();
     });
   };
+  window.appTypeConfirm = function (message, word) {
+    return new Promise(function (resolve) {
+      var w = document.createElement('div'); w.className = 'app-dialog-backdrop';
+      w.innerHTML = '<div class="app-dialog" role="alertdialog" aria-modal="true"><p></p><p style="margin-bottom:8px;">Ketik <b></b> untuk melanjutkan:</p><input class="form-control" autocomplete="off" style="margin-bottom:14px;"><div class="app-dialog-actions"><button type="button" class="btn btn-secondary" data-r="0">Batal</button><button type="button" class="btn btn-danger" data-r="1" disabled>Hapus Permanen</button></div></div>';
+      w.querySelectorAll('p')[0].textContent = message; w.querySelector('b').textContent = word;
+      var inp = w.querySelector('input'), ok = w.querySelector('[data-r="1"]');
+      inp.addEventListener('input', function () { ok.disabled = inp.value.trim().toUpperCase() !== word; });
+      w.addEventListener('click', function (e) { if (e.target === w) { w.remove(); return resolve(false); } var b = e.target.closest('[data-r]'); if (b && !b.disabled) { w.remove(); resolve(b.dataset.r === '1'); } });
+      document.body.appendChild(w); inp.focus();
+    });
+  };
   window.appCopyFallback = function (text) {
     var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
@@ -7948,7 +8016,8 @@ var GT_CONFIG = {
   donateLabel: "Traktir Developer ☕",
   qrisImage: "qris.png",                       // ISI (opsional): nama file gambar QRIS di repo, mis. "qris.png"
   contactUrl: "https://wa.me/qr/7CKTGWBOSDBRA1",                      // ISI (opsional): link WhatsApp/Instagram
-  contactLabel: "Hubungi Developer"
+  contactLabel: "Hubungi Developer",
+  contactEmail: "nicholaswilliamf@gmail.com"                     // ISI (opsional): email untuk urusan privasi/hapus data
 };
 (function () {
   document.addEventListener('click', function (e) {
@@ -7990,7 +8059,7 @@ var GT_CONFIG = {
     (contact ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(contact) + '">' + esc(C.contactLabel) + '</a>' : '') + '</div>' +
     (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi">' : '') +
     (!donate && !C.qrisImage ? '<p style="margin-top:8px;font-style:italic;">Link donasi belum diatur.</p>' : '') + '</div>';
-  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <span title="Versi aplikasi">v1.6</span>';
+  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v1.7</span>';
 
   var isAdmin = false, sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
   var SB_URL = 'https://affodfrwqlmwatvunndv.supabase.co', SB_KEY = 'sb_publishable_GnBdkVcKRkVZ8S6h1taV1Q_TsF4kAQP';
@@ -8155,6 +8224,29 @@ var GT_CONFIG = {
   });
   var t = document.getElementById('modalTitle'), d = document.getElementById('formMore');
   if (t && d) new MutationObserver(function () { d.open = /edit/i.test(t.textContent); }).observe(t, { childList: true, characterData: true, subtree: true });
+})();
+</script>
+<script>
+/* ===== v1.7: Syarat & Privasi ===== */
+(function () {
+  var m = document.getElementById('legalModal');
+  function tab(t) {
+    document.getElementById('legalTerms').style.display = t === 'terms' ? '' : 'none';
+    document.getElementById('legalPrivacy').style.display = t === 'privacy' ? '' : 'none';
+    m.querySelectorAll('[data-legal-tab]').forEach(function (b) { b.classList.toggle('active', b.dataset.legalTab === t); });
+  }
+  var C = window.GT_CONFIG || {};
+  m.querySelectorAll('.legal-dev').forEach(function (e) { e.textContent = C.devName || 'pengembang'; });
+  var contact = [];
+  if (C.contactEmail) contact.push('Email: ' + C.contactEmail);
+  if (/^https?:\/\//i.test(C.contactUrl || '')) contact.push('Kontak: ' + C.contactUrl);
+  m.querySelectorAll('.legal-contact').forEach(function (e) { e.textContent = contact.length ? contact.join(' · ') : 'Hubungi pengembang melalui forum GliderTree.'; });
+  document.addEventListener('click', function (e) {
+    var l = e.target.closest('[data-legal]');
+    if (l) { e.preventDefault(); var dr = document.getElementById('sideDrawer'); document.body.classList.remove('drawer-open'); tab(l.dataset.legal); m.classList.add('open'); return; }
+    var t = e.target.closest('[data-legal-tab]'); if (t) tab(t.dataset.legalTab);
+    if (e.target.closest('#btnCloseLegal')) m.classList.remove('open');
+  });
 })();
 </script>
 </body>
