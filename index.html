@@ -2824,7 +2824,7 @@
     .drawer-item:hover, .drawer-item:active { background: var(--olive-soft); }
     .drawer-item.danger { color: var(--danger); margin-top: 8px; border-top: 1px solid var(--border); }
     @media (max-width: 820px) { .hamburger { display: inline-flex; } }
-    @media (max-width: 420px) { .brand-icon { display: none; } }
+    
 
     /* ===== v1.6: FORM BERTAHAP, ZOOM POHON, TEMA GELAP, DLL ===== */
     .form-more { grid-column: 1 / -1; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 10px 14px; }
@@ -2858,6 +2858,35 @@
     .legal-body h4 { margin: 14px 0 4px; font-size: .92rem; }
     .legal-body p { color: var(--text-muted); }
     .auth-card a, .app-footer-strip a { color: var(--olive-dark); text-decoration: underline; }
+
+    /* ===== v1.8: KARTU, FORM RAMAH, LOGO ===== */
+    .card-actions { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px; }
+    .card-actions .ca-cert { grid-column: span 3; } .card-actions .ca-edit { grid-column: span 2; }
+    .card-actions .card-more { grid-column: span 1; } .card-actions .ca-half { grid-column: span 3; }
+    .card-actions .btn { min-height: 42px; font-size: .8rem; justify-content: center; }
+    .card-more-btn { font-size: 1.2rem !important; padding: 0 !important; }
+    .form-sec { font-weight: 800; font-size: .95rem; color: var(--olive-dark); padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--border); }
+    .form-grid > .form-sec:first-of-type { border-top: 0; padding-top: 0; }
+    #gliderForm .form-control, #profileForm .form-control { min-height: 46px; border-radius: 12px; font-size: 1rem; }
+    #gliderForm label, #profileForm label { font-weight: 700; font-size: .88rem; margin-bottom: 6px; display: block; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg button { flex: 1 1 0; min-width: 84px; min-height: 46px; border: 1.5px solid var(--border-strong); background: var(--bg-card); color: var(--text-main); border-radius: 12px; font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
+    .seg button.active { background: var(--olive-dark); border-color: var(--olive-dark); color: #fff; }
+    .seg button:disabled { opacity: .4; cursor: not-allowed; }
+    .seg-hidden { position: absolute !important; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mini-chip { border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-main); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+    .mini-chip.active { background: var(--olive-soft); border-color: var(--olive-dark); color: var(--olive-dark); }
+    .rip-hint { background: var(--warning-bg); color: var(--warning); border-radius: 10px; padding: 10px 12px; }
+    .photo-upload-preview { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    #fieldPhotoPreview, #profLogoPreview { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-strong); }
+    .photo-ph { width: 88px; height: 88px; border-radius: 50%; border: 2px dashed var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; background: var(--bg-subtle); }
+    img[style*="block"] + .photo-ph { display: none; }
+    .modal-footer { position: sticky; bottom: 0; background: var(--bg-card); padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border); }
+    .modal-footer .btn-primary { min-height: 46px; flex: 1; font-size: 1rem; }
+    .brand-icon { overflow: hidden; } .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cert-logo { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 6px; }
+    .kennel-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; }
     @media print { .bottom-nav, .side-drawer, .drawer-overlay, .app-dialog-backdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -2947,7 +2976,7 @@
     <div class="header-inner">
       <button type="button" class="header-util-btn hamburger" id="btnDrawer" aria-label="Buka menu" aria-controls="sideDrawer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="brand">
-        <div class="brand-icon">🐾</div>
+        <div class="brand-icon" id="brandIcon">🐾</div>
         <div class="brand-text-col">
           <div class="brand-title">
             <h1>GliderTree</h1>
@@ -3013,10 +3042,10 @@
   <section class="sg-hero-fullbleed app-locked" id="sgHeroBanner">
     <div class="sg-hero-inner">
       <div>
-        <div class="hero-eyebrow">🌿 Smart Breeder &amp; Colony Workspace</div>
+        <div class="hero-eyebrow">🌿 Catatan Koloni Sugar Glider</div>
         <h2 class="hero-headline">
-          Everything they need.<br>
-          <em>All in one colony.</em>
+          Semua urusan koloni,<br>
+          <em>dalam satu tempat.</em>
         </h2>
         <p class="hero-subcopy">
           Kelola garis silsilah F0–Fn, kalkulasi peluang morph &amp; multi-het secara akurat, cegah risiko inbreeding sekandang, hingga terbitkan Sertifikat Pedigree resmi untuk <strong id="heroKennelName">Tama Exotics</strong>.
@@ -3387,7 +3416,7 @@
       <div class="catalog-banner">
         <div>
           <h2>🌐 Katalog Joey Tersedia &amp; Komunitas Breeder</h2>
-          <p>Menampilkan joey berstatus <strong>Available for Adopt</strong> dari breeder terdaftar lengkap dengan silsilah induk &amp; kontak WhatsApp.</p>
+          <p>Menampilkan joey berstatus <strong>Open Adopt</strong> dari breeder terdaftar lengkap dengan silsilah induk &amp; kontak WhatsApp.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshCatalog">🔄 Muat Ulang</button>
@@ -3540,9 +3569,9 @@
         <input type="hidden" id="fieldPhotoData">
         <div class="form-grid">
           <div class="form-group full">
-            <label for="fieldPhotoInput">Foto Profil Sugar Glider (Opsional)</label>
+            <label for="fieldPhotoInput">Foto Sugar Glider (boleh dikosongkan)</label>
             <div class="photo-upload-preview">
-              <img id="fieldPhotoPreview" src="" alt="Preview" style="display:none;">
+              <img id="fieldPhotoPreview" src="" alt="Preview" style="display:none;"><div class="photo-ph">📷</div>
               <div style="flex:1;">
                 <input type="file" id="fieldPhotoInput" accept="image/*" class="form-control" style="padding:6px;">
                 <span class="form-hint">Otomatis dikompres ringan. Tampil di kartu profil, katalog publik, dan Sertifikat PDF.</span>
@@ -3551,12 +3580,13 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="fieldName">Nama Sugar Glider *</label>
+          <div class="form-sec full">🐾 Identitas</div>
+          <div class="form-group full">
+            <label for="fieldName">Nama *</label>
             <input type="text" id="fieldName" class="form-control" required placeholder="Contoh: Cimol / Makarun">
           </div>
-          <div class="form-group">
-            <label for="fieldSex">Jenis Kelamin *</label>
+          <div class="form-group full">
+            <label for="fieldSex">Jenis kelamin *</label>
             <select id="fieldSex" class="form-control" required>
               <option value="Jantan">Jantan (♂)</option>
               <option value="Betina">Betina (♀)</option>
@@ -3564,7 +3594,7 @@
             </select>
           </div>
 
-          <div class="form-group">
+          <div class="form-group full">
             <label for="fieldCage">Kandang / Koloni</label>
             <input type="text" id="fieldCage" class="form-control" list="cageSuggestions" placeholder="Contoh: Kandang Pair 1">
             <datalist id="cageSuggestions">
@@ -3575,22 +3605,11 @@
             </datalist>
           </div>
 
-          <div class="form-group">
-            <label for="fieldPublicStatus">Status Katalog Publik</label>
-            <select id="fieldPublicStatus" class="form-control">
-              <option value="private">Privat (Koleksi Pribadi)</option>
-              <option value="available">Available for Adopt (Tampil Publik)</option>
-              <option value="booked">Booked / Reserved</option>
-            </select>
-          </div>
+          
 
-          <div class="form-group full" id="adoptPriceGroup" style="display:none;">
-            <label for="fieldAdoptFee">Info Maharan / Keterangan Adopsi (Opsional)</label>
-            <input type="text" id="fieldAdoptFee" class="form-control" placeholder="Contoh: Siap lepas sapih mulai 15 Des, mahar Rp 850.000">
-          </div>
-
+          <div class="form-sec full">🧬 Warna &amp; Genetika</div>
           <div class="form-group full">
-            <label for="fieldMorphSelect">Jenis Morph *</label>
+            <label for="fieldMorphSelect">Morph (warna) *</label>
             <select id="fieldMorphSelect" class="form-control" required>
               <option value="Classic Grey">Classic Grey</option>
               <option value="Leucistic">Leucistic</option>
@@ -3614,7 +3633,7 @@
           </div>
 
           <div class="form-group full">
-            <label>Jenis Het (Bisa pilih lebih dari 1 — Single / Double / Triple Het)</label>
+            <label>Het (gen yang dibawa, boleh lebih dari 1)</label>
             <div class="het-builder-box">
               <div class="het-picker-row">
                 <select id="hetPctSelect" class="form-control" aria-label="Persentase Het">
@@ -3645,9 +3664,9 @@
             </div>
           </div>
 
-          <details class="form-more" id="formMore"><summary>➕ Detail tambahan: tanggal, induk, catatan</summary><div class="form-grid" style="margin-top:12px;">
+          <details class="form-more" id="formMore"><summary>📅 Tanggal, induk &amp; catatan (boleh diisi nanti)</summary><div class="form-grid" style="margin-top:12px;">
           <div class="form-group">
-            <label for="fieldDob">Tanggal Lahir (OOP)</label>
+            <label for="fieldDob">Tanggal Lahir (OOP = keluar kantong)</label>
             <input type="date" id="fieldDob" class="form-control">
           </div>
           <div class="form-group">
@@ -3655,16 +3674,16 @@
             <input type="date" id="fieldAdoptionDate" class="form-control">
           </div>
           <div class="form-group full">
-            <label for="fieldDod">Tanggal Mati / RIP (Kosongkan jika masih hidup)</label>
+            <label for="fieldDod">Tanggal RIP / mati (kosongkan jika masih hidup)</label>
             <input type="date" id="fieldDod" class="form-control">
           </div>
 
           <div class="form-group">
-            <label for="fieldSire">Bapak (Sire / Induk Jantan)</label>
+            <label for="fieldSire">Bapak (induk jantan)</label>
             <select id="fieldSire" class="form-control"></select>
           </div>
           <div class="form-group">
-            <label for="fieldDam">Ibu (Dam / Induk Betina)</label>
+            <label for="fieldDam">Ibu (induk betina)</label>
             <select id="fieldDam" class="form-control"></select>
           </div>
           <div class="form-group full" id="inbreedingWarningBox" style="display:none;"></div>
@@ -3673,10 +3692,25 @@
             <input type="text" id="fieldNotes" class="form-control" placeholder="Contoh: Jinak, doyan ulat hongkong &amp; bubur pepaya">
           </div>
         </div></details>
+          <div class="form-sec full">🌐 Adopsi &amp; Katalog</div>
+          <div class="form-group full">
+            <label for="fieldPublicStatus">Status Adopsi</label>
+            <select id="fieldPublicStatus" class="form-control">
+              <option value="private">Tidak Dijual (Koleksi Pribadi)</option>
+              <option value="available">Open Adopt (Tampil di Katalog)</option>
+              <option value="booked">Booked (Sudah Dipesan)</option>
+            </select>
+          </div>
+
+          <div class="form-group full" id="adoptPriceGroup" style="display:none;">
+            <label for="fieldAdoptFee">Harga / keterangan adopsi (opsional)</label>
+            <input type="text" id="fieldAdoptFee" class="form-control" placeholder="Contoh: Siap lepas sapih mulai 15 Des, mahar Rp 850.000">
+          </div>
+          <div class="form-group full"><p class="form-hint rip-hint" id="ripHint" style="display:none;">🕊️ Glider yang sudah RIP tidak bisa dibuka adopsi. Status otomatis menjadi “Tidak dijual”.</p></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="btnCancelModal">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Data</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan</button>
         </div>
       </form>
     </div>
@@ -3807,6 +3841,15 @@
       </div>
       <form id="profileForm">
         <div class="form-grid">
+          <div class="form-group full">
+            <label>Logo / foto kennel (boleh dikosongkan)</label>
+            <div class="photo-upload-preview">
+              <img id="profLogoPreview" src="" alt="Logo" style="display:none;"><div class="photo-ph">🐾</div>
+              <div style="flex:1;"><input type="file" id="profLogoInput" accept="image/*" class="form-control" style="padding:6px;"><span class="form-hint">Tampil di header, Sertifikat PDF, dan Katalog Publik.</span></div>
+              <button type="button" class="btn btn-danger btn-xs" id="btnClearLogo" style="display:none;">Hapus</button>
+            </div>
+            <input type="hidden" id="profLogoData">
+          </div>
           <div class="form-group full">
             <label for="profKennelName">Nama Kennel / Breeder *</label>
             <input type="text" id="profKennelName" class="form-control" required placeholder="Contoh: Tama Exotics">
@@ -3982,7 +4025,7 @@
           damId: item.damId || "",
           cage: item.cage || "",
           photoData: item.photoData || "",
-          publicStatus: ["private", "available", "booked"].includes(item.publicStatus) ? item.publicStatus : "private",
+          publicStatus: (!item.dod && ["private", "available", "booked"].includes(item.publicStatus)) ? item.publicStatus : "private",
           adoptFee: item.adoptFee || "",
           weights: Array.isArray(item.weights) ? item.weights : [],
           medicalLogs: Array.isArray(item.medicalLogs) ? item.medicalLogs : [],
@@ -4077,7 +4120,8 @@
             state.profile = {
               kennelName: (extra.profile && extra.profile.kennelName) || metaKennel,
               city: (extra.profile && extra.profile.city) || DEFAULT_PROFILE.city,
-              whatsapp: (extra.profile && extra.profile.whatsapp) || metaWa
+              whatsapp: (extra.profile && extra.profile.whatsapp) || metaWa,
+              logo: (extra.profile && extra.profile.logo) || ""
             };
 
             saveLocalCacheOnly();
@@ -4171,6 +4215,7 @@
                 city: state.profile.city || "",
                 whatsapp: state.profile.whatsapp || "",
                 glider_data: {
+                  kennelLogo: state.profile.logo || "",
                   id: g.id,
                   name: g.name,
                   sex: g.sex,
@@ -5437,17 +5482,17 @@
               </div>
 
               <div class="card-actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-action="focus-global" data-id="${escapeHTML(g.id)}">🧬 Cek Jodoh</button>
-                <button type="button" class="btn btn-success-soft btn-sm" data-action="open-health" data-id="${escapeHTML(g.id)}">⚖️ Berat/Vet</button>
+                <button type="button" class="btn btn-primary btn-sm ca-cert" data-action="open-certificate" data-id="${escapeHTML(g.id)}">📜 Cetak Sertifikat</button>
+                <button type="button" class="btn btn-secondary btn-sm ca-edit" data-action="edit" data-id="${escapeHTML(g.id)}">✏️ Edit</button>
                 <div class="card-more">
                   <button type="button" class="btn btn-secondary btn-sm card-more-btn" aria-label="Aksi lainnya" aria-haspopup="true">⋯</button>
                   <div class="card-menu" role="menu">
-                    <button type="button" class="btn btn-secondary btn-sm" data-action="open-certificate" data-id="${escapeHTML(g.id)}">📜 Sertifikat PDF</button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-action="open-transfer" data-id="${escapeHTML(g.id)}">🤝 Transfer</button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHTML(g.id)}">✏️ Edit</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="open-transfer" data-id="${escapeHTML(g.id)}">🤝 Transfer ke Adopter</button>
                     <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHTML(g.id)}">🗑️ Hapus</button>
                   </div>
                 </div>
+                <button type="button" class="btn btn-secondary btn-sm ca-half" data-action="focus-global" data-id="${escapeHTML(g.id)}">🧬 Cek Jodoh</button>
+                <button type="button" class="btn btn-success-soft btn-sm ca-half" data-action="open-health" data-id="${escapeHTML(g.id)}">⚖️ Berat &amp; Vet</button>
               </div>
             </article>
           `;
@@ -5671,7 +5716,7 @@
         document.getElementById("certificateRenderArea").innerHTML = `
           <div class="cert-paper">
             <div class="cert-header">
-              <div class="cert-kennel">${escapeHTML(state.profile.kennelName || "Tama Exotics")} • ${escapeHTML(state.profile.city || "Indonesia")}</div>
+              ${state.profile.logo ? `<img class="cert-logo" src="${escapeHTML(state.profile.logo)}" alt="">` : ""}<div class="cert-kennel">${escapeHTML(state.profile.kennelName || "Tama Exotics")} • ${escapeHTML(state.profile.city || "Indonesia")}</div>
               <div class="cert-title">Official Sugar Glider Pedigree Certificate</div>
               <div class="cert-sub">No. Registrasi Silsilah: <strong>${certCode}</strong> • Diterbitkan: ${todayIssued}</div>
             </div>
@@ -5759,6 +5804,7 @@
               combinedMap.set(`${currentUser.id}_${g.id}`, {
             key: `${currentUser.id}_${g.id}`,
                 kennelName: state.profile.kennelName,
+                kennelLogo: state.profile.logo || "",
                 city: state.profile.city,
                 whatsapp: state.profile.whatsapp,
                 id: g.id,
@@ -5825,7 +5871,7 @@
                 <div style="font-size:0.77rem; color:var(--text-muted);">
                   OOP: <strong>${formatDateID(item.dob)}</strong> ${age ? `(${age})` : ""}<br>
                   Induk: ♂ ${escapeHTML(item.sireInfo || "-")} × ♀ ${escapeHTML(item.damInfo || "-")}<br>
-                  Breeder: <strong>${escapeHTML(item.kennelName || "Breeder")}</strong> ${item.city ? `(${escapeHTML(item.city)})` : ""}
+                  ${item.kennelLogo ? `<img class="kennel-avatar" src="${escapeHTML(item.kennelLogo)}" alt="">` : ""}Breeder: <strong>${escapeHTML(item.kennelName || "Breeder")}</strong> ${item.city ? `(${escapeHTML(item.city)})` : ""}
                 </div>
                 ${item.adoptFee ? `<div style="background:#fef3c7; color:#92400e; padding:5px 8px; border-radius:6px; font-size:0.76rem; font-weight:700;">${escapeHTML(item.adoptFee)}</div>` : ""}
                 <div style="margin-top:auto; padding-top:6px;">
@@ -6581,6 +6627,30 @@
         }).join("");
       }
 
+      function setProfLogo(url) {
+        document.getElementById("profLogoData").value = url || "";
+        const img = document.getElementById("profLogoPreview");
+        img.src = url || ""; img.style.display = url ? "block" : "none";
+        document.getElementById("btnClearLogo").style.display = url ? "" : "none";
+      }
+      document.getElementById("profLogoInput").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        try {
+          const c = await compressImageFileToDataURL(f, 360, 0.85);
+          let u = c;
+          try { u = await uploadGliderPhoto(c); } catch (er) { showToast("Upload ke cloud gagal, logo disimpan lokal."); }
+          setProfLogo(u);
+        } catch (er) { showToast("Gagal membaca gambar."); }
+        e.target.value = "";
+      });
+      document.getElementById("btnClearLogo").addEventListener("click", () => setProfLogo(""));
+      function renderBrandLogo() {
+        const el = document.getElementById("brandIcon"); if (!el) return;
+        el.textContent = "";
+        if (state.profile.logo) { const im = document.createElement("img"); im.src = state.profile.logo; im.alt = ""; el.appendChild(im); }
+        else el.textContent = "🐾";
+      }
+
       async function uploadGliderPhoto(dataUrl) {
         if (!sbClient || !currentUser) return dataUrl;
         const blob = await (await fetch(dataUrl)).blob();
@@ -6712,6 +6782,7 @@
         const heroKennelEl = document.getElementById("heroKennelName");
         if (heroKennelEl) heroKennelEl.textContent = kName;
         renderOnboardingGuide();
+        renderBrandLogo();
         renderToday();
         renderReminders();
         renderStats();
@@ -6940,7 +7011,7 @@
         const name = document.getElementById("fieldName").value.trim();
         const sex = document.getElementById("fieldSex").value;
         const cage = document.getElementById("fieldCage").value.trim();
-        const publicStatus = document.getElementById("fieldPublicStatus").value;
+        const publicStatus = document.getElementById("fieldDod").value ? "private" : document.getElementById("fieldPublicStatus").value;
         const adoptFee = document.getElementById("fieldAdoptFee").value.trim();
         const photoData = document.getElementById("fieldPhotoData").value;
 
@@ -7026,6 +7097,7 @@
         document.getElementById("profKennelName").value = state.profile.kennelName || "";
         document.getElementById("profCity").value = state.profile.city || "";
         document.getElementById("profWhatsapp").value = state.profile.whatsapp || "";
+        setProfLogo(state.profile.logo || "");
         document.getElementById("profileModal").classList.add("open");
       }
 
@@ -7758,6 +7830,7 @@
           state.profile.kennelName = document.getElementById("profKennelName").value.trim() || "Tama Exotics";
           state.profile.city = document.getElementById("profCity").value.trim();
           state.profile.whatsapp = document.getElementById("profWhatsapp").value.trim().replace(/[^0-9]/g, "");
+          state.profile.logo = document.getElementById("profLogoData").value;
           saveState();
           document.getElementById("profileModal").classList.remove("open");
           renderAll();
@@ -8059,7 +8132,7 @@ var GT_CONFIG = {
     (contact ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(contact) + '">' + esc(C.contactLabel) + '</a>' : '') + '</div>' +
     (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi">' : '') +
     (!donate && !C.qrisImage ? '<p style="margin-top:8px;font-style:italic;">Link donasi belum diatur.</p>' : '') + '</div>';
-  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v1.7</span>';
+  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v1.8</span>';
 
   var isAdmin = false, sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
   var SB_URL = 'https://affodfrwqlmwatvunndv.supabase.co', SB_KEY = 'sb_publishable_GnBdkVcKRkVZ8S6h1taV1Q_TsF4kAQP';
@@ -8247,6 +8320,42 @@ var GT_CONFIG = {
     var t = e.target.closest('[data-legal-tab]'); if (t) tab(t.dataset.legalTab);
     if (e.target.closest('#btnCloseLegal')) m.classList.remove('open');
   });
+})();
+</script>
+<script>
+/* ===== v1.8: form ramah (pilihan tombol, chip morph, aturan RIP) ===== */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function seg(id, labels) {
+    var sel = $(id); if (!sel || sel._seg) return;
+    var box = document.createElement('div'); box.className = 'seg';
+    Array.prototype.forEach.call(sel.options, function (o, i) { var b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = labels[i] || o.textContent; box.appendChild(b); });
+    sel.parentNode.insertBefore(box, sel); sel.classList.add('seg-hidden'); sel._seg = box;
+    sel._sync = function () { box.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === sel.value); }); };
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); sel._sync(); });
+    sel.addEventListener('change', sel._sync);
+  }
+  seg('fieldSex', ['♂ Jantan', '♀ Betina', '? Belum tahu']);
+  seg('fieldPublicStatus', ['Tidak dijual', 'Open Adopt', 'Booked']);
+
+  var ms = $('fieldMorphSelect'), row = document.createElement('div'); row.className = 'chip-row';
+  ['Classic Grey', 'Leucistic', 'Mosaic', 'Platinum', 'White Face', 'Albino'].forEach(function (m) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'mini-chip'; b.textContent = m; b.dataset.m = m; row.appendChild(b);
+  });
+  ms.parentNode.insertBefore(row, ms.nextSibling);
+  function syncChips() { row.querySelectorAll('.mini-chip').forEach(function (b) { b.classList.toggle('active', b.dataset.m === ms.value); }); }
+  row.addEventListener('click', function (e) { var b = e.target.closest('.mini-chip'); if (!b) return; ms.value = b.dataset.m; ms.dispatchEvent(new Event('change', { bubbles: true })); syncChips(); });
+  ms.addEventListener('change', syncChips);
+
+  function rip() {
+    var dod = $('fieldDod').value, sel = $('fieldPublicStatus');
+    if (dod && sel.value !== 'private') { sel.value = 'private'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    sel._seg.querySelectorAll('button').forEach(function (b) { b.disabled = !!dod && b.dataset.v !== 'private'; });
+    $('ripHint').style.display = dod ? 'block' : 'none'; sel._sync();
+  }
+  $('fieldDod').addEventListener('input', rip); $('fieldDod').addEventListener('change', rip);
+  var modal = $('gliderModal');
+  new MutationObserver(function () { if (modal.classList.contains('open')) { $('fieldSex')._sync(); syncChips(); rip(); } }).observe(modal, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
