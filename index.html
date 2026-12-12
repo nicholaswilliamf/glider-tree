@@ -2889,12 +2889,12 @@
     .kennel-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; }
 
     /* ===== v1.9: ILUSTRASI CORAK MORPH ===== */
-    .morph-pattern { display: flex; gap: 12px; align-items: center; margin: 8px 0; padding: 8px; background: var(--bg-subtle); border-radius: 12px; }
-    .mp-art svg { width: 76px; height: 91px; display: block; flex: 0 0 auto; }
-    .mp-text { font-size: .78rem; line-height: 1.5; color: var(--text-muted); min-width: 0; }
+    .morph-pattern { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px 0; padding: 12px; background: var(--bg-subtle); border-radius: 14px; text-align: center; }
+    .mp-art svg { width: 150px; height: 180px; display: block; margin: 0 auto; filter: drop-shadow(0 3px 6px rgba(0,0,0,.12)); }
+    .mp-text { font-size: .76rem; line-height: 1.5; color: var(--text-muted); min-width: 0; }
     .mp-text b { color: var(--text-main); }
-    .mp-text a { color: var(--olive-dark); font-weight: 700; text-decoration: underline; display: inline-block; margin-top: 2px; }
-    .mp-text small { display: block; opacity: .8; margin-top: 2px; }
+    .mp-text a { color: var(--olive-dark); font-weight: 700; text-decoration: underline; display: inline-block; margin-top: 4px; }
+    .mp-text small { display: block; opacity: .75; margin-top: 2px; }
     @media print { .bottom-nav, .side-drawer, .drawer-overlay, .app-dialog-backdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -8142,7 +8142,7 @@ var GT_CONFIG = {
     (contact ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(contact) + '">' + esc(C.contactLabel) + '</a>' : '') + '</div>' +
     (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi">' : '') +
     (!donate && !C.qrisImage ? '<p style="margin-top:8px;font-style:italic;">Link donasi belum diatur.</p>' : '') + '</div>';
-  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v1.8</span>';
+  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v1.9</span>';
 
   var isAdmin = false, sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
   var SB_URL = 'https://affodfrwqlmwatvunndv.supabase.co', SB_KEY = 'sb_publishable_GnBdkVcKRkVZ8S6h1taV1Q_TsF4kAQP';
