@@ -2,7 +2,7 @@
   "id": "/",
   "name": "GliderTree — Koloni & Genetika Sugar Glider",
   "short_name": "GliderTree",
-  "description": "Manajemen koloni Sugar Glider, kandang, silsilah & genetika, sertifikat pedigree PDF, dan katalog multi-breeder.",
+  "description": "Catatan koloni, silsilah, dan sertifikat pedigree Sugar Glider.",
   "lang": "id",
   "start_url": "./index.html",
   "scope": "./",
