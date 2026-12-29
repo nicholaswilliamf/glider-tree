@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>GliderTree — Manajemen Koloni, Silsilah &amp; Genetika Sugar Glider</title>
+  <title>GliderTree — Catatan Koloni &amp; Silsilah Sugar Glider</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
@@ -2895,6 +2895,19 @@
     .mp-text b { color: var(--text-main); }
     .mp-text a { color: var(--olive-dark); font-weight: 700; text-decoration: underline; display: inline-block; margin-top: 4px; }
     .mp-text small { display: block; opacity: .75; margin-top: 2px; }
+
+    /* ===== v2.0: CROP FOTO ===== */
+    .crop-dialog { max-width: 400px; text-align: center; }
+    .crop-title { font-family: var(--font-serif); font-size: 1.1rem; margin-bottom: 10px; }
+    .crop-seg { margin-bottom: 8px; }
+    .crop-stage { display: block; margin: 8px auto; border-radius: 12px; background: #222; cursor: grab; touch-action: none; }
+    .crop-stage:active { cursor: grabbing; }
+    .crop-zoom { display: flex; align-items: center; gap: 10px; justify-content: center; font-size: .85rem; font-weight: 700; }
+    .crop-zoom input { flex: 1; }
+    .crop-tip { font-size: .78rem; color: var(--text-muted); margin: 6px 0 12px !important; }
+    .crop-actions { display: flex; gap: 8px; }
+    .crop-actions .btn { min-height: 44px; }
+    .crop-actions .btn-primary { flex: 1; }
     @media print { .bottom-nav, .side-drawer, .drawer-overlay, .app-dialog-backdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -2906,7 +2919,7 @@
     <div class="auth-card">
       <div class="auth-logo">SG</div>
       <h1 class="auth-title">GliderTree Colony</h1>
-      <p class="auth-subtitle" id="authSubtitleText">Catat silsilah, cek kecocokan genetika &amp; pantau kandang Sugar Glider</p>
+      <p class="auth-subtitle" id="authSubtitleText">Catat koloni, cek jodoh, dan pantau kandang Sugar Glider kamu</p>
 
       <div class="auth-mode-tabs">
         <button type="button" class="auth-mode-btn active" id="btnModeLogin">Masuk Akun</button>
@@ -2927,7 +2940,7 @@
           <input type="password" id="authPassword" class="form-control" required autocomplete="current-password" placeholder="Masukkan password akun Anda">
         </div>
         <button type="submit" class="btn btn-primary" id="btnAuthSubmit" style="width:100%; padding:11px; font-size:0.9rem;">
-          Masuk ke Dashboard
+          Masuk
         </button>
       </form>
 
@@ -2965,7 +2978,7 @@
         </svg>
         <span id="btnGoogleLabel">Lanjutkan dengan Google</span>
       </button>
-      <p style="font-size:.74rem;color:var(--text-muted);text-align:center;margin-top:12px;line-height:1.5;">Dengan melanjutkan, Anda menyetujui <a href="#" data-legal="terms">Syarat Penggunaan</a> dan <a href="#" data-legal="privacy">Kebijakan Privasi</a>.</p>
+      <p style="font-size:.74rem;color:var(--text-muted);text-align:center;margin-top:12px;line-height:1.5;">Dengan lanjut, kamu setuju dengan <a href="#" data-legal="terms">Syarat Penggunaan</a> dan <a href="#" data-legal="privacy">Kebijakan Privasi</a>.</p>
 
       <div style="margin-top:12px; text-align:center;">
         <button type="button" class="btn btn-secondary btn-sm" id="btnOpenPublicGuest" style="width:100%;">
@@ -2974,7 +2987,7 @@
       </div>
 
       <div class="auth-footer-note">
-        🔒 Data koloni tersimpan aman per akun di Supabase Cloud.
+        🔒 Datamu disimpan di akun kamu sendiri (Supabase).
       </div>
     </div>
   </div>
@@ -3017,18 +3030,14 @@
           </button>
           <div class="account-dropdown" id="accountDropdown">
             <button type="button" class="dropdown-item" id="btnOpenProfileModal">🏠 Profil Kennel &amp; WhatsApp</button>
-            <button type="button" class="dropdown-item" id="btnExportJson">📥 Export Backup (.JSON)</button>
-            <button type="button" class="dropdown-item" id="btnExportCsv">📊 Export Excel (.CSV)</button>
             <button type="button" class="dropdown-item" id="btnEnableNotif">🔔 Aktifkan Pengingat</button>
             <button type="button" class="dropdown-item" id="btnThemeHeader">🌙 Mode Gelap / Terang</button>
             <button type="button" class="dropdown-item" data-legal="terms">📄 Syarat &amp; Privasi</button>
             <button type="button" class="dropdown-item" id="btnDeleteAccount" style="color:var(--danger);">🗑️ Hapus Akun Saya</button>
-            <button type="button" class="dropdown-item" id="btnImportTrigger">📤 Import Backup (.JSON)</button>
             <div class="dropdown-divider"></div>
             <button type="button" class="dropdown-item danger" id="btnLogout">🚪 Keluar Akun</button>
           </div>
         </div>
-        <input type="file" id="importFileInput" accept=".json" style="display:none">
       </div>
     </div>
 
@@ -3056,14 +3065,14 @@
           <em>dalam satu tempat.</em>
         </h2>
         <p class="hero-subcopy">
-          Kelola garis silsilah F0–Fn, kalkulasi peluang morph &amp; multi-het secara akurat, cegah risiko inbreeding sekandang, hingga terbitkan Sertifikat Pedigree resmi untuk <strong id="heroKennelName">Tama Exotics</strong>.
+          Catat silsilah F0–Fn, cek peluang morph dan het anakan, hindari kawin sedarah di satu kandang, lalu cetak sertifikat pedigree untuk <strong id="heroKennelName">Tama Exotics</strong>.
         </p>
         <div class="hero-cta-row">
           <button type="button" class="btn btn-primary" id="btnHeroAddGlider">+ Tambah Glider Baru</button>
           <button type="button" class="btn btn-secondary" id="btnHeroOpenSim">🧬 Cek Jodoh &amp; Simulasi Morph</button>
         </div>
         <div class="hero-feature-pills">
-          <span class="hero-mini-chip">✓ Anti-Inbreeding Guard</span>
+          <span class="hero-mini-chip">✓ Cek anti sedarah</span>
           <span class="hero-mini-chip">✓ Kalender IP &amp; OOP</span>
           <span class="hero-mini-chip">✓ Kurva Berat &amp; Vet</span>
           <span class="hero-mini-chip">✓ Sertifikat Pedigree PDF</span>
@@ -3084,8 +3093,8 @@
     <section class="onboarding-card" id="onboardingCard" style="display:none;">
       <div class="onboarding-top">
         <div>
-          <div class="onboarding-title">🧭 Panduan Cepat Memulai di GliderTree</div>
-          <p class="onboarding-desc">Ikuti 3 langkah berurutan di bawah ini agar data koloni, pohon silsilah, dan kalkulator genetika Anda berjalan otomatis.</p>
+          <div class="onboarding-title">🧭 Mulai dari sini</div>
+          <p class="onboarding-desc">Cukup 3 langkah ini, sisanya dihitung otomatis.</p>
         </div>
         <button type="button" class="btn btn-ghost btn-xs" id="btnDismissGuide" title="Sembunyikan panduan ini">Tutup &times;</button>
       </div>
@@ -3095,8 +3104,8 @@
           <div class="step-badge-row">
             <span class="step-num" id="step1Badge">Langkah 1</span>
           </div>
-          <div class="step-title">1. Input Indukan Awal (F0)</div>
-          <p class="step-text">Masukkan data Sugar Glider Anda (Nama, Kelamin, Morph, dan Het). Kosongkan Bapak/Ibu jika merupakan indukan awal dari luar.</p>
+          <div class="step-title">1. Masukkan induk pertama (F0)</div>
+          <p class="step-text">Isi data glider kamu (nama, kelamin, morph, het). Bapak/Ibu boleh dikosongkan kalau glidernya dari luar.</p>
           <button type="button" class="btn btn-primary btn-sm" id="btnStep1Add">+ Tambah Glider Pertama</button>
         </div>
 
@@ -3104,8 +3113,8 @@
           <div class="step-badge-row">
             <span class="step-num" id="step2Badge">Langkah 2</span>
           </div>
-          <div class="step-title">2. Cek Kecocokan &amp; Simulasi</div>
-          <p class="step-text">Buka tab <strong>Silsilah &amp; Simulasi</strong>, lalu klik salah satu glider untuk melihat pasangan yang aman (anti-inbreeding) beserta persentase morph anaknya.</p>
+          <div class="step-title">2. Cek jodoh &amp; simulasi</div>
+          <p class="step-text">Buka tab <strong>Silsilah &amp; Simulasi</strong>, lalu klik satu glider untuk lihat pasangan yang aman dan peluang morph anaknya.</p>
           <button type="button" class="btn btn-secondary btn-sm" id="btnStep2Tree">🌳 Buka Silsilah &amp; Simulasi</button>
         </div>
 
@@ -3113,8 +3122,8 @@
           <div class="step-badge-row">
             <span class="step-num" id="step3Badge">Langkah 3</span>
           </div>
-          <div class="step-title">3. Pantau Kandang &amp; Jadwal OOP</div>
-          <p class="step-text">Kelompokkan glider per kandang dan catat tanggal kawin/IP agar sistem otomatis menghitung jadwal keluar kantong (OOP) dan lepas sapih.</p>
+          <div class="step-title">3. Pantau kandang &amp; jadwal OOP</div>
+          <p class="step-text">Kelompokkan glider per kandang dan catat tanggal kawin/IP. Jadwal keluar kantong (OOP) dan lepas sapih dihitung otomatis.</p>
           <button type="button" class="btn btn-secondary btn-sm" id="btnStep3Ops">🏠 Kelola Kandang &amp; IP</button>
         </div>
       </div>
@@ -3126,7 +3135,7 @@
     <section class="reminder-panel" id="reminderPanel" style="display:none;">
       <div class="reminder-header">
         <h2>🔔 Pengingat Penting Koloni</h2>
-        <span style="font-size:0.73rem; color:var(--text-muted);">Otomatis memantau jadwal OOP, ulang tahun &amp; peringatan kandang</span>
+        <span style="font-size:0.73rem; color:var(--text-muted);">Jadwal OOP, ulang tahun, dan peringatan kandang muncul di sini</span>
       </div>
       <div class="reminder-grid" id="reminderGrid"></div>
     </section>
@@ -3194,8 +3203,8 @@
     <section id="tab-tree" class="tab-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
         <div class="sub-switcher" role="group" aria-label="Pilih Mode Silsilah atau Simulasi">
-          <button type="button" class="sub-switch-btn active" data-gen-mode="pedigree">🌳 Peta Silsilah &amp; Cek Jodoh Koloni</button>
-          <button type="button" class="sub-switch-btn" data-gen-mode="sandbox">🧬 Kalkulator Kawin Bebas (Tanpa Input Data)</button>
+          <button type="button" class="sub-switch-btn active" data-gen-mode="pedigree">🌳 Silsilah &amp; Cek Jodoh</button>
+          <button type="button" class="sub-switch-btn" data-gen-mode="sandbox">🧬 Simulasi Cepat (tanpa input data)</button>
         </div>
         <span style="font-size:0.78rem; color:var(--text-muted);">Pilih mode sesuai kebutuhan Anda</span>
       </div>
@@ -3241,8 +3250,8 @@
         <div class="sandbox-wrapper">
           <div class="sandbox-top-header">
             <div>
-              <h2>🧬 Simulasi Breeding Bebas (Morph &amp; Het Apapun)</h2>
-              <p>Uji coba persilangan bebas tanpa harus memasukkan data ke daftar koloni. Mendukung multi-het (100% / 66% / 50%), alelik Leu–Plat, serta gen masked.</p>
+              <h2>🧬 Coba Kawinkan Morph Apa Saja</h2>
+              <p>Coba pasangkan morph apa saja tanpa harus input ke daftar koloni. Bisa multi-het (100% / 66% / 50%), Leu–Plat, dan gen masked.</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" id="btnSandboxReset">Kosongkan Form</button>
           </div>
@@ -3283,13 +3292,13 @@
                   <option value="Caramel">Caramel</option>
                   <option value="Caramel Albino">Caramel Albino</option>
                   <option value="Ringtail">Ringtail</option>
-                  <option value="CUSTOM">+ Ketik Morph Kustom...</option>
+                  <option value="CUSTOM">+ Morph lain (ketik sendiri)...</option>
                 </select>
                 <input type="text" id="sbMorphCustomA" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik kombinasi morph bebas...">
               </div>
 
               <div class="form-group">
-                <label>Gen Het Induk 1 (Bisa tambah lebih dari 1)</label>
+                <label>Het Induk 1 (boleh lebih dari satu)</label>
                 <div class="het-builder-box">
                   <div class="het-picker-row">
                     <select id="sbHetPctA" class="form-control" aria-label="Persentase Het Induk 1">
@@ -3350,13 +3359,13 @@
                   <option value="Caramel">Caramel</option>
                   <option value="Caramel Albino">Caramel Albino</option>
                   <option value="Ringtail">Ringtail</option>
-                  <option value="CUSTOM">+ Ketik Morph Kustom...</option>
+                  <option value="CUSTOM">+ Morph lain (ketik sendiri)...</option>
                 </select>
                 <input type="text" id="sbMorphCustomB" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik kombinasi morph bebas...">
               </div>
 
               <div class="form-group">
-                <label>Gen Het Induk 2 (Bisa tambah lebih dari 1)</label>
+                <label>Het Induk 2 (boleh lebih dari satu)</label>
                 <div class="het-builder-box">
                   <div class="het-picker-row">
                     <select id="sbHetPctB" class="form-control" aria-label="Persentase Het Induk 2">
@@ -3398,8 +3407,8 @@
         <div class="section-card">
           <div class="section-card-header">
             <div>
-              <h3>🏠 Manajemen Kandang &amp; Deteksi Risiko Sekandang</h3>
-              <p style="font-size:0.79rem; color:var(--text-muted);">Otomatis memberi peringatan jika ada jantan &amp; betina sedarah atau masih terlalu muda (&lt; 7 bulan) di kandang yang sama.</p>
+              <h3>🏠 Kandang &amp; Risiko Sekandang</h3>
+              <p style="font-size:0.79rem; color:var(--text-muted);">Kamu dapat peringatan kalau satu kandang berisi jantan &amp; betina yang sedarah atau masih terlalu muda (&lt; 7 bulan).</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" id="btnQuickAssignCage">+ Atur Kandang di Koloni</button>
           </div>
@@ -3409,8 +3418,8 @@
         <div class="section-card">
           <div class="section-card-header">
             <div>
-              <h3>📅 Tracker Siklus Kawin, In Pouch (IP) &amp; Prediksi OOP</h3>
-              <p style="font-size:0.79rem; color:var(--text-muted);">Catat tanggal kawin atau terlihat IP → sistem menghitung estimasi OOP (+16 hr bunting + 65 hr kantong) &amp; lepas sapih.</p>
+              <h3>📅 Jadwal Kawin, IP &amp; Perkiraan OOP</h3>
+              <p style="font-size:0.79rem; color:var(--text-muted);">Catat tanggal kawin atau saat IP terlihat, nanti perkiraan OOP (+16 hari bunting + 65 hari di kantong) dan lepas sapih dihitung otomatis.</p>
             </div>
             <button type="button" class="btn btn-primary btn-sm" id="btnOpenBreedingModal">+ Catat Kawin / IP Baru</button>
           </div>
@@ -3424,7 +3433,7 @@
       <div class="catalog-banner">
         <div>
           <h2>🌐 Katalog Joey Tersedia &amp; Komunitas Breeder</h2>
-          <p>Menampilkan joey berstatus <strong>Open Adopt</strong> dari breeder terdaftar lengkap dengan silsilah induk &amp; kontak WhatsApp.</p>
+          <p>Joey berstatus <strong>Open Adopt</strong> dari para breeder, lengkap dengan silsilah induk dan kontak WhatsApp.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshCatalog">🔄 Muat Ulang</button>
@@ -3454,7 +3463,7 @@
             <div class="forum-row"><button type="submit" class="btn btn-primary btn-sm">Kirim Topik</button>
               <button type="button" class="btn btn-secondary btn-sm" id="fCancel">Batal</button></div>
           </form>
-          <div id="fLogin" class="forum-note" style="display:none;">Masuk ke akun Anda untuk membuat topik dan berkomentar. Membaca forum terbuka untuk semua.</div>
+          <div id="fLogin" class="forum-note" style="display:none;">Masuk dulu untuk bikin topik dan komentar. Forum bisa dibaca siapa saja.</div>
           <div id="fList" class="forum-list"><div class="forum-note">Memuat diskusi…</div></div>
         </div>
         <aside class="forum-side" id="fSide"></aside>
@@ -3468,7 +3477,7 @@
     <div class="footer-inner">
       <div>
         <div class="footer-brand-title">🐾 GliderTree</div>
-        <p style="line-height:1.5;">Platform manajemen koloni Sugar Glider, silsilah F0–Fn, kalkulasi genetika multi-het, dan sertifikat pedigree digital.</p>
+        <p style="line-height:1.5;">Catatan koloni, silsilah, dan hitung genetika Sugar Glider, plus sertifikat pedigree.</p>
       </div>
       <div class="footer-col">
         <h4>Navigasi Koloni</h4>
@@ -3481,8 +3490,8 @@
       <div class="footer-col">
         <h4>Operasional</h4>
         <ul>
-          <li><button type="button" data-ed-nav="ops">Manajemen Kandang</button></li>
-          <li><button type="button" data-ed-nav="ops">Tracker IP &amp; OOP</button></li>
+          <li><button type="button" data-ed-nav="ops">Kandang</button></li>
+          <li><button type="button" data-ed-nav="ops">Jadwal IP &amp; OOP</button></li>
           <li><button type="button" data-ed-nav="catalog">Katalog Publik</button></li>
         </ul>
       </div>
@@ -3490,7 +3499,6 @@
         <h4>Akun &amp; Backup</h4>
         <ul>
           <li><button type="button" id="btnFooterProfile">Profil Kennel</button></li>
-          <li><button type="button" id="btnFooterExport">Export Backup JSON</button></li>
         </ul>
       </div>
     </div>
@@ -3512,9 +3520,6 @@
     <div class="drawer-sec">Akun &amp; Data</div>
     <button type="button" class="drawer-item" data-click="btnToggleGuide">🧭 Panduan Memulai</button>
     <button type="button" class="drawer-item" data-click="btnOpenProfileModal">🏠 Profil Kennel &amp; WhatsApp</button>
-    <button type="button" class="drawer-item" data-click="btnExportJson">📥 Export Backup (.JSON)</button>
-    <button type="button" class="drawer-item" data-click="btnImportTrigger">📤 Import Backup (.JSON)</button>
-    <button type="button" class="drawer-item" data-click="btnExportCsv">📊 Export Excel (.CSV)</button>
     <button type="button" class="drawer-item" data-click="btnEnableNotif">🔔 Aktifkan Pengingat</button>
     <button type="button" class="drawer-item" id="btnThemeDrawer">🌙 Mode Gelap / Terang</button>
     <div id="drawerSupport"></div>
@@ -3544,7 +3549,7 @@
         <h4>Untuk apa</h4><p>Hanya untuk menjalankan fitur aplikasi: menyimpan koloni Anda, menampilkan katalog dan forum, serta mengirim pengingat. Data tidak dijual.</p>
         <h4>Yang tampil publik</h4><p>Hanya joey yang Anda atur tampil di katalog (beserta nama kennel, kota, dan nomor WhatsApp yang Anda isi), serta topik dan komentar forum dengan nama tampil Anda. Data koloni lainnya hanya dapat dilihat akun Anda.</p>
         <h4>Penyimpanan dan pihak ketiga</h4><p>Data disimpan di Supabase (database dan foto) dan aplikasi dihosting di Vercel; server penyedia dapat berada di luar Indonesia. Aplikasi memuat font dari Google Fonts.</p>
-        <h4>Hak Anda</h4><p>Anda dapat mengekspor data (JSON/CSV), mengubahnya, atau menghapus <strong>akun beserta seluruh data</strong> lewat menu akun → <em>Hapus Akun Saya</em>. Penghapusan bersifat permanen; salinan cadangan sistem penyedia dapat bertahan sementara sebelum terhapus.</p>
+        <h4>Hak Anda</h4><p>Kamu dapat mengubah data kamu sendiri atau menghapus <strong>akun beserta seluruh data</strong> lewat menu akun → <em>Hapus Akun Saya</em>. Penghapusan bersifat permanen; salinan cadangan sistem penyedia dapat bertahan sementara sebelum terhapus.</p>
         <h4>Pengguna di bawah umur</h4><p>Pengguna di bawah 18 tahun sebaiknya menggunakan aplikasi dengan sepengetahuan orang tua atau wali.</p>
         <h4>Keamanan</h4><p>Kami menerapkan pembatasan akses data per akun, namun tidak ada sistem yang sepenuhnya bebas risiko.</p>
         <h4>Kontak</h4><p class="legal-contact"></p>
@@ -3582,7 +3587,7 @@
               <img id="fieldPhotoPreview" src="" alt="Preview" style="display:none;"><div class="photo-ph">📷</div>
               <div style="flex:1;">
                 <input type="file" id="fieldPhotoInput" accept="image/*" class="form-control" style="padding:6px;">
-                <span class="form-hint">Otomatis dikompres ringan. Tampil di kartu profil, katalog publik, dan Sertifikat PDF.</span>
+                <span class="form-hint">Boleh dipotong (crop) dulu atau pakai foto utuh. Tampil di kartu, katalog, dan sertifikat.</span>
               </div>
               <button type="button" class="btn btn-danger btn-xs" id="btnClearPhoto" style="display:none;">Hapus Foto</button>
             </div>
@@ -3696,7 +3701,7 @@
           </div>
           <div class="form-group full" id="inbreedingWarningBox" style="display:none;"></div>
           <div class="form-group full">
-            <label for="fieldNotes">Catatan Tambahan (Asal / Karakter / Diet)</label>
+            <label for="fieldNotes">Catatan (asal, sifat, makanan)</label>
             <input type="text" id="fieldNotes" class="form-control" placeholder="Contoh: Jinak, doyan ulat hongkong &amp; bubur pepaya">
           </div>
         </div></details>
@@ -3728,7 +3733,7 @@
   <div class="modal-backdrop" id="healthModal">
     <div class="modal-card modal-wide">
       <div class="modal-header">
-        <h2 id="healthModalTitle">⚖️ Log Berat Badan &amp; Catatan Medis</h2>
+        <h2 id="healthModalTitle">⚖️ Berat Badan &amp; Catatan Kesehatan</h2>
         <button type="button" class="close-btn" id="btnCloseHealthModal">&times;</button>
       </div>
       <input type="hidden" id="healthGliderId">
@@ -3844,7 +3849,7 @@
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>👤 Pengaturan Profil Kennel &amp; Breeder</h2>
+        <h2>👤 Profil Kennel</h2>
         <button type="button" class="close-btn" id="btnCloseProfileModal">&times;</button>
       </div>
       <form id="profileForm">
@@ -3891,9 +3896,9 @@
         <input type="hidden" id="transferGliderId">
         <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;" id="transferDescText"></p>
         <div class="form-group" style="margin-bottom:12px;">
-          <label for="transferTargetEmail">Email Akun GliderTree Penerima (Adopter) *</label>
+          <label for="transferTargetEmail">Email akun GliderTree adopter *</label>
           <input type="email" id="transferTargetEmail" class="form-control" required placeholder="adopter@email.com">
-          <span class="form-hint">Data joey beserta catatan silsilah 2 generasi induknya akan disalin ke akun adopter tanpa menghapus arsip riwayat indukanmu.</span>
+          <span class="form-hint">Data joey dan silsilah 2 generasi induknya akan disalin ke akun adopter. Catatan di akunmu tetap ada.</span>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="btnCancelTransferModal">Batal</button>
@@ -4324,8 +4329,6 @@
         document.getElementById("cloudSyncBadge").style.display = "inline-flex";
         document.getElementById("btnToggleGuide").style.display = "inline-flex";
         document.getElementById("btnOpenProfileModal").style.display = "flex";
-        document.getElementById("btnExportJson").style.display = "flex";
-        document.getElementById("btnImportTrigger").style.display = "flex";
         const divEl = document.querySelector("#accountDropdown .dropdown-divider");
         if (divEl) divEl.style.display = "block";
 
@@ -4351,8 +4354,6 @@
         document.getElementById("cloudSyncBadge").style.display = "none";
         document.getElementById("btnToggleGuide").style.display = "none";
         document.getElementById("btnOpenProfileModal").style.display = "none";
-        document.getElementById("btnExportJson").style.display = "none";
-        document.getElementById("btnImportTrigger").style.display = "none";
         const divEl = document.querySelector("#accountDropdown .dropdown-divider");
         if (divEl) divEl.style.display = "none";
 
@@ -5326,14 +5327,14 @@
               <div class="trust-icon-box male-tint">♂♀</div>
               <div>
                 <div class="trust-title"><strong>${males}</strong> Jantan • <strong>${females}</strong> Betina</div>
-                <div class="trust-sub">Rasio indukan siap pantau</div>
+                <div class="trust-sub">Jantan dan betina di koloni</div>
               </div>
             </div>
             <div class="trust-metric-item">
               <div class="trust-icon-box">🏠</div>
               <div>
                 <div class="trust-title"><strong>${activeCages}</strong> Kandang Aktif</div>
-                <div class="trust-sub">Deteksi otomatis anti-inbreeding</div>
+                <div class="trust-sub">Dicek otomatis biar tidak sedarah</div>
               </div>
             </div>
             <div class="trust-metric-item">
@@ -5550,7 +5551,7 @@
           breedingContainer.innerHTML = `
             <div class="empty-state" style="grid-column:1/-1;">
               <p style="font-weight:700; margin-bottom:4px;">Belum ada catatan siklus kawin / In Pouch (IP).</p>
-              <p style="font-size:0.81rem;">Klik tombol <strong>+ Catat Kawin / IP Baru</strong> untuk menghitung otomatis tanggal prediksi OOP dan jadwal sapih joey.</p>
+              <p style="font-size:0.81rem;">Klik <strong>+ Catat Kawin / IP Baru</strong>, nanti tanggal perkiraan OOP dan jadwal sapih joey dihitung sendiri.</p>
             </div>
           `;
         } else {
@@ -5770,7 +5771,7 @@
 
             <div class="cert-footer">
               <div>
-                Diverifikasi melalui sistem <strong>GliderTree Pedigree Cloud</strong>.<br>
+                Dibuat lewat <strong>GliderTree</strong>.<br>
                 Data silsilah dicatat berdasarkan catatan breeding resmi breeder.
               </div>
               <div style="text-align:right;">
@@ -6316,7 +6317,7 @@
             <div class="simulator-box">
               <div class="sim-header">
                 <h4>🧬 Prediksi Morph &amp; Het Anakan</h4>
-                <span style="font-size:0.74rem; color:#1e40af; font-weight:600;">Mendukung Multi-Het, Alelik Leu/Plat &amp; Masked Gen</span>
+                <span style="font-size:0.74rem; color:#1e40af; font-weight:600;">Bisa multi-het, Leu/Plat, dan masked gen</span>
               </div>
 
               <div class="sim-pair-banner">
@@ -6333,8 +6334,8 @@
                 </div>
               </div>
 
-              ${simResult.usedPedigreeInference ? `<div class="sim-pedigree-note">✓ <strong>Pelacakan Silsilah Aktif:</strong> Probabilitas Het bawaan otomatis dihitung dari data leluhur di pohon silsilah.</div>` : ""}
-              ${simKin.related ? `<div class="inbreeding-alert" style="margin-bottom:12px;">⚠️ Catatan: Pasangan ini terdeteksi sedarah (${escapeHTML(simKin.label)}).</div>` : ""}
+              ${simResult.usedPedigreeInference ? `<div class="sim-pedigree-note">✓ <strong>Het dihitung dari silsilah:</strong> peluang het diambil dari data leluhur di pohon silsilah.</div>` : ""}
+              ${simKin.related ? `<div class="inbreeding-alert" style="margin-bottom:12px;">⚠️ Hati-hati, pasangan ini sedarah (${escapeHTML(simKin.label)}).</div>` : ""}
               ${(simAge.status === "gap" || simAge.status === "immature") ? `<div class="inbreeding-alert" style="margin-bottom:12px;">⏳ Catatan Umur: ${escapeHTML(simAge.note)}.</div>` : ""}
 
               <div class="sim-results-grid">
@@ -6646,7 +6647,9 @@
       document.getElementById("profLogoInput").addEventListener("change", async (e) => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         try {
-          const c = await compressImageFileToDataURL(f, 360, 0.85);
+          const pk = await window.gtCrop(f, { square: true });
+          if (!pk) { e.target.value = ""; return; }
+          const c = await compressImageFileToDataURL(pk, 360, 0.85);
           let u = c;
           try { u = await uploadGliderPhoto(c); } catch (er) { showToast("Upload ke cloud gagal, logo disimpan lokal."); }
           setProfLogo(u);
@@ -6684,11 +6687,10 @@
         document.body.appendChild(a); a.click(); a.remove();
         showToast("File CSV diunduh (bisa dibuka di Excel).");
       }
-      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
 
       async function deleteMyAccount() {
         if (!sbClient || !currentUser || state.isGuestCatalogMode) return;
-        const ok = await window.appTypeConfirm("Akun dan SEMUA data Anda (glider, kandang, foto, katalog, postingan forum) akan dihapus permanen dan tidak bisa dikembalikan. Disarankan Export Backup (.JSON) dulu.", "HAPUS");
+        const ok = await window.appTypeConfirm("Akun dan SEMUA datamu (glider, kandang, foto, katalog, postingan forum) akan dihapus selamanya dan tidak bisa dikembalikan.", "HAPUS");
         if (!ok) return;
         try {
           const bucket = sbClient.storage.from("glider-photos");
@@ -6815,8 +6817,6 @@
 
         const isCatalog = (tabName === "catalog") || state.isGuestCatalogMode;
         document.getElementById("btnOpenProfileModal").style.display = isCatalog ? "none" : "flex";
-        document.getElementById("btnExportJson").style.display = isCatalog ? "none" : "flex";
-        document.getElementById("btnImportTrigger").style.display = isCatalog ? "none" : "flex";
         const divEl = document.querySelector("#accountDropdown .dropdown-divider");
         if (divEl) divEl.style.display = isCatalog ? "none" : "block";
 
@@ -7361,7 +7361,7 @@
             errBox.classList.add("show");
           } finally {
             btnSubmit.disabled = false;
-            btnSubmit.textContent = "Masuk ke Dashboard";
+            btnSubmit.textContent = "Masuk";
           }
         });
 
@@ -7663,7 +7663,9 @@
           const file = e.target.files[0];
           if (!file) return;
           try {
-            const compressed = await compressImageFileToDataURL(file, 640, 0.8);
+            const picked = await window.gtCrop(file);
+            if (!picked) { e.target.value = ""; return; }
+            const compressed = await compressImageFileToDataURL(picked, 640, 0.8);
             let finalUrl = compressed;
             try { finalUrl = await uploadGliderPhoto(compressed); }
             catch (upErr) { console.warn(upErr); showToast("Upload ke cloud gagal, foto disimpan di data lokal."); }
@@ -7855,17 +7857,6 @@
         });
         document.getElementById("transferForm").addEventListener("submit", handleTransferSubmit);
 
-        document.getElementById("btnExportJson").addEventListener("click", exportJSON);
-        document.getElementById("btnImportTrigger").addEventListener("click", () => {
-          document.getElementById("importFileInput").click();
-        });
-        document.getElementById("importFileInput").addEventListener("change", (e) => {
-          if (e.target.files && e.target.files[0]) {
-            importJSON(e.target.files[0]);
-            e.target.value = "";
-          }
-        });
-
         window.addEventListener("resize", () => {
           if (state.activeTab === "tree" && state.genViewMode === "pedigree") {
             drawGlobalConnectors();
@@ -7882,7 +7873,7 @@
             display: "standalone",
             background_color: "#f8fafc",
             theme_color: "#2563eb",
-            description: "Platform Manajemen Koloni, Kandang, Genetika & Sertifikat Pedigree Sugar Glider"
+            description: "Catatan koloni, kandang, genetika, dan sertifikat pedigree Sugar Glider"
           };
           const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
           const manifestURL = URL.createObjectURL(blob);
@@ -7941,13 +7932,6 @@
           btnFooterProfile.addEventListener("click", () => {
             const profBtn = document.getElementById("btnOpenProfileModal");
             if (profBtn) profBtn.click();
-          });
-        }
-        const btnFooterExport = document.getElementById("btnFooterExport");
-        if (btnFooterExport) {
-          btnFooterExport.addEventListener("click", () => {
-            const expBtn = document.getElementById("btnExportJson");
-            if (expBtn) expBtn.click();
           });
         }
 
@@ -8137,12 +8121,12 @@ var GT_CONFIG = {
   var donate = safeUrl(C.donateUrl), contact = safeUrl(C.contactUrl);
   side.innerHTML =
     '<div class="forum-card"><h3>📜 Aturan Singkat</h3><ul><li>Saling menghargai sesama breeder.</li><li>Untuk masalah kesehatan serius, tetap hubungi dokter hewan eksotis.</li><li>Dilarang spam dan penipuan.</li></ul></div>' +
-    '<div class="forum-card"><h3>💚 Dukung GliderTree</h3><p>' + esc(C.devTagline) + '</p><p style="margin-top:6px;">Dikembangkan oleh <strong>' + esc(C.devName) + '</strong>. Aplikasi ini gratis; dukungan Anda membantu biaya server dan pengembangan fitur baru.</p>' +
+    '<div class="forum-card"><h3>💚 Dukung GliderTree</h3><p>' + esc(C.devTagline) + '</p><p style="margin-top:6px;">Dikembangkan oleh <strong>' + esc(C.devName) + '</strong>. Aplikasi ini gratis. Dukunganmu membantu biaya server dan fitur baru.</p>' +
     '<div class="forum-row" style="margin-top:10px;">' + (donate ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + esc(donate) + '">' + esc(C.donateLabel) + '</a>' : '') +
     (contact ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(contact) + '">' + esc(C.contactLabel) + '</a>' : '') + '</div>' +
     (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi">' : '') +
     (!donate && !C.qrisImage ? '<p style="margin-top:8px;font-style:italic;">Link donasi belum diatur.</p>' : '') + '</div>';
-  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v1.9</span>';
+  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v2.0</span>';
 
   var isAdmin = false, sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
   var SB_URL = 'https://affodfrwqlmwatvunndv.supabase.co', SB_KEY = 'sb_publishable_GnBdkVcKRkVZ8S6h1taV1Q_TsF4kAQP';
@@ -8417,6 +8401,60 @@ var GT_CONFIG = {
     return '<div class="morph-pattern"><div class="mp-art">' + svg(p, name) + '</div><div class="mp-text"><div><b>Perkiraan corak:</b> ' + esc(p.desc) + '</div>' +
       '<a href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent('sugar glider ' + name) + '" target="_blank" rel="noopener noreferrer">Lihat foto asli ↗</a>' +
       '<small>Ilustrasi kasar (tampak atas), bukan foto asli.</small></div></div>';
+  };
+})();
+</script>
+<script>
+/* ===== v2.0: crop foto (geser + zoom, atau pakai foto utuh) ===== */
+(function () {
+  var ASP = { sq: 1, l: 4 / 3, p: 3 / 4 };
+  window.gtCrop = function (file, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.onload = open; img.src = url;
+      function open() {
+        var w = document.createElement('div'); w.className = 'app-dialog-backdrop';
+        w.innerHTML = '<div class="app-dialog crop-dialog" role="dialog" aria-modal="true"><h3 class="crop-title">Atur foto</h3>' +
+          (opts.square ? '' : '<div class="seg crop-seg"><button type="button" data-a="sq" class="active">Kotak</button><button type="button" data-a="l">4:3</button><button type="button" data-a="p">3:4</button></div>') +
+          '<canvas class="crop-stage"></canvas><label class="crop-zoom">Zoom <input type="range" min="1" max="3" step="0.01" value="1"></label><p class="crop-tip">Geser foto untuk pilih bagian yang dipakai.</p>' +
+          '<div class="crop-actions"><button type="button" class="btn btn-secondary" data-x="cancel">Batal</button><button type="button" class="btn btn-secondary" data-x="full">Foto utuh</button><button type="button" class="btn btn-primary" data-x="ok">✂️ Pakai</button></div></div>';
+        document.body.appendChild(w);
+        var cv = w.querySelector('canvas'), ctx = cv.getContext('2d'), zoom = w.querySelector('input[type=range]'), a = 1;
+        var S = Math.max(220, Math.min(340, window.innerWidth - 56)), dpr = window.devicePixelRatio || 1;
+        cv.width = S * dpr; cv.height = S * dpr; cv.style.width = S + 'px'; cv.style.height = S + 'px';
+        var ox = 0, oy = 0, z = 1, fw, fh, fx, fy;
+        function sc() { return Math.max(fw / img.naturalWidth, fh / img.naturalHeight) * z; }
+        function clamp() { var s = sc(), mx = Math.max(0, (img.naturalWidth * s - fw) / 2), my = Math.max(0, (img.naturalHeight * s - fh) / 2); ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy)); }
+        function draw() {
+          var s = sc(), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#222'; ctx.fillRect(0, 0, S, S);
+          ctx.drawImage(img, S / 2 + ox - iw / 2, S / 2 + oy - ih / 2, iw, ih);
+          ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.rect(0, 0, S, S); ctx.rect(fx, fy, fw, fh); ctx.fill('evenodd');
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(fx, fy, fw, fh);
+        }
+        function layout() { var pad = 10; if (a >= 1) { fw = S - 2 * pad; fh = fw / a; } else { fh = S - 2 * pad; fw = fh * a; } fx = (S - fw) / 2; fy = (S - fh) / 2; clamp(); draw(); }
+        var drag = null;
+        cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy }; cv.setPointerCapture(e.pointerId); });
+        cv.addEventListener('pointermove', function (e) { if (!drag) return; ox = drag.ox + (e.clientX - drag.x); oy = drag.oy + (e.clientY - drag.y); clamp(); draw(); });
+        cv.addEventListener('pointerup', function () { drag = null; }); cv.addEventListener('pointercancel', function () { drag = null; });
+        zoom.addEventListener('input', function () { z = parseFloat(zoom.value); clamp(); draw(); });
+        function close(v) { URL.revokeObjectURL(url); w.remove(); resolve(v); }
+        function result() {
+          var s = sc(), sx = (fx - (S / 2 + ox - img.naturalWidth * s / 2)) / s, sy = (fy - (S / 2 + oy - img.naturalHeight * s / 2)) / s, sw = fw / s, sh = fh / s;
+          var ow = Math.min(1200, Math.round(sw)), oh = Math.round(ow * sh / sw), oc = document.createElement('canvas'); oc.width = ow; oc.height = oh;
+          oc.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
+          oc.toBlob(function (b) { close(b || file); }, 'image/jpeg', 0.92);
+        }
+        w.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          if (b.dataset.a) { a = ASP[b.dataset.a]; w.querySelectorAll('.crop-seg button').forEach(function (x) { x.classList.toggle('active', x === b); }); ox = oy = 0; layout(); return; }
+          if (b.dataset.x === 'cancel') close(null); else if (b.dataset.x === 'full') close(file); else if (b.dataset.x === 'ok') result();
+        });
+        layout();
+      }
+    });
   };
 })();
 </script>
