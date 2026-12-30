@@ -3044,6 +3044,7 @@
           </button>
           <div class="account-dropdown" id="accountDropdown">
             <button type="button" class="dropdown-item" id="btnOpenProfileModal">🏠 Profil Kennel &amp; WhatsApp</button>
+            <button type="button" class="dropdown-item" id="btnOpenInbox">📥 Kotak Masuk Transfer<span class="inbox-count"></span></button>
             <button type="button" class="dropdown-item" id="btnEnableNotif">🔔 Aktifkan Pengingat</button>
             <button type="button" class="dropdown-item" id="btnThemeHeader">🌙 Mode Gelap / Terang</button>
             <button type="button" class="dropdown-item" data-legal="terms">📄 Syarat &amp; Privasi</button>
@@ -3546,6 +3547,7 @@
     <div class="drawer-sec">Akun &amp; Data</div>
     <button type="button" class="drawer-item" data-click="btnToggleGuide">🧭 Panduan Memulai</button>
     <button type="button" class="drawer-item" data-click="btnOpenProfileModal">🏠 Profil Kennel &amp; WhatsApp</button>
+    <button type="button" class="drawer-item" data-click="btnOpenInbox">📥 Kotak Masuk Transfer<span class="inbox-count"></span></button>
     <button type="button" class="drawer-item" data-click="btnEnableNotif">🔔 Aktifkan Pengingat</button>
     <button type="button" class="drawer-item" id="btnThemeDrawer">🌙 Mode Gelap / Terang</button>
     <div id="drawerSupport"></div>
@@ -3924,13 +3926,23 @@
         <div class="form-group" style="margin-bottom:12px;">
           <label for="transferTargetEmail">Email akun GliderTree adopter *</label>
           <input type="email" id="transferTargetEmail" class="form-control" required placeholder="adopter@email.com">
-          <span class="form-hint">Data joey dan silsilah 2 generasi induknya akan disalin ke akun adopter. Catatan di akunmu tetap ada.</span>
+          <span class="form-hint">Data joey dan silsilah 2 generasi induknya akan disalin ke akun adopter setelah ia menerimanya. Catatan di akunmu tetap ada.</span>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="btnCancelTransferModal">Batal</button>
           <button type="submit" class="btn btn-primary" id="btnSubmitTransfer">Kirim Silsilah Sekarang</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="inboxModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📥 Kotak Masuk Transfer</h2>
+        <button type="button" class="close-btn" id="btnCloseInbox">&times;</button>
+      </div>
+      <div id="inboxList"></div>
     </div>
   </div>
 
@@ -4179,6 +4191,10 @@
 
           await syncPublicCatalogEntries();
           await fetchPublicCatalog();
+          fetchInbox().then(rows => {
+            if (rows.length) showToast(`Ada ${rows.length} transfer silsilah menunggu di Kotak Masuk (menu).`);
+          }).catch(err => console.warn("Inbox:", err));
+          return true;
         } catch (err) {
           console.error("Cloud load error:", err);
           const fallback = loadLocalBackup();
@@ -4187,6 +4203,7 @@
           state.profile = fallback ? fallback.profile : { ...DEFAULT_PROFILE };
           setSyncStatus("error", "Gagal Sync (Lokal)");
           showToast("Gagal memuat dari cloud, memakai cache lokal sementara.");
+          return false;
         }
       }
 
@@ -4212,10 +4229,12 @@
 
           await syncPublicCatalogEntries();
           setSyncStatus("synced", "Tersinkron");
+          return true;
         } catch (err) {
           console.error("Cloud save error:", err);
           setSyncStatus("error", "Gagal Simpan Cloud");
           showToast("Gagal sinkron ke cloud! Cek koneksi atau SQL.");
+          return false;
         }
       }
 
@@ -7160,6 +7179,68 @@
         document.getElementById("transferModal").classList.add("open");
       }
 
+      // ================= KOTAK MASUK TRANSFER =================
+      async function fetchInbox() {
+        const { data, error } = await sbClient
+          .from("pedigree_transfers")
+          .select("id, sender_kennel, note, glider_bundle, created_at")
+          .eq("recipient_id", currentUser.id)
+          .eq("status", "pending")
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        document.querySelectorAll(".inbox-count").forEach(el => {
+          el.textContent = data.length ? ` (${data.length})` : "";
+        });
+        return data;
+      }
+
+      async function renderInbox() {
+        const list = document.getElementById("inboxList");
+        list.textContent = "Memuat...";
+        try {
+          const rows = await fetchInbox();
+          list.innerHTML = rows.map(t => {
+            const g = t.glider_bundle[0] || {};
+            return `<div style="border:1px solid var(--text-muted); border-radius:12px; padding:12px; margin-bottom:10px;">
+              <strong>${escapeHTML(g.name || "Tanpa nama")} (${escapeHTML(g.morph || "-")})</strong>
+              <div style="font-size:0.82rem;">Dari: ${escapeHTML(t.sender_kennel)} · ${new Date(t.created_at).toLocaleDateString("id-ID")} · ${t.glider_bundle.length} data silsilah</div>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" data-inbox="accept" data-tid="${escapeHTML(t.id)}">Terima</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-inbox="reject" data-tid="${escapeHTML(t.id)}">Tolak</button>
+              </div>
+            </div>`;
+          }).join("") || "Belum ada transfer yang menunggu.";
+        } catch (err) {
+          list.textContent = "Gagal memuat kotak masuk: " + err.message;
+        }
+      }
+
+      async function respondTransfer(id, action) {
+        const buttons = document.querySelectorAll("#inboxList button");
+        buttons.forEach(b => b.disabled = true);
+        try {
+          if (action === "accept") {
+            // Simpan dulu perubahan lokal agar tidak hilang saat koloni dimuat ulang
+            clearTimeout(cloudSaveTimer);
+            if (!(await pushStateToCloud())) throw new Error("Data lokal belum tersimpan ke cloud. Cek koneksi lalu coba lagi.");
+          }
+          const { error } = await sbClient.rpc("respond_pedigree_transfer", { p_transfer_id: id, p_action: action });
+          if (error) throw error;
+          if (action === "accept") {
+            // Muat ulang agar data baru tidak tertimpa simpanan berikutnya
+            if (!(await loadStateFromCloud())) {
+              alert("Transfer diterima, tetapi gagal memuat ulang. Muat ulang halaman sebelum mengubah data apa pun.");
+              return;
+            }
+            renderAll();
+          }
+          showToast(action === "accept" ? "Silsilah diterima dan masuk ke koloni." : "Transfer ditolak.");
+        } catch (err) {
+          alert("Gagal memproses transfer: " + err.message);
+        }
+        await renderInbox();
+      }
+
       async function handleTransferSubmit(e) {
         e.preventDefault();
         if (!sbClient || !currentUser) return;
@@ -7188,15 +7269,16 @@
           };
           addWithAncestors(g, 0);
 
-          const { data, error } = await sbClient.rpc("transfer_glider_lineage", {
-            target_email: targetEmail,
-            transferred_bundle: bundle
+          const { error } = await sbClient.rpc("request_pedigree_transfer", {
+            p_recipient_email: targetEmail,
+            p_glider_bundle: bundle,
+            p_sender_kennel: state.profile.kennelName || "Breeder GliderTree"
           });
 
           if (error) throw error;
 
           document.getElementById("transferModal").classList.remove("open");
-          showToast(`Silsilah ${g.name} berhasil dikirim ke ${targetEmail}!`);
+          showToast(`Silsilah ${g.name} terkirim ke ${targetEmail}. Menunggu diterima di Kotak Masuk Transfer.`);
         } catch (err) {
           console.error("Transfer error:", err);
           alert("Gagal mentransfer silsilah: " + (err.message || "Pastikan email penerima sudah terdaftar di GliderTree."));
@@ -7895,6 +7977,18 @@
           document.getElementById("transferModal").classList.remove("open");
         });
         document.getElementById("transferForm").addEventListener("submit", handleTransferSubmit);
+        document.getElementById("btnOpenInbox").addEventListener("click", () => {
+          if (!sbClient || !currentUser) return showToast("Login dulu untuk melihat kotak masuk.");
+          document.getElementById("inboxModal").classList.add("open");
+          renderInbox();
+        });
+        document.getElementById("btnCloseInbox").addEventListener("click", () => {
+          document.getElementById("inboxModal").classList.remove("open");
+        });
+        document.getElementById("inboxList").addEventListener("click", e => {
+          const b = e.target.closest("[data-inbox]");
+          if (b) respondTransfer(b.dataset.tid, b.dataset.inbox);
+        });
 
         window.addEventListener("resize", () => {
           if (state.activeTab === "tree" && state.genViewMode === "pedigree") {
