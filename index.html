@@ -4080,8 +4080,34 @@
           adoptFee: item.adoptFee || "",
           weights: Array.isArray(item.weights) ? item.weights : [],
           medicalLogs: Array.isArray(item.medicalLogs) ? item.medicalLogs : [],
-          notes: item.notes || ""
+          notes: item.notes || "",
+          arsip: !!item.arsip || /^Arsip Leluhur/.test(item.cage || ""),
+          transferredTo: item.transferredTo || ""
         };
+      }
+
+      // Arsip = hanya rekam silsilah: leluhur dari transfer, atau glider yang sudah diadopsi orang lain
+      function isArsip(g) { return !!(g && (g.arsip || g.transferredTo)); }
+      function ownGliders() { return state.gliders.filter(g => !isArsip(g)); }
+
+      // Tandai glider yang transfernya sudah diterima. Hanya glider utama (urutan pertama), bukan induknya.
+      async function syncTransferredOut() {
+        const { data, error } = await sbClient
+          .from("pedigree_transfers")
+          .select("recipient_email, glider_bundle")
+          .eq("sender_id", currentUser.id)
+          .eq("status", "accepted");
+        if (error) return console.warn("Status transfer:", error);
+        let changed = false;
+        data.forEach(t => {
+          const g = getGliderById((t.glider_bundle[0] || {}).id);
+          if (g && !g.transferredTo) {
+            g.transferredTo = t.recipient_email;
+            g.publicStatus = "private";
+            changed = true;
+          }
+        });
+        if (changed) await pushStateToCloud();
       }
 
       function parseHetString(hetStr) {
@@ -4190,6 +4216,7 @@
           }
 
           await syncPublicCatalogEntries();
+          await syncTransferredOut();
           await fetchPublicCatalog();
           fetchInbox().then(rows => {
             if (rows.length) showToast(`Ada ${rows.length} transfer silsilah menunggu di Kotak Masuk (menu).`);
@@ -4241,7 +4268,7 @@
       async function syncPublicCatalogEntries() {
         if (!sbClient || !currentUser) return;
         try {
-          const publicGliders = state.gliders.filter(g => !g.dod && (g.publicStatus === "available" || g.publicStatus === "booked"));
+          const publicGliders = ownGliders().filter(g => !g.dod && (g.publicStatus === "available" || g.publicStatus === "booked"));
           const activeIds = publicGliders.map(g => g.id);
 
           const { data: existingRows } = await sbClient
@@ -4544,7 +4571,7 @@
 
       function analyzeCages() {
         const cageMap = new Map();
-        state.gliders.filter(g => !g.dod).forEach(g => {
+        ownGliders().filter(g => !g.dod).forEach(g => {
           const cname = (g.cage && g.cage.trim()) ? g.cage.trim() : "Belum Ditempatkan";
           if (!cageMap.has(cname)) cageMap.set(cname, []);
           cageMap.get(cname).push(g);
@@ -4615,7 +4642,7 @@
           }
         });
 
-        state.gliders.forEach(g => {
+        ownGliders().forEach(g => {
           if (!g.dod) {
             const hasAdopt = Boolean(g.adoptionDate && g.adoptionDate.trim() !== "");
             const refDate = hasAdopt ? g.adoptionDate : g.dob;
@@ -5358,11 +5385,11 @@
       }
 
       function renderStats() {
-        const total = state.gliders.length;
-        const alive = state.gliders.filter(g => !g.dod).length;
-        const males = state.gliders.filter(g => g.sex === "Jantan" && !g.dod).length;
-        const females = state.gliders.filter(g => g.sex === "Betina" && !g.dod).length;
-        const activeCages = new Set(state.gliders.filter(g => !g.dod && g.cage).map(g => g.cage.trim())).size;
+        const total = ownGliders().length;
+        const alive = ownGliders().filter(g => !g.dod).length;
+        const males = ownGliders().filter(g => g.sex === "Jantan" && !g.dod).length;
+        const females = ownGliders().filter(g => g.sex === "Betina" && !g.dod).length;
+        const activeCages = new Set(ownGliders().filter(g => !g.dod && g.cage).map(g => g.cage.trim())).size;
         const activeIp = state.breedingLogs.filter(b => b.status !== "completed").length;
 
         const container = document.getElementById("statsContainer");
@@ -5405,7 +5432,7 @@
         if (!select) return;
         const currentVal = state.filterMorph;
         const morphCounts = new Map();
-        state.gliders.forEach(g => {
+        ownGliders().forEach(g => {
           const m = (g.morph || "").trim();
           if (m) morphCounts.set(m, (morphCounts.get(m) || 0) + 1);
         });
@@ -5413,7 +5440,7 @@
         if (currentVal !== "ALL" && !morphCounts.has(currentVal)) {
           state.filterMorph = "ALL";
         }
-        select.innerHTML = `<option value="ALL">Semua Morph (${state.gliders.length})</option>` +
+        select.innerHTML = `<option value="ALL">Semua Morph (${ownGliders().length})</option>` +
           morphs.map(m => `<option value="${escapeHTML(m)}" ${m === state.filterMorph ? "selected" : ""}>🧬 ${escapeHTML(m)} (${morphCounts.get(m)})</option>`).join("");
       }
 
@@ -5421,7 +5448,7 @@
         const select = document.getElementById("filterCage");
         if (!select) return;
         const currentVal = state.filterCage;
-        const cages = Array.from(new Set(state.gliders.map(g => (g.cage || "").trim()).filter(Boolean))).sort();
+        const cages = Array.from(new Set(ownGliders().map(g => (g.cage || "").trim()).filter(Boolean))).sort();
         select.innerHTML = `<option value="ALL">Semua Kandang</option>` +
           cages.map(c => `<option value="${escapeHTML(c)}" ${c === currentVal ? "selected" : ""}>🏠 ${escapeHTML(c)}</option>`).join("") +
           `<option value="UNASSIGNED" ${currentVal === "UNASSIGNED" ? "selected" : ""}>Belum Masuk Kandang</option>`;
@@ -5429,7 +5456,7 @@
 
       function getFilteredGliders() {
         const q = state.searchQuery.trim().toLowerCase();
-        return state.gliders.filter(g => {
+        return ownGliders().filter(g => {
           if (state.filterMorph !== "ALL" && (g.morph || "").trim() !== state.filterMorph) return false;
           if (state.filterSex !== "ALL" && g.sex !== state.filterSex) return false;
           if (state.filterStatus === "Hidup" && g.dod) return false;
@@ -5858,7 +5885,7 @@
         });
 
         if (currentUser) {
-          state.gliders
+          ownGliders()
             .filter(g => !g.dod && (g.publicStatus === "available" || g.publicStatus === "booked"))
             .forEach(g => {
               const sire = getGliderById(g.sireId);
@@ -6319,7 +6346,7 @@
         }
 
         const targetSex = selected.sex === "Jantan" ? "Betina" : "Jantan";
-        const candidates = state.gliders.filter(g => !g.dod && g.id !== selected.id && g.sex === targetSex);
+        const candidates = ownGliders().filter(g => !g.dod && g.id !== selected.id && g.sex === targetSex);
 
         if (candidates.length === 0) {
           advisorBox.innerHTML = `
@@ -6774,7 +6801,7 @@
             const d = getDaysDiffFromToday(est);
             if (d !== null && d >= 0 && d <= 3) { const s1 = getGliderById(b.sireId), m1 = getGliderById(b.damId); msgs.push(`OOP ${s1 ? s1.name : "?"} × ${m1 ? m1.name : "?"} ±${d} hari lagi`); }
           });
-          state.gliders.forEach(g => {
+          ownGliders().forEach(g => {
             if (g.dod) return;
             const ref = g.adoptionDate || g.dob; if (!ref) return;
             const i = getDaysUntilNextAnniversary(ref);
@@ -6795,7 +6822,7 @@
       function renderToday() {
         const host = document.getElementById("todayPanel");
         if (!host) return;
-        const alive = state.gliders.filter(g => !g.dod);
+        const alive = ownGliders().filter(g => !g.dod);
         if (alive.length === 0) { host.style.display = "none"; return; }
         host.style.display = "";
         maybeNotify();
@@ -7150,8 +7177,8 @@
         const sireSel = document.getElementById("brSire");
         const damSel = document.getElementById("brDam");
 
-        const males = state.gliders.filter(g => !g.dod && g.sex === "Jantan");
-        const females = state.gliders.filter(g => !g.dod && g.sex === "Betina");
+        const males = ownGliders().filter(g => !g.dod && g.sex === "Jantan");
+        const females = ownGliders().filter(g => !g.dod && g.sex === "Betina");
 
         sireSel.innerHTML = males.map(m => `<option value="${escapeHTML(m.id)}">♂ ${escapeHTML(m.name)} (${escapeHTML(m.morph)})</option>`).join("");
         damSel.innerHTML = females.map(f => `<option value="${escapeHTML(f.id)}">♀ ${escapeHTML(f.name)} (${escapeHTML(f.morph)})</option>`).join("");
@@ -7262,7 +7289,9 @@
             bundle.push({
               ...obj,
               cage: depth === 0 ? "Adopsi Baru" : `Arsip Leluhur (${state.profile.kennelName})`,
-              publicStatus: "private"
+              publicStatus: "private",
+              transferredTo: "",
+              arsip: depth > 0
             });
             if (obj.sireId) addWithAncestors(getGliderById(obj.sireId), depth + 1);
             if (obj.damId) addWithAncestors(getGliderById(obj.damId), depth + 1);
@@ -7703,6 +7732,10 @@
           if (!target) return;
           const action = target.dataset.action;
           const id = target.dataset.id;
+
+          if (["edit", "delete", "open-health", "open-certificate", "open-transfer"].includes(action) && isArsip(getGliderById(id))) {
+            return showToast("Data arsip: hanya bisa dilihat di silsilah.");
+          }
 
           if (action === "quick-add-top") {
             openModal(null);
