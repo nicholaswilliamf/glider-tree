@@ -4077,7 +4077,8 @@
           medicalLogs: Array.isArray(item.medicalLogs) ? item.medicalLogs : [],
           notes: item.notes || "",
           arsip: !!item.arsip || /^Arsip Leluhur/.test(item.cage || ""),
-          transferredTo: item.transferredTo || ""
+          transferredTo: item.transferredTo || "",
+          doneOut: Array.isArray(item.doneOut) ? item.doneOut : []
         };
       }
 
@@ -4085,23 +4086,57 @@
       function isArsip(g) { return !!(g && (g.arsip || g.transferredTo)); }
       function ownGliders() { return state.gliders.filter(g => !isArsip(g)); }
 
+      // Gabungkan salinan hasil transfer (id "trf-") dengan data glider yang sama yang sudah ada
+      function mergeReturnedCopies() {
+        const keyOf = g => [g.name.trim().toLowerCase(), g.sex, g.morph, g.dob, g.adoptionDate].join("|");
+        const isCopy = g => String(g.id).startsWith("trf-");
+        const kept = new Map(), idMap = new Map(), result = [];
+        // Data asli didahulukan supaya ID-nya yang dipertahankan
+        [...state.gliders].sort((a, b) => isCopy(a) - isCopy(b)).forEach(g => {
+          const main = kept.get(keyOf(g));
+          if (!main || !isCopy(g)) {
+            if (!main) kept.set(keyOf(g), g);
+            result.push(g);
+            return;
+          }
+          idMap.set(g.id, main.id);
+          main.sireId = main.sireId || g.sireId;
+          main.damId = main.damId || g.damId;
+          // Salinan aktif berarti glidernya kembali menjadi milik akun ini
+          if (!isArsip(g) && isArsip(main)) {
+            const { id, sireId, damId, doneOut } = main;
+            Object.assign(main, g, { id, sireId, damId, doneOut, arsip: false, transferredTo: "" });
+          }
+        });
+        if (!idMap.size) return false;
+        result.forEach(g => {
+          g.sireId = idMap.get(g.sireId) || g.sireId;
+          g.damId = idMap.get(g.damId) || g.damId;
+        });
+        state.gliders = state.gliders.filter(g => !idMap.has(g.id));
+        return true;
+      }
+
       // Tandai glider yang transfernya sudah diterima. Hanya glider utama (urutan pertama), bukan induknya.
       async function syncTransferredOut() {
         const { data, error } = await sbClient
           .from("pedigree_transfers")
-          .select("recipient_email, glider_bundle")
+          .select("id, recipient_email, glider_bundle")
           .eq("sender_id", currentUser.id)
           .eq("status", "accepted");
         if (error) return console.warn("Status transfer:", error);
         let changed = false;
         data.forEach(t => {
           const g = getGliderById((t.glider_bundle[0] || {}).id);
-          if (g && !g.transferredTo) {
+          // Tiap transfer hanya diproses sekali, agar glider yang sudah kembali tidak diarsipkan lagi
+          if (g && !g.doneOut.includes(t.id)) {
+            g.doneOut.push(t.id);
             g.transferredTo = t.recipient_email;
             g.publicStatus = "private";
             changed = true;
           }
         });
+        if (mergeReturnedCopies()) changed = true;
         if (changed) await pushStateToCloud();
       }
 
