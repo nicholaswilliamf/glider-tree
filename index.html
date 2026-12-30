@@ -4078,7 +4078,8 @@
           notes: item.notes || "",
           arsip: !!item.arsip || /^Arsip Leluhur/.test(item.cage || ""),
           transferredTo: item.transferredTo || "",
-          doneOut: Array.isArray(item.doneOut) ? item.doneOut : []
+          doneOut: Array.isArray(item.doneOut) ? item.doneOut : [],
+          originId: item.originId || ""
         };
       }
 
@@ -4086,9 +4087,32 @@
       function isArsip(g) { return !!(g && (g.arsip || g.transferredTo)); }
       function ownGliders() { return state.gliders.filter(g => !isArsip(g)); }
 
+      // ================= KODE UNIK GLIDER (permanen, ikut terbawa saat transfer) =================
+      const CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const toCode = bytes => "GT-" + Array.from(bytes, b => CODE_CHARS[b % 32]).join("").replace(/(.{5})(.{5})/, "$1-$2");
+      function newGliderCode() { return toCode(crypto.getRandomValues(new Uint8Array(10))); }
+
+      // Data lama: kode dihitung dari identitasnya, agar salinan di akun lain mendapat kode yang sama
+      function legacyGliderCode(g) {
+        const text = [g.name.trim().toLowerCase(), g.sex, g.morph, g.dob, g.adoptionDate].join("|");
+        let h = 2166136261;
+        const bytes = [];
+        for (let i = 0; i < 10; i++) {
+          for (const ch of i + text) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+          bytes.push(h >>> 24);
+        }
+        return toCode(bytes);
+      }
+
+      function ensureGliderCodes() {
+        const missing = state.gliders.filter(g => !g.originId);
+        missing.forEach(g => { g.originId = legacyGliderCode(g); });
+        return missing.length > 0;
+      }
+
       // Gabungkan salinan hasil transfer (id "trf-") dengan data glider yang sama yang sudah ada
       function mergeReturnedCopies() {
-        const keyOf = g => [g.name.trim().toLowerCase(), g.sex, g.morph, g.dob, g.adoptionDate].join("|");
+        const keyOf = g => g.originId;
         const isCopy = g => String(g.id).startsWith("trf-");
         const kept = new Map(), idMap = new Map(), result = [];
         // Data asli didahulukan supaya ID-nya yang dipertahankan
@@ -4136,6 +4160,7 @@
             changed = true;
           }
         });
+        if (ensureGliderCodes()) changed = true;
         if (mergeReturnedCopies()) changed = true;
         if (changed) await pushStateToCloud();
       }
@@ -5587,6 +5612,7 @@
               </div>
 
               <div class="meta-list">
+                <div class="meta-item">Kode: <strong>${escapeHTML(g.originId || legacyGliderCode(g))}</strong></div>
                 ${g.dob ? `<div class="meta-item">Lahir (OOP): <strong>${formatDateID(g.dob)}</strong> ${age ? `(${age})` : ""}</div>` : ""}
                 ${g.adoptionDate ? `<div class="meta-item">Tgl Adopsi: <strong>${formatDateID(g.adoptionDate)}</strong></div>` : ""}
                 ${lastWeight ? `<div class="meta-item">Berat terakhir: <strong>${lastWeight.grams} gr</strong></div>` : ""}
@@ -5821,7 +5847,7 @@
         const matGrandsire = dam ? getGliderById(dam.sireId) : null;
         const matGranddam = dam ? getGliderById(dam.damId) : null;
 
-        const certCode = `GT-${g.id.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 8)}`;
+        const certCode = g.originId || legacyGliderCode(g);
         const todayIssued = formatDateID(new Date().toISOString().slice(0, 10));
 
         const formatAncLine = (obj) => obj
@@ -7190,6 +7216,7 @@
           const newId = "sg-" + Date.now();
           state.gliders.push({
             id: newId,
+            originId: newGliderCode(),
             name, sex, cage, publicStatus, adoptFee, photoData, morph, het, dob, adoptionDate, dod, sireId, damId,
             weights: [],
             medicalLogs: [],
@@ -7333,6 +7360,8 @@
         btn.textContent = "Mengirim...";
 
         try {
+          ensureGliderCodes();
+          saveState();
           const bundle = [];
           const addedIds = new Set();
           const addWithAncestors = (obj, depth) => {
@@ -8774,23 +8803,4 @@ var GT_CONFIG = {
   var M = { '🐾': 'paw', '🧬': 'dna', '🏠': 'home', '🌳': 'tree', '🌐': 'globe', '💬': 'chat', '📅': 'cal', '⚖': 'scale', '📜': 'doc', '📄': 'doc', '✏': 'pencil', '🗑': 'trash', '🤝': 'swap', '🔔': 'bell', '🌙': 'moon', '☀': 'sun', '🧭': 'compass', '✓': 'check', '⚠': 'warn', '🔒': 'lock', '🕊': 'leaf', '🌿': 'leaf', '💚': 'heart', '💾': 'save', '📷': 'camera', '✂': 'scissors', '🔗': 'link', '🛡': 'shield', '🚪': 'door', '👤': 'user', '🎂': 'gift', '🔍': 'search', '➕': 'plus', '📣': 'mega' };
   var RE = new RegExp('(' + Object.keys(M).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')\uFE0F?', 'g');
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, SELECT: 1, INPUT: 1, CANVAS: 1, TITLE: 1, NOSCRIPT: 1 };
-  function icon(n) { var s = document.createElement('span'); s.className = 'ico'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<svg viewBox="0 0 24 24">' + P[n] + '</svg>'; return s; }
-  function proc(root) {
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
-      var p = n.parentNode; if (!p || SKIP[p.nodeName] || (p.closest && p.closest('.ico,svg,option,select,textarea,.no-ico'))) return NodeFilter.FILTER_REJECT;
-      RE.lastIndex = 0; return RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
-    var list = [], n; while ((n = w.nextNode())) list.push(n);
-    list.forEach(function (t) {
-      var txt = t.nodeValue, frag = document.createDocumentFragment(), last = 0, m; RE.lastIndex = 0;
-      while ((m = RE.exec(txt))) { if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index))); frag.appendChild(icon(M[m[1]])); last = m.index + m[0].length; }
-      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
-      t.parentNode.replaceChild(frag, t);
-    });
-  }
-  var pend = false;
-  new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; proc(document.body); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
-  proc(document.body);
-})();
-</script>
-</body>
-</html>
+  function icon(n) { var s = document.createElement('span'); s.className = 'ico'; s.setAttribute('aria-hidden', 'true'
