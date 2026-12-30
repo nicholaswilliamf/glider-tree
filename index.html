@@ -3637,13 +3637,8 @@
 
           <div class="form-group full">
             <label for="fieldCage">Kandang / Koloni</label>
-            <input type="text" id="fieldCage" class="form-control" list="cageSuggestions" placeholder="Contoh: Kandang Pair 1">
-            <datalist id="cageSuggestions">
-              <option value="Kandang Pair 1"></option>
-              <option value="Kandang Pair 2"></option>
-              <option value="Kandang Joey Sapihan"></option>
-              <option value="Kandang Karantina"></option>
-            </datalist>
+            <select id="fieldCageSelect" class="form-control" aria-label="Pilih kandang"></select>
+            <input type="text" id="fieldCage" class="form-control" placeholder="Nama kandang baru" style="display:none; margin-top:8px;">
           </div>
 
           
@@ -7034,6 +7029,27 @@
         }
       }
 
+      // Dropdown kandang: isian tetap disimpan di #fieldCage
+      function syncCageSelect() {
+        const input = document.getElementById("fieldCage");
+        const select = document.getElementById("fieldCageSelect");
+        const current = input.value.trim();
+        const cages = Array.from(new Set(ownGliders().map(g => (g.cage || "").trim())
+          .concat("Kandang Pair 1", "Kandang Pair 2", "Kandang Joey Sapihan", "Kandang Karantina", current)
+          .filter(Boolean))).sort();
+        select.innerHTML = `<option value="">-- Belum masuk kandang --</option>` +
+          cages.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("") +
+          `<option value="__new__">+ Kandang baru...</option>`;
+        select.value = current;
+        input.style.display = "none";
+        select.onchange = () => {
+          const isNew = select.value === "__new__";
+          input.value = isNew ? "" : select.value;
+          input.style.display = isNew ? "" : "none";
+          if (isNew) input.focus();
+        };
+      }
+
       function openModal(glider = null) {
         const modal = document.getElementById("gliderModal");
         const title = document.getElementById("modalTitle");
@@ -7093,6 +7109,7 @@
         }
 
         updateInbreedingNotice();
+        syncCageSelect();
         modal.classList.add("open");
       }
 
