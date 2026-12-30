@@ -2908,6 +2908,20 @@
     .crop-actions { display: flex; gap: 8px; }
     .crop-actions .btn { min-height: 44px; }
     .crop-actions .btn-primary { flex: 1; }
+
+    /* ===== v2.1: IKON, KARTU RINGKAS, BERANDA, MORPH KUSTOM ===== */
+    .ico { display: inline-flex; width: 1.1em; height: 1.1em; vertical-align: -0.17em; margin-right: .32em; flex: 0 0 auto; }
+    .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    body.has-data #sgHeroBanner, body.has-data #statsStripWrapper { display: none !important; }
+    body.has-data .today-panel { margin-top: 4px; }
+    .meta-list:not(:has(.meta-item)) { display: none; }
+    .glider-card.has-cover { padding-top: 0; }
+    .card-cover { margin: 0 -16px 12px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--bg-subtle); }
+    .card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .glider-card.has-cover .glider-avatar { display: none; }
+    .mode-box { margin-top: 8px; padding: 10px 12px; background: var(--bg-subtle); border-radius: 12px; display: grid; gap: 8px; }
+    .mode-label { font-size: .8rem; font-weight: 700; } .mode-label small { font-weight: 500; color: var(--text-muted); }
+    .mode-note { font-size: .78rem; } .mode-note.ok { color: var(--success); font-weight: 700; } .mode-note.warn { color: var(--warning); }
     @media print { .bottom-nav, .side-drawer, .drawer-overlay, .app-dialog-backdrop { display: none !important; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -3295,6 +3309,12 @@
                   <option value="CUSTOM">+ Morph lain (ketik sendiri)...</option>
                 </select>
                 <input type="text" id="sbMorphCustomA" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik kombinasi morph bebas...">
+                <div class="mode-box" id="sbModeBoxA" style="display:none;">
+                  <span class="mode-label">Pola pewarisan morph ini <small>(dominan = cukup 1 gen untuk tampil; resesif = butuh 2 gen)</small></span>
+                  <div class="seg" id="sbModeA"><button type="button" data-v="dom" class="active">Dominan</button><button type="button" data-v="rec">Resesif</button></div>
+                  <div class="mode-note" id="sbModeNoteA"></div>
+                  <button type="button" class="btn btn-ghost btn-xs" id="sbSuggestA" style="display:none;">📣 Usulkan ke admin</button>
+                </div>
               </div>
 
               <div class="form-group">
@@ -3362,6 +3382,12 @@
                   <option value="CUSTOM">+ Morph lain (ketik sendiri)...</option>
                 </select>
                 <input type="text" id="sbMorphCustomB" class="form-control" style="display:none; margin-top:6px;" placeholder="Ketik kombinasi morph bebas...">
+                <div class="mode-box" id="sbModeBoxB" style="display:none;">
+                  <span class="mode-label">Pola pewarisan morph ini <small>(dominan = cukup 1 gen untuk tampil; resesif = butuh 2 gen)</small></span>
+                  <div class="seg" id="sbModeB"><button type="button" data-v="dom" class="active">Dominan</button><button type="button" data-v="rec">Resesif</button></div>
+                  <div class="mode-note" id="sbModeNoteB"></div>
+                  <button type="button" class="btn btn-ghost btn-xs" id="sbSuggestB" style="display:none;">📣 Usulkan ke admin</button>
+                </div>
               </div>
 
               <div class="form-group">
@@ -4933,8 +4959,15 @@
         const residualWords = morphTokens.filter(w => !knownWords.includes(w.toLowerCase()));
         if (residualWords.length > 0) {
           const customLabel = residualWords.join(" ").replace(/\b\w/g, ch => ch.toUpperCase());
-          const customKey = "custom_vis_" + customLabel.toLowerCase().replace(/[^a-z0-9]/g, "_");
-          dom[customKey] = { label: customLabel, dd: 0, Dd: 1, DD: 0, explicit: true };
+          const lowerLabel = customLabel.toLowerCase();
+          const regE = (window.GT_MORPH_REG || {})[lowerLabel];
+          const mode = regE ? regE.mode : (glider.customMode || "dom");
+          if (mode === "rec") {
+            rec["custom_" + lowerLabel.replace(/[^a-z0-9]/g, "_")] = { label: customLabel, NN: 0, Nn: 0, nn: 1, explicit: true };
+          } else {
+            const customKey = "custom_vis_" + lowerLabel.replace(/[^a-z0-9]/g, "_");
+            dom[customKey] = { label: customLabel, dd: 0, Dd: 1, DD: 0, explicit: true };
+          }
         }
 
         hetParts.forEach(rawTag => {
@@ -5444,7 +5477,8 @@
 
           return `
             ${g.dod && idx > 0 && !list[idx - 1].dod ? `<div class="rip-divider">🕊️ Kenangan (${ripCount})</div>` : ""}
-            <article class="glider-card${g.dod ? ' is-rip' : ''} sex-${escapeHTML(g.sex)} ${g.dod ? "is-deceased" : ""}">
+            <article class="glider-card${g.dod ? ' is-rip' : ''}${g.photoData ? ' has-cover' : ''} sex-${escapeHTML(g.sex)} ${g.dod ? "is-deceased" : ""}">
+              ${g.photoData ? `<div class="card-cover"><img loading="lazy" src="${escapeHTML(g.photoData)}" alt="${escapeHTML(g.name)}"></div>` : ""}
               <div class="card-top">
                 <div class="card-identity">
                   ${avatarHTML}
@@ -5477,18 +5511,18 @@
               </div>
 
               <div class="meta-list">
-                <div class="meta-item">Lahir (OOP): <strong>${formatDateID(g.dob)}</strong> ${age ? `(${age})` : ""}</div>
+                ${g.dob ? `<div class="meta-item">Lahir (OOP): <strong>${formatDateID(g.dob)}</strong> ${age ? `(${age})` : ""}</div>` : ""}
                 ${g.adoptionDate ? `<div class="meta-item">Tgl Adopsi: <strong>${formatDateID(g.adoptionDate)}</strong></div>` : ""}
-                <div class="meta-item">Berat Terakhir: <strong>${lastWeight ? `${lastWeight.grams} gr` : "Belum ditimbang"}</strong></div>
+                ${lastWeight ? `<div class="meta-item">Berat terakhir: <strong>${lastWeight.grams} gr</strong></div>` : ""}
                 ${g.dod ? `<div class="meta-item">Mati / RIP: <strong>${formatDateID(g.dod)}</strong></div>` : ""}
                 ${g.notes ? `<div class="meta-item">Catatan: ${escapeHTML(g.notes)}</div>` : ""}
               </div>
 
-              <div class="rel-box">
-                <div><strong>Bapak:</strong> ${sireHTML}</div>
-                <div><strong>Ibu:</strong> ${damHTML}</div>
-                <div><strong>Anak (${children.length}):</strong> ${childrenHTML}</div>
-              </div>
+              ${(sire || dam || children.length) ? `<div class="rel-box">
+                ${sire ? `<div><strong>Bapak:</strong> ${sireHTML}</div>` : ""}
+                ${dam ? `<div><strong>Ibu:</strong> ${damHTML}</div>` : ""}
+                ${children.length ? `<div><strong>Anak (${children.length}):</strong> ${childrenHTML}</div>` : ""}
+              </div>` : ""}
 
               <div class="card-actions">
                 <button type="button" class="btn btn-primary btn-sm ca-cert" data-action="open-certificate" data-id="${escapeHTML(g.id)}">📜 Cetak Sertifikat</button>
@@ -6500,9 +6534,12 @@
         const effHetA = sb.hetsA.length > 0 ? sb.hetsA.join(", ") : "-";
         const effHetB = sb.hetsB.length > 0 ? sb.hetsB.join(", ") : "-";
 
-        const virtualParentA = { id: "", name: "Induk 1", morph: rawMorphA, het: effHetA, sireId: "", damId: "" };
-        const virtualParentB = { id: "", name: "Induk 2", morph: rawMorphB, het: effHetB, sireId: "", damId: "" };
+        const virtualParentA = { id: "", name: "Induk 1", morph: rawMorphA, het: effHetA, sireId: "", damId: "", customMode: ((document.querySelector("#sbModeA .active") || { dataset: {} }).dataset.v || "dom") };
+        const virtualParentB = { id: "", name: "Induk 2", morph: rawMorphB, het: effHetB, sireId: "", damId: "", customMode: ((document.querySelector("#sbModeB .active") || { dataset: {} }).dataset.v || "dom") };
 
+        const regMap = window.GT_MORPH_REG || {};
+        const warnWho = [["Induk 1", sb.morphA, rawMorphA], ["Induk 2", sb.morphB, rawMorphB]].filter(x => x[1] === "CUSTOM" && !regMap[x[2].toLowerCase()]).map(x => x[0]);
+        const customWarn = warnWho.length ? `<div class="inbreeding-alert" style="margin-bottom:12px;">⚠️ <strong>${warnWho.join(" &amp; ")}</strong> memakai morph yang diketik sendiri. Hasilnya mengikuti pola pewarisan pilihanmu (belum terverifikasi), jadi anggap sebagai perkiraan.</div>` : "";
         const simResult = simulateOffspringGenetics(virtualParentA, virtualParentB);
         const outcomes = simResult.outcomes;
 
@@ -6513,6 +6550,7 @@
               <span style="font-size:0.75rem; color:#1e40af; font-weight:700;">Total ${outcomes.length} kemungkinan kombinasi genetik</span>
             </div>
 
+            ${customWarn}
             <div class="sim-pair-banner">
               <div class="sim-parent-box">
                 <span style="font-size:0.69rem; font-weight:700; color:var(--male); text-transform:uppercase;">Induk 1 (♂)</span>
@@ -6794,6 +6832,7 @@
         const heroKennelEl = document.getElementById("heroKennelName");
         if (heroKennelEl) heroKennelEl.textContent = kName;
         renderOnboardingGuide();
+        document.body.classList.toggle("has-data", state.gliders.length > 0);
         renderBrandLogo();
         renderToday();
         renderReminders();
@@ -8126,12 +8165,35 @@ var GT_CONFIG = {
     (contact ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(contact) + '">' + esc(C.contactLabel) + '</a>' : '') + '</div>' +
     (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi">' : '') +
     (!donate && !C.qrisImage ? '<p style="margin-top:8px;font-style:italic;">Link donasi belum diatur.</p>' : '') + '</div>';
-  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v2.0</span>';
+  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v2.1</span>';
 
   var isAdmin = false, sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
   var SB_URL = 'https://affodfrwqlmwatvunndv.supabase.co', SB_KEY = 'sb_publishable_GnBdkVcKRkVZ8S6h1taV1Q_TsF4kAQP';
   var name = function () { var m = (user && user.user_metadata) || {}; return (m.kennel_name || m.full_name || m.name || (user && user.email ? user.email.split('@')[0] : 'Breeder')).slice(0, 60); };
 
+  async function loadRegistry() {
+    if (!sb) return;
+    var r = await sb.from('morph_registry').select('label,mode').eq('status', 'verified'); if (r.error) return;
+    var m = {}; (r.data || []).forEach(function (x) { m[x.label.toLowerCase()] = { label: x.label, mode: x.mode }; });
+    window.GT_MORPH_REG = m; window.dispatchEvent(new Event('gt-registry'));
+  }
+  window.gtSuggestMorph = async function (label, mode) {
+    if (!sb || !user) return window.gtToast('Masuk dulu untuk mengusulkan morph.');
+    var r = await sb.from('morph_registry').insert({ label: label, mode: mode, status: 'pending' });
+    window.gtToast(r.error ? (r.error.code === '23505' ? 'Morph itu sudah ada atau sedang diusulkan.' : /Terlalu banyak/.test(r.error.message || '') ? r.error.message : 'Gagal mengirim usulan.') : 'Usulan terkirim. Admin akan memeriksa dulu ya.');
+  };
+  async function showMorphs() {
+    var r = await sb.from('morph_registry').select('*').in('status', ['pending', 'verified']).order('created_at', { ascending: false }).limit(100), rows = r.data || [];
+    var row = function (x) {
+      return '<article class="fp"><div class="fp-meta"><span class="fp-tag">' + (x.status === 'pending' ? 'Usulan' : 'Resmi') + '</span><b>' + esc(x.label) + '</b><span>' + (x.mode === 'rec' ? 'Resesif' : 'Dominan') + '</span><span>· ' + ago(x.created_at) + '</span></div><div class="forum-row" style="margin-top:8px;">' +
+        (x.status === 'pending'
+          ? '<button type="button" class="btn btn-primary btn-xs" data-morph="dom" data-id="' + esc(x.id) + '">✓ Dominan</button><button type="button" class="btn btn-primary btn-xs" data-morph="rec" data-id="' + esc(x.id) + '">✓ Resesif</button><button type="button" class="btn btn-secondary btn-xs" data-morph="no" data-id="' + esc(x.id) + '">Tolak</button>'
+          : '<button type="button" class="btn btn-danger btn-xs" data-morph="del" data-id="' + esc(x.id) + '">Hapus</button>') + '</div></article>';
+    };
+    $('fList').innerHTML = '<div class="forum-note"><b>🧬 Daftar morph resmi</b><br>Morph di sini dikenali simulasi dengan pola pewarisan yang kamu tentukan. Usulan dari pengguna muncul sebagai “Usulan”.</div>' +
+      '<form class="forum-compose" id="morphAdd"><input class="form-control" id="morphAddLabel" maxlength="40" required placeholder="Nama morph, mis. Melanistic"><div class="seg" id="morphAddMode"><button type="button" data-v="dom" class="active">Dominan</button><button type="button" data-v="rec">Resesif</button></div><button class="btn btn-primary btn-sm" type="submit">Tambah morph resmi</button></form>' +
+      (rows.map(row).join('') || '<div class="forum-note">Belum ada morph atau usulan.</div>');
+  }
   async function checkAdmin() { isAdmin = false; if (!user || !sb) return; try { var r = await sb.rpc('is_forum_admin'); isAdmin = r.data === true; } catch (e) {} }
   function pickReason() {
     return new Promise(function (res) {
@@ -8163,7 +8225,7 @@ var GT_CONFIG = {
     }).join('') || '<div class="forum-note">Tidak ada laporan.</div>');
   }
   function chips() {
-    $('fChips').innerHTML = ['ALL'].concat(CATS).map(function (c) { return '<button type="button" class="forum-chip' + (c === cat ? ' active' : '') + '" data-cat="' + esc(c) + '">' + (c === 'ALL' ? 'Semua' : esc(c)) + '</button>'; }).join('') + (isAdmin ? '<button type="button" class="forum-chip" id="fAdmin">🛡️ Laporan</button>' : '');
+    $('fChips').innerHTML = ['ALL'].concat(CATS).map(function (c) { return '<button type="button" class="forum-chip' + (c === cat ? ' active' : '') + '" data-cat="' + esc(c) + '">' + (c === 'ALL' ? 'Semua' : esc(c)) + '</button>'; }).join('') + (isAdmin ? '<button type="button" class="forum-chip" id="fAdmin">🛡️ Laporan</button><button type="button" class="forum-chip" id="fMorph">🧬 Morph</button>' : '');
     $('fCat').innerHTML = CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
   }
   function authUI() { $('fNewBtn').style.display = user ? '' : 'none'; $('fLogin').style.display = user ? 'none' : 'block'; if (!user) $('fCompose').style.display = 'none'; }
@@ -8200,10 +8262,11 @@ var GT_CONFIG = {
     if (sb || !window.supabase) return;
     sb = window.supabase.createClient(SB_URL, SB_KEY);
     var s = await sb.auth.getSession(); user = s.data.session ? s.data.session.user : null; await checkAdmin(); authUI();
-    sb.auth.onAuthStateChange(function (_e, ses) { user = ses ? ses.user : null; checkAdmin().then(function () { authUI(); chips(); if (loaded) load(); }); });
+    sb.auth.onAuthStateChange(function (_e, ses) { user = ses ? ses.user : null; checkAdmin().then(function () { authUI(); chips(); if (loaded) load(); }); loadRegistry(); });
     sb.channel('forum-live').on('postgres_changes', { event: '*', schema: 'public', table: 'forum_posts' }, refreshSoon)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'forum_comments' }, refreshSoon).subscribe();
   }
+  setTimeout(function () { init().then(loadRegistry); }, 800);
   async function enter() { await init(); if (!loaded) { loaded = true; chips(); } authUI(); load(); }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-tab="forum"],[data-go="forum"]')) setTimeout(enter, 50); });
 
@@ -8216,6 +8279,15 @@ var GT_CONFIG = {
     if (dp) { if (await window.appConfirm('Hapus topik ini beserta komentarnya?')) { await sb.from('forum_posts').delete().eq('id', dp.dataset.delpost); load(); } return; }
     var dc = t.closest('[data-delcom]');
     if (dc) { await sb.from('forum_comments').delete().eq('id', dc.dataset.delcom); load(); return; }
+    if (t.id === 'fMorph') { showMorphs(); return; }
+    var sg = t.closest('#morphAddMode button'); if (sg) { sg.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === sg); }); return; }
+    var mo = t.closest('[data-morph]');
+    if (mo) {
+      var act = mo.dataset.morph, tb = sb.from('morph_registry');
+      if (act === 'del') await tb.delete().eq('id', mo.dataset.id);
+      else await tb.update(act === 'no' ? { status: 'rejected' } : { status: 'verified', mode: act }).eq('id', mo.dataset.id);
+      await loadRegistry(); showMorphs(); return;
+    }
     var rp = t.closest('[data-rep]'); if (rp) { report(rp.dataset.rep); return; }
     if (t.id === 'fAdmin') { showReports(); return; }
     var ma = t.closest('[data-modact]');
@@ -8225,6 +8297,13 @@ var GT_CONFIG = {
       showReports(); return;
     }
     var head = t.closest('.fp-head'); if (head && !t.closest('.fp-del')) openThread(head.parentElement.dataset.id);
+  });
+  $('tab-forum').addEventListener('submit', async function (e) {
+    if (e.target.id !== 'morphAdd') return; e.preventDefault();
+    var label = $('morphAddLabel').value.trim(), mode = $('morphAddMode').querySelector('.active').dataset.v;
+    var r = await sb.from('morph_registry').insert({ label: label, mode: mode, status: 'verified' });
+    window.gtToast(r.error ? (r.error.code === '23505' ? 'Morph itu sudah ada.' : 'Gagal menambah morph.') : 'Morph resmi ditambahkan.');
+    await loadRegistry(); showMorphs();
   });
   $('fCompose').addEventListener('submit', async function (e) {
     e.preventDefault(); if (!user) return;
@@ -8456,6 +8535,82 @@ var GT_CONFIG = {
       }
     });
   };
+})();
+</script>
+<script>
+/* ===== v2.1: UI morph kustom + ikon SVG ===== */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  ['A', 'B'].forEach(function (X) {
+    var inp = $('sbMorphCustom' + X), box = $('sbModeBox' + X), seg = $('sbMode' + X), note = $('sbModeNote' + X), sug = $('sbSuggest' + X);
+    function update() {
+      var name = (inp.value || '').trim(), reg = (window.GT_MORPH_REG || {})[name.toLowerCase()];
+      box.style.display = inp.style.display === 'none' ? 'none' : 'grid';
+      seg.querySelectorAll('button').forEach(function (b) { b.disabled = !!reg; if (reg) b.classList.toggle('active', b.dataset.v === reg.mode); });
+      if (reg) { note.innerHTML = '✓ Terverifikasi admin: <b>' + (reg.mode === 'rec' ? 'Resesif' : 'Dominan') + '</b>'; note.className = 'mode-note ok'; sug.style.display = 'none'; }
+      else { note.textContent = name ? '⚠ Belum terverifikasi: hasil mengikuti pilihanmu di atas.' : 'Ketik nama morph dulu.'; note.className = 'mode-note warn'; sug.style.display = name.length >= 2 ? '' : 'none'; }
+    }
+    inp.addEventListener('input', update);
+    new MutationObserver(update).observe(inp, { attributes: true, attributeFilter: ['style'] });
+    window.addEventListener('gt-registry', function () { update(); inp.dispatchEvent(new Event('input', { bubbles: true })); });
+    seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === b); }); inp.dispatchEvent(new Event('input', { bubbles: true })); });
+    sug.addEventListener('click', function () { if (window.gtSuggestMorph) window.gtSuggestMorph(inp.value.trim(), seg.querySelector('.active').dataset.v); });
+    update();
+  });
+
+  var P = {
+    paw: '<circle cx="7.5" cy="9" r="1.7"/><circle cx="12" cy="6.5" r="1.7"/><circle cx="16.5" cy="9" r="1.7"/><circle cx="4.5" cy="13.5" r="1.5"/><path d="M12 11.5c-3 0-5.5 3-5.5 5.2 0 1.6 1.3 2.3 2.8 2.3 1 0 1.8-.5 2.7-.5s1.7.5 2.7.5c1.5 0 2.8-.7 2.8-2.3 0-2.2-2.5-5.2-5.5-5.2z"/>',
+    dna: '<path d="M8 3c0 5 8 5 8 9s-8 4-8 9"/><path d="M16 3c0 5-8 5-8 9s8 4 8 9"/><path d="M9.2 6.5h5.6M9.2 17.5h5.6M8.5 12h7"/>',
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    tree: '<circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M12 7v4M12 11H6v5M12 11h6v5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    scale: '<path d="M12 4v16M6 20h12M5 7h14"/><path d="M5 7l-3 6a3.2 3.2 0 0 0 6 0zM19 7l-3 6a3.2 3.2 0 0 0 6 0z"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+    swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    leaf: '<path d="M5 19c0-9 5-14 15-15 0 10-5 15-14 15z"/><path d="M5 19l8-8"/>',
+    heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+    save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    scissors: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+    door: '<path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    gift: '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 13h17M12 9v11M12 9c-3 0-4-4-1-4 2 0 1 4 1 4zm0 0c3 0 4-4 1-4-2 0-1 4-1 4z"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    mega: '<path d="M4 10v4h3l8 4V6L7 10z"/><path d="M18 9c1.3.8 2 2 2 3s-.7 2.2-2 3"/>'
+  };
+  var M = { '🐾': 'paw', '🧬': 'dna', '🏠': 'home', '🌳': 'tree', '🌐': 'globe', '💬': 'chat', '📅': 'cal', '⚖': 'scale', '📜': 'doc', '📄': 'doc', '✏': 'pencil', '🗑': 'trash', '🤝': 'swap', '🔔': 'bell', '🌙': 'moon', '☀': 'sun', '🧭': 'compass', '✓': 'check', '⚠': 'warn', '🔒': 'lock', '🕊': 'leaf', '🌿': 'leaf', '💚': 'heart', '💾': 'save', '📷': 'camera', '✂': 'scissors', '🔗': 'link', '🛡': 'shield', '🚪': 'door', '👤': 'user', '🎂': 'gift', '🔍': 'search', '➕': 'plus', '📣': 'mega' };
+  var RE = new RegExp('(' + Object.keys(M).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')\uFE0F?', 'g');
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, SELECT: 1, INPUT: 1, CANVAS: 1, TITLE: 1, NOSCRIPT: 1 };
+  function icon(n) { var s = document.createElement('span'); s.className = 'ico'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<svg viewBox="0 0 24 24">' + P[n] + '</svg>'; return s; }
+  function proc(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentNode; if (!p || SKIP[p.nodeName] || (p.closest && p.closest('.ico,svg,option,select,textarea,.no-ico'))) return NodeFilter.FILTER_REJECT;
+      RE.lastIndex = 0; return RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    var list = [], n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (t) {
+      var txt = t.nodeValue, frag = document.createDocumentFragment(), last = 0, m; RE.lastIndex = 0;
+      while ((m = RE.exec(txt))) { if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index))); frag.appendChild(icon(M[m[1]])); last = m.index + m[0].length; }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  var pend = false;
+  new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; proc(document.body); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  proc(document.body);
 })();
 </script>
 </body>
