@@ -329,6 +329,8 @@
 
           await syncPublicCatalogEntries();
           await syncTransferredOut();
+          refreshCertificates().catch(e => console.warn("Sertifikat:", e));
+          watchSentTransfers();
           await fetchPublicCatalog();
           fetchInbox().then(rows => {
             if (rows.length) showToast(`Ada ${rows.length} transfer silsilah menunggu di Kotak Masuk (menu).`);
@@ -367,6 +369,7 @@
           if (error) throw error;
 
           await syncPublicCatalogEntries();
+          refreshCertificates().catch(e => console.warn("Sertifikat:", e));
           setSyncStatus("synced", "Tersinkron");
           return true;
         } catch (err) {
@@ -3360,26 +3363,80 @@
 
       // ================= KOTAK MASUK TRANSFER =================
       // Simpan data silsilah untuk verifikasi, lalu tempel QR di sertifikat
+      function certSnapshot(x, depth) {
+        return x ? {
+          name: x.name, sex: x.sex, morph: x.morph, het: x.het, dob: x.dob, code: x.originId,
+          sire: depth ? certSnapshot(getGliderById(x.sireId), depth - 1) : null,
+          dam: depth ? certSnapshot(getGliderById(x.damId), depth - 1) : null
+        } : null;
+      }
+
+      // Cabut sertifikat glider yang dihapus/diadopsi, dan perbarui data yang sudah diedit
+      const sentSnapshots = new Map();
+      async function refreshCertificates() {
+        const { data, error } = await sbClient.from("pedigree_certificates")
+          .select("cert_code, glider_id").eq("owner_id", currentUser.id).eq("is_active", true);
+        if (error) throw error;
+        for (const c of data) {
+          const g = getGliderById(c.glider_id);
+          let patch = { is_active: false };
+          if (g && !isArsip(g)) {
+            const snapshot = certSnapshot(g, 2);
+            const json = JSON.stringify(snapshot);
+            if (sentSnapshots.get(c.cert_code) === json) continue;
+            sentSnapshots.set(c.cert_code, json);
+            patch = { snapshot, glider_name: g.name.slice(0, 80), morph: (g.morph || "").slice(0, 120) };
+          }
+          const r = await sbClient.from("pedigree_certificates")
+            .update({ ...patch, updated_at: new Date().toISOString() }).eq("cert_code", c.cert_code);
+          if (r.error) throw r.error;
+        }
+      }
+
+      // 5. Beri tahu pengirim saat transfernya dijawab (dicek tiap 1 menit)
+      let sentTimer = null;
+      async function checkSentTransfers() {
+        if (!currentUser || document.hidden) return;
+        const { data, error } = await sbClient.from("pedigree_transfers")
+          .select("id, status, recipient_email, glider_bundle")
+          .eq("sender_id", currentUser.id).in("status", ["accepted", "rejected"]);
+        if (error) return;
+        const key = "gt-sent-seen-" + currentUser.id;
+        const seen = JSON.parse(localStorage.getItem(key) || "null");
+        localStorage.setItem(key, JSON.stringify(data.map(t => t.id)));
+        const fresh = seen ? data.filter(t => !seen.includes(t.id)) : [];
+        if (!fresh.length) return;
+        if (fresh.some(t => t.status === "accepted")) { await syncTransferredOut(); renderAll(); }
+        showToast(fresh.map(t => `${(t.glider_bundle[0] || {}).name} ${t.status === "accepted" ? "diterima" : "ditolak"} oleh ${t.recipient_email}`).join("; "));
+      }
+      function watchSentTransfers() {
+        clearInterval(sentTimer);
+        checkSentTransfers();
+        sentTimer = setInterval(checkSentTransfers, 60000);
+      }
+
       async function publishCertificate(g) {
         const area = document.querySelector("#certificateRenderArea .cert-footer");
         if (!area || !sbClient || !currentUser || !window.QRCode) return;
-        const brief = (x, depth) => x ? {
-          name: x.name, sex: x.sex, morph: x.morph, het: x.het, dob: x.dob, code: x.originId,
-          sire: depth ? brief(getGliderById(x.sireId), depth - 1) : null,
-          dam: depth ? brief(getGliderById(x.damId), depth - 1) : null
-        } : null;
         const code = `${g.originId || legacyGliderCode(g)}-${currentUser.id.slice(0, 4).toUpperCase()}`;
         const { error } = await sbClient.from("pedigree_certificates").upsert({
           cert_code: code, owner_id: currentUser.id, glider_id: g.id,
           kennel_name: (state.profile.kennelName || "Breeder GliderTree").slice(0, 80),
           glider_name: g.name.slice(0, 80), morph: (g.morph || "").slice(0, 120),
-          snapshot: brief(g, 2), is_active: true, updated_at: new Date().toISOString()
+          snapshot: certSnapshot(g, 2), is_active: true, updated_at: new Date().toISOString()
         });
         if (error) return showToast("QR verifikasi gagal dibuat: " + error.message);
         const box = document.createElement("div");
         box.style.cssText = "text-align:center; font-size:10px;";
         new QRCode(box, { text: `${location.origin}${location.pathname}?verify=${code}`, width: 84, height: 84 });
-        box.insertAdjacentHTML("beforeend", "<div>Scan untuk verifikasi</div>");
+        box.insertAdjacentHTML("beforeend", `<div>Scan untuk verifikasi</div><button type="button" class="btn btn-danger btn-xs no-print-cert">Cabut sertifikat</button>`);
+        box.querySelector("button").onclick = async () => {
+          if (!(await appConfirm("Cabut sertifikat ini? Hasil scan menjadi tidak berlaku sampai sertifikat dibuka lagi.", "Cabut"))) return;
+          const r = await sbClient.from("pedigree_certificates").update({ is_active: false }).eq("cert_code", code);
+          if (r.error) return showToast("Gagal mencabut: " + r.error.message);
+          box.remove();
+          showToast("Sertifikat dicabut.");
+        };
         area.appendChild(box);
       }
 
@@ -3495,6 +3552,9 @@
             if (obj.damId) addWithAncestors(getGliderById(obj.damId), depth + 1);
           };
           addWithAncestors(g, 0);
+
+          const names = bundle.slice(1).map(x => x.name).join(", ") || "tidak ada";
+          if (!(await appConfirm(`Kirim ${g.name} ke ${targetEmail}? Leluhur yang ikut: ${names}. Catatan, berat, medis, dan biaya tidak ikut.`, "Kirim"))) return;
 
           const { error } = await sbClient.rpc("request_pedigree_transfer", {
             p_recipient_email: targetEmail,
