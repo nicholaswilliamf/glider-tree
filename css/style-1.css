@@ -2896,7 +2896,11 @@
     /* ===== v2.1: IKON, KARTU RINGKAS, BERANDA, MORPH KUSTOM ===== */
     .ico { display: inline-flex; width: 1.1em; height: 1.1em; vertical-align: -0.17em; margin-right: .32em; flex: 0 0 auto; }
     .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    body.has-data #sgHeroBanner, body.has-data #statsStripWrapper { display: none !important; }
+    body.has-data .hero-cta-row { display: none; }
+    #btnOpenInbox .header-util-icon { position: relative; }
+    .inbox-count { position: absolute; top: -7px; left: 70%; min-width: 17px; padding: 0 4px; border-radius: 999px; background: #D64545; color: #fff; font-size: .65rem; line-height: 17px; text-align: center; }
+    .inbox-count:empty { display: none; }
+    body.has-data #statsStripWrapper { display: none !important; }
     body.has-data .today-panel { margin-top: 4px; }
     .meta-list:not(:has(.meta-item)) { display: none; }
     .glider-card.has-cover { padding-top: 0; }

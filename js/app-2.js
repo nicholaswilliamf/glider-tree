@@ -333,7 +333,7 @@
           watchSentTransfers();
           await fetchPublicCatalog();
           fetchInbox().then(rows => {
-            if (rows.length) showToast(`Ada ${rows.length} transfer silsilah menunggu di Kotak Masuk (menu).`);
+            if (rows.length) showToast(`Ada ${rows.length} transfer silsilah menunggu di Notifikasi (ikon lonceng).`);
           }).catch(err => console.warn("Inbox:", err));
           return true;
         } catch (err) {
@@ -2969,7 +2969,7 @@
         const m = alive.filter(g => g.sex === "Jantan").length, f = alive.filter(g => g.sex === "Betina").length;
         host.innerHTML = `
           <div class="today-head"><h2>☀️ Hari ini di ${escapeHTML(state.profile.kennelName || "koloni Anda")}</h2>
-            <div class="today-actions"><button type="button" class="btn btn-primary btn-sm" data-today="add">+ Glider</button>
+            <div class="today-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-today="breed">+ Catat Kawin/IP</button></div></div>
           <div class="today-chips">
             <span class="today-chip"><b>${alive.length}</b> glider hidup</span>
@@ -3397,6 +3397,7 @@
       let sentTimer = null;
       async function checkSentTransfers() {
         if (!currentUser || document.hidden) return;
+        fetchInbox().catch(e => console.warn("Inbox:", e));
         const { data, error } = await sbClient.from("pedigree_transfers")
           .select("id, status, recipient_email, glider_bundle")
           .eq("sender_id", currentUser.id).in("status", ["accepted", "rejected"]);
@@ -3406,6 +3407,8 @@
         localStorage.setItem(key, JSON.stringify(data.map(t => t.id)));
         const fresh = seen ? data.filter(t => !seen.includes(t.id)) : [];
         if (!fresh.length) return;
+        localStorage.setItem(unreadKey(), Number(localStorage.getItem(unreadKey()) || 0) + fresh.length);
+        updateBadge();
         if (fresh.some(t => t.status === "accepted")) { await syncTransferredOut(); renderAll(); }
         showToast(fresh.map(t => `${(t.glider_bundle[0] || {}).name} ${t.status === "accepted" ? "diterima" : "ditolak"} oleh ${t.recipient_email}`).join("; "));
       }
@@ -3440,6 +3443,14 @@
         area.appendChild(box);
       }
 
+      // Angka lonceng = transfer masuk yang menunggu + balasan transfer yang belum dilihat
+      let incomingCount = 0;
+      const unreadKey = () => "gt-unread-" + currentUser.id;
+      function updateBadge() {
+        const total = incomingCount + Number(localStorage.getItem(unreadKey()) || 0);
+        document.querySelector(".inbox-count").textContent = total ? (total > 9 ? "9+" : total) : "";
+      }
+
       async function fetchInbox() {
         const { data, error } = await sbClient
           .from("pedigree_transfers")
@@ -3448,9 +3459,8 @@
           .eq("status", "pending")
           .order("created_at", { ascending: false });
         if (error) throw error;
-        document.querySelectorAll(".inbox-count").forEach(el => {
-          el.textContent = data.length ? ` (${data.length})` : "";
-        });
+        incomingCount = data.length;
+        updateBadge();
         return data;
       }
 
@@ -4271,6 +4281,8 @@
         document.getElementById("btnOpenInbox").addEventListener("click", () => {
           if (!sbClient || !currentUser) return showToast("Login dulu untuk melihat kotak masuk.");
           document.getElementById("inboxModal").classList.add("open");
+          localStorage.removeItem(unreadKey());
+          updateBadge();
           renderInbox();
         });
         document.getElementById("btnCloseInbox").addEventListener("click", () => {
