@@ -1979,6 +1979,8 @@
         `;
 
         document.getElementById("certificateModal").classList.add("open");
+        document.getElementById("certificateRenderArea").insertAdjacentHTML("beforeend",
+          '<div class="support-line no-print-cert">Terbantu? <button type="button" data-support>💚 Dukung GliderTree</button></div>');
         publishCertificate(g);
       }
 

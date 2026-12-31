@@ -50,7 +50,23 @@ var GT_CONFIG = {
     (contact ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(contact) + '">' + esc(C.contactLabel) + '</a>' : '') + '</div>' +
     (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi">' : '') +
     (!donate && !C.qrisImage ? '<p style="margin-top:8px;font-style:italic;">Link donasi belum diatur.</p>' : '') + '</div>';
-  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + (donate ? ' · <a href="' + esc(donate) + '" target="_blank" rel="noopener">Dukung</a>' : '') + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v2.1</span>';
+  $('gtFootCredit').innerHTML = 'Dibuat dengan 💚 oleh <strong>' + esc(C.devName) + '</strong>' + ' · <a href="#" data-support>Dukung</a>' + ' · <a href="#" data-legal="terms">Syarat</a> · <a href="#" data-legal="privacy">Privasi</a> · <span title="Versi aplikasi">v2.1</span>';
+
+  // Jendela dukungan (menu, footer, dan bawah sertifikat)
+  document.body.insertAdjacentHTML('beforeend', '<div class="modal-backdrop" id="supportModal"><div class="modal-card" style="max-width:360px;text-align:center;">' +
+    '<div class="modal-header"><h2>💚 Dukung GliderTree</h2><button type="button" class="close-btn" aria-label="Tutup">&times;</button></div>' +
+    '<p style="font-size:.85rem;">Donasi sukarela untuk pengembang aplikasi (' + esc(C.devName) + '), <strong>bukan pembayaran glider</strong>.</p>' +
+    (C.qrisImage ? '<img src="' + esc(C.qrisImage) + '" alt="QRIS donasi" style="width:100%;max-width:240px;margin:12px auto;display:block;border-radius:12px;">' : '') +
+    (donate ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + esc(donate) + '">' + esc(C.donateLabel) + '</a>' : '') + '</div></div>');
+  var support = $('supportModal');
+  support.addEventListener('click', function (e) { if (e.target === support || e.target.closest('.close-btn')) support.classList.remove('open'); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-support]')) return;
+    e.preventDefault();
+    document.body.classList.remove('drawer-open');
+    var menu = $('accountDropdown'); if (menu) menu.classList.remove('open');
+    support.classList.add('open');
+  });
 
   var isAdmin = false, sb = null, user = null, cat = 'ALL', openId = null, loaded = false, timer = null;
   var SB_URL = 'https://affodfrwqlmwatvunndv.supabase.co', SB_KEY = 'sb_publishable_GnBdkVcKRkVZ8S6h1taV1Q_TsF4kAQP';
